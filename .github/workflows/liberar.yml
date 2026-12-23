@@ -1,0 +1,49 @@
+name: Liberar para um ambiente
+
+# Move a etiqueta do ambiente para uma imagem que já foi testada. A imagem não é montada de novo.
+on:
+  workflow_call:
+    inputs:
+      ambiente:
+        type: string
+        required: true
+      digest:
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  liberar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ inputs.ambiente }}
+    permissions:
+      actions: read
+      packages: write
+    env:
+      IMAGEM: ghcr.io/fgsilva532/loja-aurora-ia
+      AMBIENTE: ${{ inputs.ambiente }}
+      DIGEST: ${{ inputs.digest }}
+    steps:
+      - name: Conferir se a produção exige aprovação
+        if: inputs.ambiente == 'producao'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          regras=$(gh api "repos/$GITHUB_REPOSITORY/environments/producao" --jq '[.protection_rules[].type] | join(" ")')
+          case " $regras " in
+            *" required_reviewers "*) echo "Aprovação exigida e recebida." ;;
+            *) echo "::error::O ambiente producao não exige aprovação. Configure em Settings > Environments."; exit 1 ;;
+          esac
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Mover a etiqueta
+        run: |
+          docker buildx imagetools create --prefer-index=false -t "$IMAGEM:$AMBIENTE" "$IMAGEM@$DIGEST"
+          movida=$(docker buildx imagetools inspect "$IMAGEM:$AMBIENTE" --format '{{.Manifest.Digest}}')
+          [ "$movida" = "$DIGEST" ] || { echo "::error::A etiqueta ficou com outra imagem."; exit 1; }
+          echo "Versão liberada para **$AMBIENTE**: \`$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"

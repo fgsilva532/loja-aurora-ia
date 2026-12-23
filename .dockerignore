@@ -1,0 +1,9 @@
+# Só entra na imagem o que está liberado aqui. O .env e o banco do computador ficam de fora.
+*
+!requirements.txt
+!loja_ia
+!documentos
+!ontologia
+!prompts
+!avaliacao
+**/__pycache__
