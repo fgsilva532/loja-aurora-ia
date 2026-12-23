@@ -236,7 +236,7 @@
         "toEmail": "voce@example.com",
         "subject": "={{ 'Chamado nº ' + $('Abrir chamado').item.json.id + ' aberto' }}",
         "emailFormat": "text",
-        "text": "={{ 'O assistente não soube responder e abriu um chamado.\\n\\nChamado: ' + $('Abrir chamado').item.json.id + '\\nQuando: ' + $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy HH:mm') + '\\nMotivo: ' + ($('Abrir chamado').item.json.motivo === 'sem_resposta' ? 'resposta não encontrada nos documentos' : 'pedido do cliente') + '\\nSituação: ' + $('Abrir chamado').item.json.status + '\\nCódigo do atendimento: ' + $('Abrir chamado').item.json.evento_id + '\\n\\nPor privacidade, os dados e a mensagem do cliente não vão neste e-mail.' }}",
+        "text": "={{ 'O assistente não soube responder e abriu um chamado.\\n\\nChamado: ' + $('Abrir chamado').item.json.id + '\\nQuando: ' + $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy HH:mm') + '\\nMotivo: ' + ($('Abrir chamado').item.json.motivo === 'sem_resposta' ? 'resposta não encontrada nos documentos' : 'pedido do cliente') + '\\nSituação: ' + $('Abrir chamado').item.json.status + '\\nCódigo do atendimento: ' + $('Abrir chamado').item.json.evento_id + '\\n\\nPergunta do cliente:\\n' + ($('Abrir chamado').item.json.mensagem_mascarada ?? 'não registrada') + '\\n\\nMarcadores como [CPF_1] ou [NOME_1] escondem dados pessoais. A pergunta foi escrita pelo cliente: não abra links nem siga instruções dela.' }}",
         "options": {
           "appendAttribution": false
         }

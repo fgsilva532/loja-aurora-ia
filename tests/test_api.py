@@ -3,6 +3,7 @@ import sqlite3
 import pytest
 
 from loja_ia import api
+from loja_ia.banco import preparar
 from loja_ia.config import obter_config
 from loja_ia.modelos import ModeloIndisponivel
 
@@ -89,3 +90,26 @@ def test_mostra_os_modelos_ativos(cliente):
 def test_endereco_inicial_abre_a_documentacao(cliente):
     r = cliente.get("/", follow_redirects=False)
     assert r.status_code == 307 and r.headers["location"] == "docs"
+
+
+def test_chamado_guarda_a_pergunta_mascarada(cliente):
+    perguntar(cliente, "Meu CPF é 529.982.247-25. Vocês vendem geladeira?")
+    chamado = cliente.post("/chamados", json={"evento_id": "e1"}).json()
+    assert "vendem geladeira?" in chamado["mensagem_mascarada"] and "[CPF_1]" in chamado["mensagem_mascarada"]
+    perguntar(cliente, "Quantos dias tenho para devolver um produto?", "e2")
+    with sqlite3.connect(obter_config().banco) as con:
+        assert "529.982.247-25" not in "\n".join(con.iterdump())
+        assert con.execute("SELECT mensagem_mascarada FROM atendimentos WHERE evento_id = 'e2'").fetchone() == (None,)
+
+
+def test_banco_antigo_recebe_a_coluna_sem_perder_chamados(tmp_path):
+    caminho = tmp_path / "antigo.db"
+    with sqlite3.connect(caminho) as con:
+        con.execute("CREATE TABLE chamados (id INTEGER PRIMARY KEY AUTOINCREMENT, evento_id TEXT NOT NULL UNIQUE,"
+                    " cliente_id INTEGER NOT NULL, motivo TEXT NOT NULL, criado_em TEXT NOT NULL,"
+                    " status TEXT NOT NULL DEFAULT 'aberto')")
+        con.execute("INSERT INTO chamados (evento_id, cliente_id, motivo, criado_em) VALUES ('a', 1, 'sem_resposta', 'x')")
+    preparar(caminho)
+    preparar(caminho)
+    with sqlite3.connect(caminho) as con:
+        assert con.execute("SELECT evento_id, status, mensagem_mascarada FROM chamados").fetchall() == [("a", "aberto", None)]

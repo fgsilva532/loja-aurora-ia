@@ -49,6 +49,7 @@ class Chamado(BaseModel):
     cliente_id: int
     motivo: str
     status: str
+    mensagem_mascarada: str | None  # a pergunta do cliente, com os dados pessoais trocados por marcadores
     novo: bool  # falso quando o chamado deste evento já estava aberto
 
 
@@ -170,8 +171,11 @@ def atendimento(pedido: PedidoAtendimento, request: Request) -> RespostaAtendime
             log.warning("falha no LLM: %s", erro)
             raise HTTPException(503, "Serviço temporariamente indisponível.") from erro
         with conectar(cfg.banco) as con:
-            con.execute("INSERT OR IGNORE INTO atendimentos VALUES (?,?,?,?,?)",
-                        (pedido.evento_id, agora(), pedido.cliente_id, impressao, resultado.model_dump_json()))
+            # A pergunta só é guardada quando a equipe vai precisar dela, e sempre mascarada.
+            pergunta = mascarar(pedido.mensagem)[0] if resultado.precisa_humano else None
+            con.execute("INSERT OR IGNORE INTO atendimentos (evento_id, criado_em, cliente_id, pedido_hash,"
+                        " resposta_json, mensagem_mascarada) VALUES (?,?,?,?,?,?)",
+                        (pedido.evento_id, agora(), pedido.cliente_id, impressao, resultado.model_dump_json(), pergunta))
         request.state.atendimento = resultado
     return RespostaAtendimento(evento_id=pedido.evento_id, **restaurar(resultado, mapa).model_dump())
 
@@ -180,14 +184,16 @@ def atendimento(pedido: PedidoAtendimento, request: Request) -> RespostaAtendime
 def abrir_chamado(novo: NovoChamado) -> Chamado:
     """Abre um chamado para a equipe. Repetir o mesmo evento devolve o chamado já aberto."""
     with conectar(obter_config().banco) as con:
-        dono = con.execute("SELECT cliente_id FROM atendimentos WHERE evento_id = ?", (novo.evento_id,)).fetchone()
+        dono = con.execute("SELECT cliente_id, mensagem_mascarada FROM atendimentos WHERE evento_id = ?",
+                           (novo.evento_id,)).fetchone()
         if not dono:
             raise HTTPException(404, "Atendimento não encontrado.")
         inserido = con.execute(
             # O filtro evita gastar números de chamado em repetições; o OR IGNORE cobre envios simultâneos.
-            "INSERT OR IGNORE INTO chamados (evento_id, cliente_id, motivo, criado_em)"
-            " SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM chamados WHERE evento_id = ?)",
-            (novo.evento_id, dono["cliente_id"], novo.motivo, agora(), novo.evento_id)).rowcount == 1
+            "INSERT OR IGNORE INTO chamados (evento_id, cliente_id, motivo, criado_em, mensagem_mascarada)"
+            " SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM chamados WHERE evento_id = ?)",
+            (novo.evento_id, dono["cliente_id"], novo.motivo, agora(), dono["mensagem_mascarada"],
+             novo.evento_id)).rowcount == 1
         linha = con.execute("SELECT * FROM chamados WHERE evento_id = ?", (novo.evento_id,)).fetchone()
     return Chamado(**dict(linha), novo=inserido)
 

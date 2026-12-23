@@ -134,7 +134,7 @@ Os modelos de previsão e de risco são separados: ficam em `vendas.py` e `clien
 
 ## Decisões de projeto
 
-- **Mascaramento antes de tudo:** CPF, NIF, e-mail, telefone e nomes viram marcadores antes da busca, do LLM e do banco. Só a resposta final os restaura.
+- **Mascaramento antes de tudo:** CPF, NIF, e-mail, telefone e nomes viram marcadores antes da busca, do LLM e do banco. Só a resposta final os restaura. A pergunta só é guardada quando vira chamado para a equipe, e mascarada.
 - **Resposta só com fonte:** o código rejeita respostas sem fonte, com fonte que não foi enviada ao modelo ou com prazos e valores que não estão nos trechos.
 - **Autorização no banco:** o pedido só é encontrado se pertencer ao cliente informado.
 - **Repetição segura:** o mesmo `evento_id` não gera outro atendimento nem outro chamado.

@@ -38,7 +38,7 @@ Para testar, feche a janela da API e envie uma mensagem pelo webhook.
 
 ## E-mail de chamado aberto
 
-Quando o assistente não sabe responder, a API abre um chamado no banco. O fluxo de atendimento pode também avisar a equipe por e-mail, com o número do chamado, o horário e o motivo. Os dados e a mensagem do cliente não vão no e-mail, e repetir o mesmo `evento_id` não gera outro aviso.
+Quando o assistente não sabe responder, a API abre um chamado no banco. O fluxo de atendimento pode também avisar a equipe por e-mail, com o número do chamado, o horário, o motivo e a pergunta do cliente. CPF, NIF, e-mail, telefone e nomes encontrados na pergunta viram marcadores, mas endereços não são mascarados. Repetir o mesmo `evento_id` não gera outro aviso.
 
 O nó **Avisar equipe por e-mail** vem desativado, para o fluxo funcionar sem conta de e-mail. Para usar:
 
