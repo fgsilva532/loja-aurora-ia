@@ -5,26 +5,24 @@ import hmac
 import logging
 import secrets
 import time
-from collections import defaultdict, deque
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
-from datetime import UTC, datetime
 from pathlib import Path
-from threading import Lock
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, Security
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, Response, Security
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import acessos, login
-from .assistente import Atendimento, responder, restaurar
-from .banco import SEM_LOGIN, conectar, preparar
+from . import acessos, atendimentos, avisos, chat, login
+from .assistente import Atendimento
+from .atendimentos import agora
+from .banco import conectar, preparar
 from .busca import carregar_nota_minima, obter_buscador
 from .config import obter_config
 from .mascaramento import mascarar
-from .modelos import ModeloIndisponivel, obter_llm
+from .modelos import obter_llm
 from .monitoramento import resumo_uso
 from .retencao import limpar_pela_config
 
@@ -61,6 +59,12 @@ class NovoChamado(BaseModel):
     motivo: Literal["sem_resposta", "pedido_do_cliente"] = "sem_resposta"
 
 
+class MensagemChamado(BaseModel):
+    autor: Literal["equipe", "cliente"]
+    texto: str
+    criado_em: str
+
+
 class Chamado(BaseModel):
     id: int
     evento_id: str
@@ -71,6 +75,7 @@ class Chamado(BaseModel):
     criado_em: str
     resposta_equipe: str | None
     resolvido_em: str | None
+    historico: list[MensagemChamado]  # respostas anteriores e comentários de quem reabriu
 
 
 class ChamadoAberto(Chamado):
@@ -143,15 +148,9 @@ async def ciclo(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Loja Aurora IA", version="1.0.0", lifespan=ciclo,
               description="Demonstração com dados fictícios: atendimento, previsão de vendas e risco de clientes."
-                          " A tela da equipe fica em [/equipe](equipe).")
+                          " O chat dos clientes fica em [/chat](chat), e a tela da equipe, em [/equipe](equipe).")
+app.include_router(chat.rotas)
 PAGINA_EQUIPE = (Path(__file__).parent / "equipe.html").read_text(encoding="utf-8")
-
-_chamadas: dict[str, deque[float]] = defaultdict(deque)
-_trava = Lock()
-
-
-def agora() -> str:
-    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def autenticar(request: Request,
@@ -169,15 +168,7 @@ def autenticar(request: Request,
 
 
 def limitar(papel: Annotated[str, Depends(autenticar)]) -> str:
-    """Janela de um minuto na memória; com mais de um processo, use um armazenamento comum."""
-    momento = time.monotonic()
-    with _trava:
-        fila = _chamadas[papel]
-        while fila and momento - fila[0] > 60:
-            fila.popleft()
-        if len(fila) >= obter_config().limite_por_minuto:
-            raise HTTPException(429, "Muitas requisições. Tente em instantes.", headers={"Retry-After": "60"})
-        fila.append(momento)
+    acessos.limitar(papel, obter_config().limite_por_minuto)
     return papel
 
 
@@ -222,7 +213,7 @@ async def medir(request: Request, call_next) -> Response:
         extra = getattr(request.state, "atendimento", None)
         papel = getattr(request.state, "papel", None)
         momento, banco = agora(), obter_config().banco
-        if rota in ("/", "/equipe", "/saude", "desconhecida"):
+        if rota in ("/", "/equipe", "/chat", "/saude", "desconhecida"):
             pass
         elif papel is None or status == 429:
             acessos.contar_recusa(banco, momento, rota, status)
@@ -277,82 +268,31 @@ def sair(passe: PasseCliente, cliente_id: ClienteLogado) -> None:
 
 @app.post("/atendimento", dependencies=so_atendimento)
 def atendimento(pedido: PedidoAtendimento, request: Request, cliente_id: ClienteLogado) -> RespostaAtendimento:
-    cfg = obter_config()
-    dono = cliente_id or SEM_LOGIN
-    # HMAC em vez de hash simples: o conteúdo não pode ser adivinhado a partir do banco.
-    impressao = login.impressao("atendimento", f"{dono}|{pedido.mensagem}")
-    with conectar(cfg.banco) as con:
-        salvo = con.execute("SELECT * FROM atendimentos WHERE evento_id = ?", (pedido.evento_id,)).fetchone()
-    if salvo:
-        if salvo["pedido_hash"] != impressao:
-            raise HTTPException(409, "Este evento_id já foi usado com outro conteúdo.")
-        resultado, mapa = Atendimento.model_validate_json(salvo["resposta_json"]), mascarar(pedido.mensagem)[1]
-    else:
-        try:
-            resultado, mapa = responder(pedido.mensagem, cliente_id)
-        except ModeloIndisponivel as erro:
-            log.warning("falha no LLM: %s", erro)
-            raise HTTPException(503, "Serviço temporariamente indisponível.") from erro
-        with conectar(cfg.banco) as con:
-            # A pergunta só é guardada quando a equipe vai precisar dela, e sempre mascarada.
-            pergunta = mascarar(pedido.mensagem)[0] if resultado.precisa_humano else None
-            con.execute("INSERT OR IGNORE INTO atendimentos (evento_id, criado_em, cliente_id, pedido_hash,"
-                        " resposta_json, mensagem_mascarada) VALUES (?,?,?,?,?,?)",
-                        (pedido.evento_id, agora(), dono, impressao, resultado.model_dump_json(), pergunta))
+    resultado, novo = atendimentos.atender(pedido.evento_id, pedido.mensagem, cliente_id)
+    if novo:
         request.state.atendimento = resultado
-    return RespostaAtendimento(evento_id=pedido.evento_id, **restaurar(resultado, mapa).model_dump())
-
-
-def dados_do_chamado(linha) -> dict:
-    return dict(linha) | {"cliente_id": linha["cliente_id"] or None}
+    return RespostaAtendimento(evento_id=pedido.evento_id, **resultado.model_dump())
 
 
 @app.post("/chamados", dependencies=so_atendimento, status_code=201)
 def abrir_chamado(novo: NovoChamado, cliente_id: ClienteLogado) -> ChamadoAberto:
     """Abre um chamado para a equipe. Repetir o mesmo evento devolve o chamado já aberto."""
-    with conectar(obter_config().banco) as con:
-        dono = con.execute("SELECT cliente_id, mensagem_mascarada FROM atendimentos"
-                           " WHERE evento_id = ? AND cliente_id = ?",
-                           (novo.evento_id, cliente_id or SEM_LOGIN)).fetchone()
-        if not dono:
-            raise HTTPException(404, "Atendimento não encontrado.")
-        inserido = con.execute(
-            # O filtro evita gastar números de chamado em repetições; o OR IGNORE cobre envios simultâneos.
-            "INSERT OR IGNORE INTO chamados (evento_id, cliente_id, motivo, criado_em, mensagem_mascarada)"
-            " SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM chamados WHERE evento_id = ?)",
-            (novo.evento_id, dono["cliente_id"], novo.motivo, agora(), dono["mensagem_mascarada"],
-             novo.evento_id)).rowcount == 1
-        linha = con.execute("SELECT * FROM chamados WHERE evento_id = ?", (novo.evento_id,)).fetchone()
-    return ChamadoAberto(**dados_do_chamado(linha), novo=inserido)
+    return ChamadoAberto(**atendimentos.abrir_chamado(novo.evento_id, novo.motivo, cliente_id))
 
 
 @app.get("/chamados", dependencies=so_equipe)
 def listar_chamados(status: Literal["aberto", "resolvido"] = "aberto",
                     limite: Annotated[int, Query(ge=1, le=200)] = 100) -> ListaChamados:
     """Abertos do mais antigo para o mais novo; resolvidos do mais recente para o mais antigo."""
-    ordem = "id" if status == "aberto" else "resolvido_em DESC, id DESC"
-    with conectar(obter_config().banco) as con:
-        totais = dict(con.execute("SELECT status, COUNT(*) FROM chamados GROUP BY status").fetchall())
-        linhas = con.execute(f"SELECT * FROM chamados WHERE status = ? ORDER BY {ordem} LIMIT ?",
-                             (status, limite)).fetchall()
-    return ListaChamados(abertos=totais.get("aberto", 0), resolvidos=totais.get("resolvido", 0),
-                         chamados=[Chamado(**dados_do_chamado(linha)) for linha in linhas])
+    return ListaChamados(**atendimentos.listar_chamados(status, limite))
 
 
 @app.post("/chamados/{chamado_id}/resolver", dependencies=so_equipe)
-def resolver_chamado(chamado_id: int, resolucao: Resolucao) -> Chamado:
-    """Grava a resposta da equipe e encerra o chamado. A demonstração não envia a resposta ao cliente."""
-    with conectar(obter_config().banco) as con:
-        # A condição no UPDATE impede que duas pessoas resolvam o mesmo chamado.
-        mudou = con.execute("UPDATE chamados SET status = 'resolvido', resposta_equipe = ?, resolvido_em = ?"
-                            " WHERE id = ? AND status = 'aberto'",
-                            (resolucao.resposta, agora(), chamado_id)).rowcount == 1
-        linha = con.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
-    if not linha:
-        raise HTTPException(404, "Chamado não encontrado.")
-    if not mudou:
-        raise HTTPException(409, "Este chamado já foi resolvido.")
-    return Chamado(**dados_do_chamado(linha))
+def resolver_chamado(chamado_id: int, resolucao: Resolucao, tarefas: BackgroundTasks) -> Chamado:
+    """Grava a resposta da equipe e encerra o chamado. O cliente que entrou com o e-mail a vê no chat."""
+    chamado = atendimentos.resolver_chamado(chamado_id, resolucao.resposta)
+    tarefas.add_task(avisos.chamado_mudou, chamado)
+    return Chamado(**chamado)
 
 
 @app.get("/equipe", include_in_schema=False)
@@ -367,12 +307,7 @@ def tela_da_equipe() -> HTMLResponse:
 
 @app.post("/avaliacoes", dependencies=so_atendimento, status_code=204)
 def avaliar(avaliacao: Avaliacao, cliente_id: ClienteLogado) -> None:
-    with conectar(obter_config().banco) as con:
-        if not con.execute("SELECT 1 FROM atendimentos WHERE evento_id = ? AND cliente_id = ?",
-                           (avaliacao.evento_id, cliente_id or SEM_LOGIN)).fetchone():
-            raise HTTPException(404, "Atendimento não encontrado.")
-        con.execute("INSERT OR REPLACE INTO avaliacoes_usuario VALUES (?,?,?)",
-                    (avaliacao.evento_id, avaliacao.util, agora()))
+    atendimentos.avaliar(avaliacao.evento_id, avaliacao.util, cliente_id)
 
 
 def _tabela_pronta(con, nome: str) -> None:

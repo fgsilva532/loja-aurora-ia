@@ -4,12 +4,13 @@ os.environ.update(SERVICE_API_KEY="chave-de-teste-1234567890", EQUIPE_API_KEY="c
                   RELATORIOS_API_KEY="chave-de-relatorios-1234567890", ADMIN_API_KEY="chave-de-admin-1234567890",
                   CHAVE_INTERNA="chave-interna-1234567890", LLM_MODO="simulado", EMBEDDINGS_MODO="local",
                   LLM_MODEL="", PROMPT_VERSAO="v2", ONTOLOGIA="desligada", LIMITE_POR_MINUTO="60", LLM_BASE_URL="", LLM_API_KEY="",
-                  EMBEDDINGS_MODEL="", EMBEDDINGS_BASE_URL="", EMBEDDINGS_API_KEY="", OPENAI_API_KEY="")
+                  EMBEDDINGS_MODEL="", EMBEDDINGS_BASE_URL="", EMBEDDINGS_API_KEY="", OPENAI_API_KEY="",
+                  N8N_WEBHOOK_URL="", N8N_AVISOS_URL="", WEBHOOK_KEY="")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from loja_ia import api, busca, dados, login  # noqa: E402
+from loja_ia import acessos, api, busca, dados, login  # noqa: E402
 from loja_ia.banco import conectar  # noqa: E402
 from loja_ia.config import obter_config  # noqa: E402
 
@@ -35,7 +36,7 @@ def cliente(tabelas, tmp_path, monkeypatch):
     with conectar(tmp_path / "loja.db") as con:
         for nome, tabela in zip(("clientes", "pedidos"), tabelas):
             tabela.to_sql(nome, con, index=False)
-    api._chamadas.clear()
+    acessos.chamadas.clear()
     with TestClient(api.app, headers=CABECALHO) as c:
         yield c
 

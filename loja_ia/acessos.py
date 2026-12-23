@@ -1,12 +1,32 @@
 """Registro de acessos: quem fez o quê e quando, sem mensagem, nome, e-mail, chave ou passe."""
 
+import time
+from collections import defaultdict, deque
 from pathlib import Path
+from threading import Lock
 
+from fastapi import HTTPException
 from starlette.responses import JSONResponse
 
 from .banco import conectar
 
 LIMITE_CORPO = 64 * 1024
+chamadas: dict[str, deque[float]] = defaultdict(deque)
+_trava = Lock()
+
+
+def limitar(quem: str, por_minuto: int) -> None:
+    """Janela de um minuto na memória; com mais de um processo, use um armazenamento comum."""
+    momento = time.monotonic()
+    with _trava:
+        for nome in [n for n, fila in chamadas.items() if not fila or momento - fila[-1] > 60]:
+            del chamadas[nome]  # quem parou de chamar não ocupa memória
+        fila = chamadas[quem]
+        while fila and momento - fila[0] > 60:
+            fila.popleft()
+        if len(fila) >= por_minuto:
+            raise HTTPException(429, "Muitas requisições. Tente em instantes.", headers={"Retry-After": "60"})
+        fila.append(momento)
 
 
 def registrar(banco: Path, momento: str, papel: str, cliente_id: int | None, metodo: str, rota: str, status: int) -> None:

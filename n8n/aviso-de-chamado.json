@@ -1,0 +1,76 @@
+{
+  "id": "lojaChamado00001",
+  "name": "Aviso de chamado Loja Aurora",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Receber aviso",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "loja-chamado",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "loja-chamado",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lojaWebhook",
+          "name": "Webhook Loja Aurora"
+        }
+      }
+    },
+    {
+      "id": "2",
+      "name": "Enviar e-mail",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "fromEmail": "voce@example.com",
+        "toEmail": "voce@example.com",
+        "subject": "={{ $json.body.assunto }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body.texto }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "lojaEmail",
+          "name": "E-mail Loja Aurora"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber aviso": {
+      "main": [
+        [
+          {
+            "node": "Enviar e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "errorWorkflow": "lojaAlertaErro01"
+  }
+}

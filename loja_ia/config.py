@@ -24,6 +24,11 @@ class Config(BaseSettings):
     admin_api_key: SecretStr | None = None
     # Protege as impressões digitais guardadas no banco. Trocá-la encerra os logins em curso.
     chave_interna: SecretStr | None = None
+    # Opcionais: fluxos do n8n que avisam a equipe por e-mail. O primeiro cuida dos chamados abertos no chat;
+    # o segundo, dos chamados encerrados e reabertos.
+    n8n_webhook_url: str = ""
+    n8n_avisos_url: str = ""
+    webhook_key: SecretStr | None = None
     # Fornecedor e modelo. "simulado" e "local" não têm custo; os demais usam o nome do LangChain,
     # como openai, ollama, anthropic ou google_genai.
     llm_modo: str = "simulado"
