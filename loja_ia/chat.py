@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import acessos, atendimentos, avisos, login
+from .assistente import ENCAMINHAR
 from .busca import obter_buscador
 from .config import obter_config
 
@@ -132,7 +133,8 @@ def mensagem(pergunta: Pergunta, request: Request, quem: Visitante, passe: Passe
             avisos.chamar_n8n(obter_config().n8n_webhook_url, {
                 "evento_id": pergunta.evento_id, "mensagem": pergunta.mensagem, "passe": passe if quem and passe else ""})
         chamado = atendimentos.abrir_chamado(pergunta.evento_id, "sem_resposta", quem)["id"]
-    return Resposta(resposta=ENCAMINHADA if chamado else resultado.resposta, fontes=nomes_das_fontes(resultado.fontes),
+    texto = ENCAMINHADA if resultado.resposta == ENCAMINHAR else resultado.resposta
+    return Resposta(resposta=texto, fontes=nomes_das_fontes(resultado.fontes),
                     respondida=resultado.respondida, precisa_login=resultado.precisa_login, chamado=chamado)
 
 

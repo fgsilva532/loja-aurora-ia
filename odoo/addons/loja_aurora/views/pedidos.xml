@@ -1,0 +1,39 @@
+<odoo>
+    <record id="pedido_formulario" model="ir.ui.view">
+        <field name="name">sale.order.form.loja</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="loja_status"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="pedido_lista" model="ir.ui.view">
+        <field name="name">sale.order.list.loja</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="loja_status" widget="badge" decoration-success="loja_status == 'entregue'"
+                       decoration-info="loja_status == 'em transporte'"
+                       decoration-warning="loja_status == 'aguardando envio'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="pedido_busca" model="ir.ui.view">
+        <field name="name">sale.order.search.loja</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <filter name="my_sale_orders_filter" position="before">
+                <filter name="loja_aguardando" string="Aguardando envio" domain="[('loja_status', '=', 'aguardando envio')]"/>
+                <filter name="loja_transporte" string="Em transporte" domain="[('loja_status', '=', 'em transporte')]"/>
+                <filter name="loja_entregue" string="Entregue" domain="[('loja_status', '=', 'entregue')]"/>
+                <separator/>
+            </filter>
+        </field>
+    </record>
+</odoo>

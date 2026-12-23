@@ -192,6 +192,10 @@ Nenhum teste prova que um LLM é imune a esses ataques. Por isso o acesso aos da
 
 Uma versão anterior do modelo de risco usava há quantos dias o cliente se cadastrou. O alerta mostrou que essa medida mudava sozinha com o envelhecimento da base, e ela foi retirada sem perda de acerto.
 
+## Pedidos em um ERP (Odoo)
+
+O status do pedido pode vir do [Odoo Community](odoo/README.md), um ERP gratuito que roda em Docker no próprio computador. O assistente consulta o pedido pela API do Odoo, com uma chave que só lê, e a resposta muda assim que a equipe muda o status lá. Para ligar, rode `bash odoo/instalar.sh` e use `PEDIDOS_ORIGEM=odoo` no `.env`. O padrão é o banco da demonstração, que não exige instalar nada.
+
 ## Ontologia
 
 A pasta [ontologia/](ontologia/README.md) traz um mapa OWL das regras da loja, que pode ser aberto no Protégé. Com `ONTOLOGIA=ligada` no `.env`, o assistente o usa para duas coisas:

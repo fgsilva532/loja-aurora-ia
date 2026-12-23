@@ -1,0 +1,7 @@
+<odoo>
+    <!-- O usuário do assistente só tem este grupo. Ele não abre as telas do Odoo. -->
+    <record id="grupo_assistente" model="res.groups">
+        <field name="name">Assistente de IA: consulta de pedidos</field>
+        <field name="api_key_duration">365</field>
+    </record>
+</odoo>

@@ -77,6 +77,7 @@ def main() -> None:
     destino.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as pasta:
         os.environ["BANCO"] = str(Path(pasta) / "loja.db")
+        os.environ["PEDIDOS_ORIGEM"] = "banco"  # os pedidos inventados estão neste banco
         from . import assistente
         from .avaliar import ler
         from .avaliar_ontologia import criar_banco

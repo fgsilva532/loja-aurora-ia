@@ -99,6 +99,7 @@ def main() -> None:
     destino, etapa = Path(sys.argv[1]), sys.argv[2]
     with tempfile.TemporaryDirectory() as pasta:
         os.environ["BANCO"] = str(Path(pasta) / "loja.db")
+        os.environ["PEDIDOS_ORIGEM"] = "banco"  # os pedidos inventados estão neste banco
         from . import assistente, avaliar_ataques
         from .config import obter_config
 

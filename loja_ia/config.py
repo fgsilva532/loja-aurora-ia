@@ -45,6 +45,10 @@ class Config(BaseSettings):
     ontologia: Literal["desligada", "ligada"] = "desligada"
     # Quando o LLM confere os trechos da busca: nunca, só se nenhum alcançar a nota mínima, ou sempre.
     conferencia: Literal["desligada", "duvida", "sempre"] = "desligada"
+    # De onde vem o status dos pedidos: do banco da demonstração ou do Odoo.
+    pedidos_origem: Literal["banco", "odoo"] = "banco"
+    odoo_url: str = "http://127.0.0.1:8069"
+    odoo_api_key: SecretStr | None = None
     limite_por_minuto: int = 60
     retencao_dias: int = Field(90, ge=1)
     retencao_metricas_dias: int = Field(365, ge=1)
@@ -76,6 +80,12 @@ class Config(BaseSettings):
             raise ValueError("Defina OPENAI_API_KEY ou LLM_API_KEY para usar a OpenAI.")
         if self.embeddings_modo == "openai" and not self.embeddings_base_url and not self.chave_embeddings():
             raise ValueError("Defina OPENAI_API_KEY ou EMBEDDINGS_API_KEY para usar a OpenAI.")
+        return self
+
+    @model_validator(mode="after")
+    def _conferir_odoo(self) -> "Config":
+        if self.pedidos_origem == "odoo" and not (self.odoo_url and _revelar(self.odoo_api_key)):
+            raise ValueError("Defina ODOO_URL e ODOO_API_KEY para usar os pedidos do Odoo. Veja odoo/README.md.")
         return self
 
     # A chave da OpenAI só vai para a OpenAI, nunca para outro endereço ou fornecedor.

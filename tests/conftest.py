@@ -5,7 +5,8 @@ os.environ.update(SERVICE_API_KEY="chave-de-teste-1234567890", EQUIPE_API_KEY="c
                   CHAVE_INTERNA="chave-interna-1234567890", LLM_MODO="simulado", EMBEDDINGS_MODO="local",
                   LLM_MODEL="", PROMPT_VERSAO="v2", ONTOLOGIA="desligada", LIMITE_POR_MINUTO="60", LLM_BASE_URL="", LLM_API_KEY="",
                   EMBEDDINGS_MODEL="", EMBEDDINGS_BASE_URL="", EMBEDDINGS_API_KEY="", OPENAI_API_KEY="",
-                  N8N_WEBHOOK_URL="", N8N_AVISOS_URL="", WEBHOOK_KEY="")
+                  N8N_WEBHOOK_URL="", N8N_AVISOS_URL="", WEBHOOK_KEY="",
+                  PEDIDOS_ORIGEM="banco", ODOO_API_KEY="")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

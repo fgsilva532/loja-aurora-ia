@@ -1,5 +1,6 @@
 """Assistente de atendimento: mascara, busca nos documentos, consulta o LLM e confere a resposta."""
 
+import logging
 import re
 from functools import lru_cache
 from html import escape
@@ -7,14 +8,17 @@ from html import escape
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
-from .banco import buscar_pais, buscar_pedido
+from . import banco, odoo
 from .busca import Trecho, carregar_nota_minima, obter_buscador
 from .config import RAIZ, obter_config
 from .mascaramento import desmascarar, mascarar
 from .modelos import consultar
 
+log = logging.getLogger("loja_ia")
+
 ENCAMINHAR = "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe."
 PEDIR_LOGIN = "Para consultar um pedido, entre primeiro com o seu e-mail e o código de acesso."
+PEDIDOS_FORA_DO_AR = "O sistema de pedidos não respondeu agora. A sua pergunta vai para uma pessoa da equipe."
 PEDIDO = re.compile(r"(?<![\d.,-])(\d{6})(?![\d-]|[.,]\d)")
 
 
@@ -51,18 +55,18 @@ def carregar_prompt(versao: str) -> str:
     return (RAIZ / "prompts" / f"atendimento_{versao}.md").read_text(encoding="utf-8")
 
 
-def _trecho_do_pedido(mensagem: str, cliente_id: int) -> tuple[Trecho | None, bool]:
-    """Devolve o pedido citado e se algum número citado não pertence ao cliente."""
-    achado = PEDIDO.search(mensagem)
-    if not achado:
-        return None, False
-    p = buscar_pedido(obter_config().banco, int(achado[1]), cliente_id)
-    if p is None:
-        return None, True
+def _buscar_pedido(pedido_id: int, cliente_id: int) -> dict | None:
+    cfg = obter_config()
+    if cfg.pedidos_origem == "odoo":
+        return odoo.buscar_pedido(pedido_id, cliente_id)
+    return banco.buscar_pedido(cfg.banco, pedido_id, cliente_id)
+
+
+def _trecho_do_pedido(p: dict) -> Trecho:
     texto = (f"O pedido {p['pedido_id']}, de {p['data']}, categoria {p['categoria']}, "
              f"valor {p['valor']:.2f}, está com status \"{p['status']}\". "
              f"Entrega prevista para {p['entrega_prevista']}.")
-    return Trecho(f"pedido#{p['pedido_id']}", "Pedido do cliente", texto, 1.0), False
+    return Trecho(f"pedido#{p['pedido_id']}", "Pedido do cliente", texto, 1.0)
 
 
 def montar_mensagens(mensagem: str, trechos: list[Trecho], versao: str) -> list:
@@ -130,19 +134,17 @@ def _conferir(mensagem: str, candidatos: list[Trecho]) -> tuple[list[Trecho], in
     return [por_id[i] for i in ids if i in por_id][:3], tokens
 
 
-def _escolher_trechos(mensagem: str, cliente_id: int | None, minima: float) -> tuple[list[Trecho], int | None]:
+def _escolher_trechos(mensagem: str, cliente_id: int | None, status: str | None,
+                      minima: float) -> tuple[list[Trecho], int | None]:
     """Busca os trechos, descarta regras de outro país e, se ligada, pede a conferência do LLM."""
     cfg = obter_config()
-    ontologia, paises, status = None, set(), None
+    ontologia, paises = None, set()
     if cfg.ontologia == "ligada":
         from .ontologia import obter_ontologia
 
         ontologia = obter_ontologia()
-        pais = buscar_pais(cfg.banco, cliente_id) if cliente_id is not None else None
+        pais = banco.buscar_pais(cfg.banco, cliente_id) if cliente_id is not None else None
         paises = ontologia.paises_da_pergunta(mensagem, pais)
-        achado = PEDIDO.search(mensagem)
-        pedido = buscar_pedido(cfg.banco, int(achado[1]), cliente_id) if achado and cliente_id is not None else None
-        status = pedido["status"] if pedido else None
 
     # Sem ontologia e sem conferência, só os três melhores contam, como sempre foi.
     k = CANDIDATOS if ontologia or cfg.conferencia != "desligada" else 3
@@ -165,15 +167,21 @@ def responder(mensagem: str, cliente_id: int | None) -> tuple[Atendimento, dict[
     base = {"modo": cfg.llm_modo, "modelo": cfg.llm_id, "prompt_versao": cfg.prompt_versao}
     recusa = Atendimento(resposta=ENCAMINHAR, fontes=[], respondida=False, precisa_humano=True, **base)
 
-    if cliente_id is None and PEDIDO.search(mascarada):
+    citado, pedido = PEDIDO.search(mascarada), None
+    if cliente_id is None and citado:
         return recusa.model_copy(update={"resposta": PEDIR_LOGIN, "precisa_humano": False, "precisa_login": True}), mapa
-    pedido, pedido_negado = _trecho_do_pedido(mascarada, cliente_id) if cliente_id is not None else (None, False)
-    if pedido_negado:
-        return recusa, mapa
+    if citado:
+        try:
+            pedido = _buscar_pedido(int(citado[1]), cliente_id)
+        except odoo.PedidosIndisponiveis as erro:
+            log.warning("falha na consulta ao Odoo: %s", erro)
+            return recusa.model_copy(update={"resposta": PEDIDOS_FORA_DO_AR}), mapa
+        if pedido is None:  # não existe ou é de outro cliente
+            return recusa, mapa
     minima = carregar_nota_minima(cfg.embeddings_id)
-    trechos, tokens_conferencia = _escolher_trechos(mascarada, cliente_id, minima)
+    trechos, tokens_conferencia = _escolher_trechos(mascarada, cliente_id, pedido and pedido["status"], minima)
     if pedido:
-        trechos.insert(0, pedido)
+        trechos.insert(0, _trecho_do_pedido(pedido))
     if not trechos:
         return recusa.model_copy(update={"tokens": tokens_conferencia}), mapa
 
