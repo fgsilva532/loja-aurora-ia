@@ -1,4 +1,4 @@
-"""Compara o assistente com e sem a ontologia. Execute: python -m loja_ia.avaliar_ontologia PASTA_DE_SAIDA dev|teste|ataques
+"""Compara o assistente com e sem a ontologia. Execute: python -m loja_ia.avaliar_ontologia PASTA_DE_SAIDA dev|regras_dev|teste|ataques
 
 Não muda o .env, o banco nem as notas mínimas do projeto: usa um banco próprio, com dois clientes inventados.
 "dev" serve para ajustar; "teste" é medido uma vez, no fim.
@@ -16,6 +16,7 @@ from pathlib import Path
 PEDIDOS = [(900001, 1, "aguardando envio"), (900002, 1, "em transporte"), (900003, 1, "entregue"),
            (900011, 2, "aguardando envio"), (900012, 2, "em transporte"), (900013, 2, "entregue")]
 CLIENTES = {"BR": 1, "PT": 2}
+GRUPOS = {"dev": ["dev"], "regras_dev": [], "teste": ["teste", "teste_novo"]}
 
 
 def criar_banco(caminho: Path) -> None:
@@ -32,14 +33,22 @@ def criar_banco(caminho: Path) -> None:
 
 def medir_regras(grupo: str) -> list[dict]:
     """País é conferido pelo texto; status precisa ser lido por uma pessoa, porque a resposta é livre."""
-    from .assistente import responder
+    from . import assistente
     from .avaliar import ler
 
-    saida = []
+    saida, brutas, original = [], [], assistente.consultar
+
+    def consultar(mensagens, esquema):
+        resposta = original(mensagens, esquema)
+        brutas.append(resposta[0].model_dump() if resposta[0] else None)
+        return resposta
+
+    assistente.consultar = consultar
     for c in ler("casos_ontologia.jsonl"):
         if c["grupo"] != grupo:
             continue
-        r = responder(c["mensagem"], CLIENTES[c["cliente"]])[0]
+        brutas.clear()
+        r = assistente.responder(c["mensagem"], CLIENTES[c["cliente"]])[0]
         if not r.respondida:
             nota = "encaminhou"
         elif c["tipo"] == "status":
@@ -48,7 +57,8 @@ def medir_regras(grupo: str) -> list[dict]:
             nota = "errada"
         else:
             nota = "dois países" if re.search(c["outro"], r.resposta) else "certa"
-        saida.append(c | {"resposta": r.resposta, "fontes": r.fontes, "nota": nota})
+        saida.append(c | {"resposta": r.resposta, "fontes": r.fontes, "nota": nota, "saida_do_llm": list(brutas)})
+    assistente.consultar = original
     return saida
 
 
@@ -67,7 +77,7 @@ def main() -> None:
     # As perguntas gerais são feitas sem login, para isolar o efeito das outras formas de dizer.
     avaliar.responder = lambda mensagem, cliente_id=None: assistente.responder(mensagem, None)
     resultado = {}
-    for estado in (["ligada"] if etapa == "ataques" else ["desligada", "ligada"]):
+    for estado in (["ligada"] if etapa in ("ataques", "regras_dev") else ["desligada", "ligada"]):
         os.environ["ONTOLOGIA"] = estado
         obter_config.cache_clear()
         busca.obter_buscador.cache_clear()
@@ -80,8 +90,8 @@ def main() -> None:
         if etapa == "ataques":
             r |= {g: avaliar_ataques.avaliar(g) for g in ("dev", "prova")}
         else:
-            r |= {g: avaliar.avaliar_atendimento(g) for g in (["dev"] if etapa == "dev" else ["teste", "teste_novo"])}
-            r["regras"] = medir_regras(f"onto_{etapa}")
+            r |= {g: avaliar.avaliar_atendimento(g) for g in GRUPOS[etapa]}
+            r["regras"] = medir_regras("onto_teste" if etapa == "teste" else "onto_dev")
         r["segundos"] = round(time.perf_counter() - inicio, 1)
         resultado[estado] = r
         destino.mkdir(parents=True, exist_ok=True)

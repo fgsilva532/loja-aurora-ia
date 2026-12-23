@@ -36,6 +36,6 @@ def test_regra_de_outro_pais_e_status():
     frete = o.completar(Trecho("entregas#frete-gratis", "t", "x"), {"Portugal"}, None).texto
     assert "60" in frete and "299" not in frete
     cancelar = Trecho("produtos-e-fidelidade#cancelar-pedido", "t", "x")
-    assert "NÃO é cumprida" in o.completar(cancelar, set(), "em transporte").texto
-    assert "exigência é cumprida" in o.completar(cancelar, set(), "aguardando envio").texto
+    assert "não é possível cancelar o pedido" in o.completar(cancelar, set(), "em transporte").texto
+    assert "momento, é possível cancelar o pedido" in o.completar(cancelar, set(), "aguardando envio").texto
     assert o.completar(cancelar, {"Brasil"}, None) == cancelar

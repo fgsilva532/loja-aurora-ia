@@ -21,6 +21,7 @@ PAISES = {"BR": "Brasil", "PT": "Portugal"}
 @dataclass(frozen=True)
 class Regra:
     nome: str
+    acao: str
     paises: frozenset[str]
     status: frozenset[str]
 
@@ -34,10 +35,11 @@ class Ontologia:
         self.sinonimos: dict[str, list[str]] = {}
         for regra, trecho in sorted(grafo.subject_objects(LOJA.temFonte)):
             id_trecho = str(grafo.value(trecho, LOJA.idDoTrecho))
-            self.regras.setdefault(id_trecho, []).append(Regra(
-                nome(regra), frozenset(map(nome, grafo.objects(regra, LOJA.valePara))),
-                frozenset(map(nome, grafo.objects(regra, LOJA.exigeStatus)))))
             acao = grafo.value(regra, LOJA.regula)
+            self.regras.setdefault(id_trecho, []).append(Regra(
+                nome(regra), nome(acao)[0].lower() + nome(acao)[1:],
+                frozenset(map(nome, grafo.objects(regra, LOJA.valePara))),
+                frozenset(map(nome, grafo.objects(regra, LOJA.exigeStatus)))))
             formas = [nome(acao), *sorted(map(str, grafo.objects(acao, SKOS.altLabel)))]
             self.sinonimos[id_trecho] = list(dict.fromkeys(self.sinonimos.get(id_trecho, []) + formas))
         self.lugares = {forma.lower(): nome(pais) for pais in set(grafo.objects(None, LOJA.valePara))
@@ -70,12 +72,10 @@ class Ontologia:
                 notas += [f"Para este cliente vale: {r.nome}." for r in regras if pais in r.paises]
             if trecho.id == "pagamentos#formas-de-pagamento":
                 notas.append(f"Para este cliente, em {pais}, valem: {', '.join(self.pagamentos[pais])}.")
-        exigidos = frozenset().union(*(r.status for r in regras))
-        if status and exigidos:
-            lista = " ou ".join(f'"{s}"' for s in sorted(exigidos))
-            conclusao = "é cumprida" if status in exigidos else "NÃO é cumprida"
-            notas.append(f'Esta regra exige pedido com status {lista}. '
-                         f'O pedido do cliente está "{status}": a exigência {conclusao}.')
+        for r in regras:
+            if status and r.status:
+                possivel = "é possível" if status in r.status else "não é possível"
+                notas.append(f'O pedido do cliente está "{status}". Por isso, neste momento, {possivel} {r.acao}.')
         return replace(trecho, texto=" ".join([trecho.texto, *notas])) if notas else trecho
 
 
