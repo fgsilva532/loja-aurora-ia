@@ -106,6 +106,7 @@ As 120 perguntas novas (`casos_busca.jsonl`) foram escritas antes de medir: 48 p
 | Respondeu sem ter a informação | 3 de 36 | 3 de 36 | 5 de 36 |
 | Segundos por pergunta | 4,38 | 5,12 | 6,70 |
 
+- **Em uso:** só as perguntas de exemplo. A conferência fica como opção no `.env` (`CONFERENCIA=duvida`).
 - **O ganho encolheu:** nas 90 perguntas de ajuste, os exemplos subiram de 31 para 47 certas em 54, e com a conferência, para 52. O número que vale é o das perguntas reservadas.
 - **Como a escolha foi feita:** a regra escrita no código apontou "exemplos e conferência", com o mesmo total de erros da busca anterior. Antes de abrir as perguntas reservadas, "só exemplos" passou a ser a preferida, porque no ajuste a outra respondia mais vezes sem ter a informação. As duas foram medidas.
 - **"Respondeu sem ter a informação"** quer dizer que o assistente repetiu uma regra verdadeira que não responde à pergunta. Exemplo: "Vocês têm tamanho 48 de sapato?" recebe a dica de como medir o pé.
