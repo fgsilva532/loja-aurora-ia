@@ -30,9 +30,10 @@ jobs:
           terraform_wrapper: false
       - name: Conferir os arquivos do Terraform
         run: terraform fmt -check -diff entrega/ambientes
+      # Sem os anexos de procedência: com eles, o GitHub recusa a primeira publicação de um pacote novo.
       - name: Montar a imagem
         run: |
-          docker build -t loja-aurora-ia:teste \
+          docker build -t loja-aurora-ia:teste --provenance=false --sbom=false \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" .
       - name: Avaliar as respostas
@@ -61,6 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      contents: read
       packages: write
     outputs:
       digest: ${{ steps.enviar.outputs.digest }}
