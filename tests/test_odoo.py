@@ -30,7 +30,7 @@ def erp(monkeypatch):
     return estado
 
 
-def test_status_vem_do_odoo_com_uma_consulta(erp, monkeypatch):
+def test_status_vem_do_odoo_com_uma_consulta(cliente, erp, monkeypatch):
     monkeypatch.setattr(obter_config(), "ontologia", "ligada")
     r, _ = assistente.responder("Onde está o pedido 126978?", 4)
     assert r.respondida and "em transporte" in r.resposta and r.fontes == ["pedido#126978"]
