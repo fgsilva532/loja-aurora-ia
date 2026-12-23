@@ -125,7 +125,7 @@ def test_troca_de_embeddings_reindexa_e_exige_calibracao(servidor, configurar, m
     url, recebidos = servidor
     configurar(EMBEDDINGS_MODO=modo, EMBEDDINGS_MODEL="emb-x", EMBEDDINGS_BASE_URL=url + ("/v1" if modo == "openai" else ""))
     buscador = busca.obter_buscador()
-    assert buscador.matriz.shape == (len(buscador.trechos), 2)
+    assert buscador.matriz.shape == (len(buscador.donos), 2)  # trechos e perguntas de exemplo
     assert buscador.matriz[0] == pytest.approx([0.6, 0.8])
     assert buscador.buscar("Vocês aceitam Pix?")[0].id == FONTE
     assert "devolver" in json.dumps(recebidos[0][1], ensure_ascii=False)

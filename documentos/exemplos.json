@@ -1,0 +1,213 @@
+{
+ "conta-e-privacidade#recuperar-senha": [
+  "Não estou conseguindo acessar minha conta, preciso de ajuda para redefinir a senha.",
+  "Como faço para recuperar o acesso à minha conta?",
+  "Onde encontro a opção para esquecer a senha?",
+  "Preciso de orientação sobre o processo de recuperação de senha.",
+  "O que devo fazer se eu esqueci minha senha?",
+  "Como funciona a recuperação de acesso à conta?",
+  "Me mostre o caminho para redefinir a senha."
+ ],
+ "conta-e-privacidade#alterar-endereco": [
+  "Como faço para mudar o local de entrega do meu pedido?",
+  "Posso atualizar o endereço antes de enviar o produto?",
+  "É possível trocar o endereço de entrega agora?",
+  "Onde consigo modificar o endereço cadastrado?",
+  "Se o pedido já foi despachado, ainda dá para mudar o endereço?",
+  "Qual o procedimento para alterar o local de entrega?",
+  "Se eu já fiz o pedido, ainda consigo ajustar o endereço?",
+  "Existe alguma regra sobre a mudança de endereço após o envio?"
+ ],
+ "conta-e-privacidade#excluir-conta-e-dados": [
+  "Como faço para apagar minha conta e informações?",
+  "Quero excluir tudo. Qual o procedimento?",
+  "Quanto tempo leva para a conta ser deletada?",
+  "Existe uma opção para remover meus dados pessoais?",
+  "Posso solicitar a exclusão da minha conta?",
+  "O processo de exclusão é rápido?",
+  "Onde encontro a opção de privacidade para exclusão?",
+  "Como funciona a remoção dos meus dados?"
+ ],
+ "entregas#prazo-de-entrega-no-brasil": [
+  "Quanto tempo demora para chegar aqui no país?",
+  "Qual é o prazo para receber o produto no Brasil?",
+  "Quais são os dias estimados para a entrega?",
+  "Se eu pagar agora, quando recebo?",
+  "Quanto tempo leva para a encomenda chegar?",
+  "Qual é o tempo de espera para a entrega nacional?",
+  "Quantos dias úteis são necessários para a entrega?"
+ ],
+ "entregas#prazo-de-entrega-em-portugal": [
+  "Qual é o prazo para entrega em Portugal?",
+  "Quantos dias úteis leva para a encomenda chegar lá?",
+  "Se eu pagar agora, quando recebo o produto em Portugal?",
+  "Qual é o tempo estimado de entrega para Portugal?",
+  "Quais são os dias para a entrega em Portugal?",
+  "Preciso de quantos dias para receber minha compra lá."
+ ],
+ "entregas#frete-gratis": [
+  "Como funciona o frete grátis?",
+  "O frete é de verdade grátis em todas as compras?",
+  "Se eu comprar um item de R$ 250, tem custo de envio?",
+  "Quais são os limites para o frete ser sem custo?",
+  "O frete é grátis em Portugal também?",
+  "Se eu gastar um pouco menos que o limite, o frete sai caro?",
+  "Existe alguma condição para o frete ser gratuito?"
+ ],
+ "entregas#rastreamento": [
+  "Como faço para acompanhar meu pacote?",
+  "Onde está a informação de rastreio do meu pedido?",
+  "Quanto tempo demora para o rastreio ser atualizado?",
+  "Recebi o código de rastreio por e-mail?",
+  "O rastreio demora muito tempo para aparecer?",
+  "Preciso esperar um tempo para ver o status da entrega?",
+  "Como funciona o acompanhamento do envio?",
+  "O código de rastreio chega quando o produto é despachado?"
+ ],
+ "entregas#pedido-atrasado": [
+  "Meu pedido demorou muito para chegar, o que acontece agora?",
+  "A entrega está atrasada, preciso saber o que está acontecendo.",
+  "O prazo de entrega foi ultrapassado, como funciona a compensação do frete?",
+  "Já faz mais de três dias úteis e o produto ainda não chegou.",
+  "O que fazem se a entrega ultrapassar o limite de dias?",
+  "O frete será reembolsado se o prazo for excedido, correto?"
+ ],
+ "pagamentos#formas-de-pagamento": [
+  "Quais métodos de pagamento vocês aceitam?",
+  "Vocês aceitam cartão de crédito?",
+  "Como posso fazer um pagamento?",
+  "Têm opções de pagamento em Portugal?",
+  "Aceitam Pix?",
+  "Como funciona o pagamento por boleto?",
+  "Quais são as formas de pagamento disponíveis?",
+  "Vocês aceitam MB Way?"
+ ],
+ "pagamentos#parcelamento": [
+  "Como funciona o parcelamento no cartão?",
+  "Vocês oferecem opção de parcelar as compras?",
+  "Existe alguma condição para parcelar no cartão?",
+  "É possível parcelar as compras em quantas vezes?",
+  "O parcelamento tem alguma taxa?",
+  "Como é a situação do parcelamento em Portugal?",
+  "Qual o valor mínimo para parcelamento?"
+ ],
+ "pagamentos#pagamento-recusado": [
+  "Meu pagamento foi negado, o que devo fazer agora?",
+  "O cartão não foi aceito, o que acontece com meu pedido?",
+  "Recebi uma mensagem de que o pagamento falhou.",
+  "Se o cartão recusar, o que preciso verificar?",
+  "O que acontece se o pagamento for rejeitado?",
+  "Preciso tentar pagar de novo, há algum prazo?",
+  "O que devo fazer se o meu cartão for recusado?",
+  "O que significa o pagamento recusado?"
+ ],
+ "pagamentos#nota-fiscal": [
+  "Onde eu encontro a nota fiscal da minha compra?",
+  "Como faço para ver a fatura do pedido?",
+  "Vocês mandam a nota fiscal por e-mail?",
+  "A fatura aparece no meu pedido?",
+  "Preciso da nota fiscal do meu produto.",
+  "Como eu acesso a fatura?",
+  "A nota fiscal chega depois que eu compro?"
+ ],
+ "produtos-e-fidelidade#guia-de-tamanhos": [
+  "Como eu sei qual o tamanho ideal para essa peça?",
+  "Vocês têm um guia de medidas para as roupas?",
+  "O que devo fazer se o meu pé estiver no meio de dois tamanhos?",
+  "Existe uma tabela com as medidas de todos os itens?",
+  "Qual a dica de tamanho para os sapatos?",
+  "Preciso de ajuda para escolher o tamanho certo.",
+  "Como funciona a recomendação de numeração para os calçados?",
+  "Onde encontro as medidas detalhadas dos produtos?"
+ ],
+ "produtos-e-fidelidade#cuidados-com-couro": [
+  "Como devo cuidar dos meus artigos de couro?",
+  "O que faço para manter o couro em bom estado?",
+  "É permitido lavar produtos de couro na máquina?",
+  "Preciso de dicas sobre a manutenção do couro.",
+  "Onde devo guardar meus itens de couro para não estragar?",
+  "Qual o melhor jeito de limpar couro?",
+  "O sol é um inimigo para o couro? Como evitar isso?",
+  "Quais são as regras para preservar o couro?"
+ ],
+ "produtos-e-fidelidade#garantia": [
+  "Qual é o prazo de garantia que vocês oferecem?",
+  "Vocês têm garantia nos itens?",
+  "Quanto tempo dura a garantia dos produtos?",
+  "Se algo que comprei quebrar, tem cobertura?",
+  "Quero saber sobre a garantia dos seus artigos.",
+  "A garantia é de quantos meses?",
+  "Existe alguma proteção contra falhas de fabricação?",
+  "Como funciona a garantia dos seus produtos?"
+ ],
+ "produtos-e-fidelidade#programa-de-pontos": [
+  "Como funciona esse sistema de pontos?",
+  "Quero saber mais sobre o programa de fidelidade.",
+  "O que eu ganho com esses pontos?",
+  "Existe alguma forma de trocar os pontos por algo?",
+  "O programa de fidelidade é válido para todas as compras?"
+ ],
+ "produtos-e-fidelidade#cancelar-pedido": [
+  "Como faço para anular uma compra que já fiz?",
+  "Posso cancelar um pedido que já foi enviado?",
+  "Existe alguma forma de desistir de um produto antes do envio?",
+  "Se o pedido já saiu para entrega, o que devo fazer?",
+  "É possível reverter uma compra que já foi despachada?",
+  "O cancelamento é gratuito se eu fizer antes do envio?",
+  "Preciso esperar a entrega para pedir o cancelamento?",
+  "Qual o procedimento para cancelar um pedido que já está a caminho?"
+ ],
+ "reembolso#prazo-do-reembolso": [
+  "Quanto tempo demora para o dinheiro voltar?",
+  "Qual é o prazo para eu receber o valor de volta?",
+  "Em quanto tempo o reembolso é processado?",
+  "Se eu devolver o item, quando recebo o dinheiro?",
+  "Qual é o tempo estimado para o estorno?",
+  "Preciso esperar quantos dias para o reembolso ser concluído?",
+  "Como funciona o tempo de retorno do dinheiro?",
+  "Quanto tempo leva para o reembolso ser efetuado?"
+ ],
+ "reembolso#forma-do-reembolso": [
+  "O valor volta para o meu cartão mesmo?",
+  "Quanto tempo demora para o estorno aparecer na fatura?",
+  "Se eu paguei com cartão, o dinheiro volta para onde?",
+  "Preciso esperar vários ciclos para ver o crédito?",
+  "O dinheiro é devolvido pelo mesmo método de pagamento?",
+  "Como é feito o estorno quando a compra é no cartão?"
+ ],
+ "reembolso#vale-compra": [
+  "Quero saber mais sobre o vale-compra.",
+  "O prazo de validade desse vale-compra é de quanto tempo?",
+  "Existe alguma condição para receber o reembolso em vale-compra?",
+  "O bônus de 5% é garantido?"
+ ],
+ "trocas-e-devolucoes#prazo-para-devolver": [
+  "Qual é o prazo máximo para a devolução?",
+  "O que é necessário para devolver um produto?",
+  "Posso devolver algo que já usei?"
+ ],
+ "trocas-e-devolucoes#como-pedir-a-devolucao": [
+  "Como faço para devolver algo que comprei?",
+  "Onde eu solicito a devolução?",
+  "Recebo a etiqueta de envio por e-mail?",
+  "Preciso fazer algo específico para devolver?",
+  "Quanto tempo demora para receber a etiqueta?",
+  "Onde encontro a opção de devolução?"
+ ],
+ "trocas-e-devolucoes#troca-de-tamanho-ou-cor": [
+  "Como faço para trocar um item que não serviu?",
+  "Posso trocar a cor do meu produto?",
+  "Se eu precisar trocar o tamanho, é grátis?",
+  "Se eu já troquei uma vez, o frete é pago?",
+  "Existe custo para a segunda troca?"
+ ],
+ "trocas-e-devolucoes#produto-com-defeito": [
+  "Como faço para trocar algo que veio com um problema?",
+  "Recebi um item com defeito, o que devo fazer agora?",
+  "Quanto tempo demora para analisar um item com defeito?",
+  "Preciso enviar fotos para a troca de um produto danificado.",
+  "Se um item está com defeito, posso trocá-lo?",
+  "Qual é o procedimento para reclamar de um produto avariado?",
+  "O prazo para troca de algo com defeito é de noventa dias?"
+ ]
+}

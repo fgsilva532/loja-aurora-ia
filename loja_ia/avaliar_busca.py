@@ -100,7 +100,7 @@ def main() -> None:
                 melhores = [buscadores[com].buscar(c["mensagem"], k=1)[0].nota for c in casos]
                 # Com a conferência sempre ligada, a nota mínima não é usada.
                 minimas = [minima_atual] if conferencia == "sempre" else sorted(
-                    {minima_atual, *(round(float(q), 3) for q in np.quantile(melhores, (0.15, 0.3, 0.45)))})
+                    {minima_atual, *(round(float(q), 3) for q in np.quantile(melhores, (0.15, 0.3, 0.45, 0.6)))})
                 for minima in minimas:
                     usar(variante, minima)
                     r = medir(casos, memoria)

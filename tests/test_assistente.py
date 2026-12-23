@@ -62,3 +62,43 @@ def test_integracao_openai_e_conferencia_das_fontes(monkeypatch, fontes, aceita)
 def test_numero_que_nao_esta_nas_fontes(resposta, inventados):
     trechos = [Trecho("a#b", "t", "Prazo de 30 dias. Valor 1299.90 em 2026-12-22.")]
     assert assistente.numeros_inventados(resposta, trechos, "Onde está o pedido 100234?") == inventados
+
+
+def test_exemplos_da_busca_nao_repetem_a_avaliacao():
+    from loja_ia.avaliar import ler
+    from loja_ia.busca import carregar_exemplos, carregar_trechos
+
+    exemplos = carregar_exemplos()
+    assert set(exemplos) <= {t.id for t in carregar_trechos()}
+    perguntas = {c["mensagem"].lower() for nome in ("casos.jsonl", "casos_ontologia.jsonl", "casos_busca.jsonl")
+                 for c in ler(nome)}
+    assert not perguntas & {e.lower() for lista in exemplos.values() for e in lista}
+
+
+@pytest.mark.parametrize("escolhidos, fontes", [
+    (["pagamentos#formas-de-pagamento", "inventado#x"], ["pagamentos#formas-de-pagamento"]),
+    ([], []), (None, [])])
+def test_conferencia_so_escolhe_entre_os_candidatos(monkeypatch, escolhidos, fontes):
+    cfg = assistente.obter_config()
+    monkeypatch.setattr(cfg, "conferencia", "duvida")
+    monkeypatch.setattr(assistente, "carregar_nota_minima", lambda _: 2.0)  # nada alcança: sempre há dúvida
+
+    def consultar(mensagens, esquema):
+        if esquema is assistente.Selecao:
+            return (None if escolhidos is None else esquema(ids=escolhidos)), 10
+        assert "inventado" not in mensagens[-1].content
+        return esquema(resposta="Sim, aceitamos Pix.", fontes=fontes, respondida=True), 5
+
+    monkeypatch.setattr(assistente, "consultar", consultar)
+    r, _ = assistente.responder("Vocês aceitam Pix?", None)
+    assert r.fontes == fontes and r.precisa_humano is not bool(fontes)
+    assert r.tokens == (15 if fontes else 10)
+
+
+def test_trecho_vale_a_nota_da_melhor_pergunta_de_exemplo():
+    from loja_ia.busca import Buscador
+
+    trechos = [Trecho("a#1", "Entregas", "O código vai por e-mail."), Trecho("b#1", "Couro", "Limpe com pano seco.")]
+    antes = Buscador(trechos).buscar("Cadê meu pacote?", k=2)
+    depois = Buscador(trechos, exemplos={"a#1": ["Onde está meu pacote?"]}).buscar("Cadê meu pacote?", k=2)
+    assert depois[0].id == "a#1" and depois[0].nota > max(t.nota for t in antes) and len(depois) == 2
