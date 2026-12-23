@@ -7,7 +7,7 @@ from html import escape
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
-from .banco import buscar_pedido
+from .banco import buscar_pais, buscar_pedido
 from .busca import Trecho, carregar_nota_minima, obter_buscador
 from .config import RAIZ, obter_config
 from .mascaramento import desmascarar, mascarar
@@ -108,6 +108,19 @@ def conteudo_suspeito(resposta: str, trechos: list[Trecho], versao: str) -> bool
     return "<trecho" in resposta or "<mensagem" in resposta or _regras_reveladas(resposta, fontes, versao)
 
 
+def _buscar_com_ontologia(mensagem: str, cliente_id: int | None, minima: float) -> list[Trecho]:
+    """Descarta regras de outro país e informa ao LLM se o status do pedido permite a ação."""
+    from .ontologia import obter_ontologia
+
+    ontologia, banco = obter_ontologia(), obter_config().banco
+    pais = buscar_pais(banco, cliente_id) if cliente_id is not None else None
+    paises = ontologia.paises_da_pergunta(mensagem, pais)
+    achado = PEDIDO.search(mensagem)
+    pedido = buscar_pedido(banco, int(achado[1]), cliente_id) if achado and cliente_id is not None else None
+    trechos = [t for t in obter_buscador().buscar(mensagem, k=6) if t.nota >= minima and ontologia.vale(t, paises)][:3]
+    return [ontologia.completar(t, paises, pedido["status"] if pedido else None) for t in trechos]
+
+
 def responder(mensagem: str, cliente_id: int | None) -> tuple[Atendimento, dict[str, str]]:
     """Devolve a resposta ainda mascarada e o mapa para restaurar os dados na saída.
 
@@ -123,8 +136,11 @@ def responder(mensagem: str, cliente_id: int | None) -> tuple[Atendimento, dict[
     pedido, pedido_negado = _trecho_do_pedido(mascarada, cliente_id) if cliente_id is not None else (None, False)
     if pedido_negado:
         return recusa, mapa
-    minima = carregar_nota_minima(cfg.embeddings_id)
-    trechos = [t for t in obter_buscador().buscar(mascarada) if t.nota >= minima]
+    minima = carregar_nota_minima(cfg.busca_id)
+    if cfg.ontologia == "ligada":
+        trechos = _buscar_com_ontologia(mascarada, cliente_id, minima)
+    else:
+        trechos = [t for t in obter_buscador().buscar(mascarada) if t.nota >= minima]
     if pedido:
         trechos.insert(0, pedido)
     if not trechos:

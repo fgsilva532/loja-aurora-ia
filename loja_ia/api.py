@@ -130,7 +130,7 @@ async def ciclo(app: FastAPI) -> AsyncIterator[None]:
     preparar(cfg.banco)
     limpar_registros()
     # Configuração de modelo errada impede a API de abrir, em vez de falhar na primeira pergunta.
-    carregar_nota_minima(cfg.embeddings_id)
+    carregar_nota_minima(cfg.busca_id)
     obter_llm()
     obter_buscador()
     mascarar("aquecimento")

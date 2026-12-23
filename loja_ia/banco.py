@@ -70,6 +70,12 @@ def preparar(caminho: Path) -> None:
                     con.execute(f"ALTER TABLE {tabela} ADD COLUMN {coluna} TEXT")
 
 
+def buscar_pais(caminho: Path, cliente_id: int) -> str | None:
+    with conectar(caminho) as con:
+        linha = con.execute("SELECT pais FROM clientes WHERE cliente_id = ?", (cliente_id,)).fetchone()
+    return linha["pais"] if linha else None
+
+
 def buscar_pedido(caminho: Path, pedido_id: int, cliente_id: int) -> dict | None:
     """Só devolve o pedido se ele pertencer ao cliente: a autorização fica na consulta."""
     with conectar(caminho) as con:

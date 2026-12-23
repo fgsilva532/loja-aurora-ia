@@ -7,7 +7,7 @@
 
 <https://example.org/loja-aurora> a owl:Ontology ;
     rdfs:label "Ontologia da Loja Aurora"@pt ;
-    owl:versionInfo "0.1" ;
+    owl:versionInfo "0.2" ;
     rdfs:comment "Mapa dos conceitos e regras da loja fictícia Loja Aurora. As regras vêm dos seis documentos de atendimento; os pedidos e clientes de exemplo são inventados."@pt .
 
 skos:altLabel a owl:AnnotationProperty .
@@ -188,10 +188,12 @@ skos:altLabel a owl:AnnotationProperty .
 # ---------- Países, status, categorias, pagamentos, unidades e eventos ----------
 
 :Brasil a owl:NamedIndividual, :Pais ;
-    rdfs:label "Brasil"@pt .
+    rdfs:label "Brasil"@pt ;
+    skos:altLabel "São Paulo"@pt, "Rio de Janeiro"@pt, "Belo Horizonte"@pt, "Brasília"@pt, "Salvador"@pt, "Recife"@pt, "Fortaleza"@pt, "Curitiba"@pt, "Porto Alegre"@pt .
 
 :Portugal a owl:NamedIndividual, :Pais ;
-    rdfs:label "Portugal"@pt .
+    rdfs:label "Portugal"@pt ;
+    skos:altLabel "Lisboa"@pt, "Porto"@pt, "Braga"@pt, "Coimbra"@pt, "Faro"@pt .
 
 :AguardandoEnvio a owl:NamedIndividual, :StatusDoPedido ;
     rdfs:label "aguardando envio"@pt ;

@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -36,6 +37,7 @@ class Config(BaseSettings):
     embeddings_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
     prompt_versao: str = "v2"
+    ontologia: Literal["desligada", "ligada"] = "desligada"
     limite_por_minuto: int = 60
     retencao_dias: int = Field(90, ge=1)
     retencao_metricas_dias: int = Field(365, ge=1)
@@ -86,6 +88,11 @@ class Config(BaseSettings):
     @property
     def embeddings_id(self) -> str:
         return "local" if self.embeddings_modo == "local" else f"{self.embeddings_modo}:{self.embeddings_model}"
+
+    @property
+    def busca_id(self) -> str:
+        """A ontologia muda as notas da busca, por isso tem a sua própria nota mínima."""
+        return self.embeddings_id + ("+ontologia" if self.ontologia == "ligada" else "")
 
 
 @lru_cache
