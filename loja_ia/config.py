@@ -89,11 +89,6 @@ class Config(BaseSettings):
     def embeddings_id(self) -> str:
         return "local" if self.embeddings_modo == "local" else f"{self.embeddings_modo}:{self.embeddings_model}"
 
-    @property
-    def busca_id(self) -> str:
-        """A ontologia muda as notas da busca, por isso tem a sua própria nota mínima."""
-        return self.embeddings_id + ("+ontologia" if self.ontologia == "ligada" else "")
-
 
 @lru_cache
 def obter_config() -> Config:

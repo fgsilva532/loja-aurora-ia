@@ -27,7 +27,7 @@ def escolher_nota(buscador: Buscador, casos: list[dict]) -> float:
 
 
 def main() -> None:
-    modelo = obter_config().busca_id
+    modelo = obter_config().embeddings_id
     nota = escolher_nota(obter_buscador(), [c for c in ler("casos.jsonl") if c["grupo"] == "dev"])
     notas = json.loads(NOTAS_MINIMAS.read_text(encoding="utf-8"))
     anterior = notas.get(modelo)

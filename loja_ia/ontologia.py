@@ -1,4 +1,4 @@
-"""Lê a ontologia e diz o que ela sabe sobre cada trecho: outras formas de dizer, países e status.
+"""Lê a ontologia e diz se a regra de cada trecho vale para o país e o status do pedido.
 
 Só é usada com ONTOLOGIA=ligada no .env.
 """
@@ -32,7 +32,6 @@ class Ontologia:
             return str(grafo.value(item, RDFS.label))
 
         self.regras: dict[str, list[Regra]] = {}
-        self.sinonimos: dict[str, list[str]] = {}
         for regra, trecho in sorted(grafo.subject_objects(LOJA.temFonte)):
             id_trecho = str(grafo.value(trecho, LOJA.idDoTrecho))
             acao = grafo.value(regra, LOJA.regula)
@@ -40,8 +39,6 @@ class Ontologia:
                 nome(regra), nome(acao)[0].lower() + nome(acao)[1:],
                 frozenset(map(nome, grafo.objects(regra, LOJA.valePara))),
                 frozenset(map(nome, grafo.objects(regra, LOJA.exigeStatus)))))
-            formas = [nome(acao), *sorted(map(str, grafo.objects(acao, SKOS.altLabel)))]
-            self.sinonimos[id_trecho] = list(dict.fromkeys(self.sinonimos.get(id_trecho, []) + formas))
         self.lugares = {forma.lower(): nome(pais) for pais in set(grafo.objects(None, LOJA.valePara))
                         for forma in (nome(pais), *map(str, grafo.objects(pais, SKOS.altLabel)))}
         self.pagamentos = {pais: sorted(nome(f) for f, p in grafo.subject_objects(LOJA.aceitaEm) if nome(p) == pais)

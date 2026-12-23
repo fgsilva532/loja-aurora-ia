@@ -96,13 +96,9 @@ def carregar_nota_minima(embeddings_id: str) -> float:
 
 
 class Buscador:
-    def __init__(self, trechos: list[Trecho], embeddings: Embeddings | None = None,
-                 sinonimos: dict[str, list[str]] | None = None) -> None:
+    def __init__(self, trechos: list[Trecho], embeddings: Embeddings | None = None) -> None:
         self.trechos = trechos
         textos = [f"{t.titulo}. {t.texto}" for t in trechos]
-        # As outras formas de dizer entram só no índice; o LLM continua recebendo o texto do documento.
-        if sinonimos:
-            textos = [f"{x} {'. '.join(sinonimos.get(t.id, []))}." for x, t in zip(textos, trechos)]
         self.embeddings = embeddings or criar_embeddings(obter_config(), textos)
         self.matriz = _normalizar(self.embeddings.embed_documents(textos))
         # Pedaços de palavras aproximam variações como "devolver" e "devolução".
@@ -120,8 +116,4 @@ class Buscador:
 
 @lru_cache
 def obter_buscador() -> Buscador:
-    if obter_config().ontologia == "ligada":
-        from .ontologia import obter_ontologia
-
-        return Buscador(carregar_trechos(), sinonimos=obter_ontologia().sinonimos)
     return Buscador(carregar_trechos())

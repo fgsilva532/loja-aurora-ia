@@ -92,6 +92,7 @@ def gerar(semente: int = 42, n_clientes: int = 3000) -> tuple[pd.DataFrame, pd.D
     pedidos["data"] = data.strftime("%Y-%m-%d")
     pedidos["entrega_prevista"] = prevista.strftime("%Y-%m-%d")
     pedidos["status"] = np.where(entrega <= pd.Timestamp(FIM), "entregue", "em transporte")
+    pedidos.loc[data == pd.Timestamp(FIM), "status"] = "aguardando envio"
     return clientes, pedidos
 
 

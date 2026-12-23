@@ -136,7 +136,7 @@ def responder(mensagem: str, cliente_id: int | None) -> tuple[Atendimento, dict[
     pedido, pedido_negado = _trecho_do_pedido(mascarada, cliente_id) if cliente_id is not None else (None, False)
     if pedido_negado:
         return recusa, mapa
-    minima = carregar_nota_minima(cfg.busca_id)
+    minima = carregar_nota_minima(cfg.embeddings_id)
     if cfg.ontologia == "ligada":
         trechos = _buscar_com_ontologia(mascarada, cliente_id, minima)
     else:
