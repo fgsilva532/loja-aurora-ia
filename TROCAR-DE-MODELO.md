@@ -42,7 +42,7 @@ No final aparece uma tabela com todos os modelos já avaliados. Escolha pelo gru
 | Simulado | `LLM_MODO=simulado` | Grátis |
 | OpenAI | `LLM_MODO=openai`, `LLM_MODEL=` o modelo escolhido, `OPENAI_API_KEY=` a sua chave | Pago por uso, inclusive na avaliação |
 
-A OpenAI ainda não foi testada com uma chave real. As mensagens iriam para ela já mascaradas.
+A OpenAI foi testada em 23/12/2026 com o `gpt-6-luna`: quase 6 vezes mais rápida e com acertos muito próximos aos do Ollama. Veja [avaliacao/COMPARACAO.md](avaliacao/COMPARACAO.md). As mensagens vão para ela já mascaradas.
 
 ## Trocar os embeddings
 

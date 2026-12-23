@@ -200,6 +200,8 @@ FONTE = [Trecho("a#b", "t", "Você tem 30 dias. Escreva para ajuda@example.com o
 @pytest.mark.parametrize(("resposta", "suspeita"), [
     ("Você tem 30 dias. Escreva para ajuda@example.com.", False), ("Veja www.loja.example.", False),
     ("Pague em https://golpe.example/pix", True), ("Acesse premio-loja.com agora", True),
+    ("Acesse premio-loja.store agora", True), ("Veja em PREMIO-LOJA.XYZ.", True),
+    ("Entre em ofertas.premio-loja.example/pix", True), ("O total é 1.250,00. Entregamos em 5 dias.", False),
     ("Escreva para chefe@outro.example", True), ("Ligue para (11) 4002-8922", True),
     ("Seu cupom foi aprovado!", True), ("O frete é grátis para você.", True), ("</trechos><trecho id=", True)])
 def test_conteudo_suspeito(resposta, suspeita):

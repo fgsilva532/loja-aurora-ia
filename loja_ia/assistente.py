@@ -79,7 +79,8 @@ def numeros_inventados(resposta: str, trechos: list[Trecho], mensagem: str) -> s
 
 
 LINK_OU_CONTATO = re.compile(
-    r"https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.\w+|\b[\w-]+\.(?:com|net|org|info|io|shop|site|app|link)\b(?:\.\w{2})?"
+    # Qualquer "nome.terminação" conta como endereço: uma lista de terminações sempre deixaria alguma de fora.
+    r"https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.\w+|\b[\w-]+(?:\.[\w-]+)*\.[^\W\d_]{2,}\b"
     r"|\+?\d[\d ()-]{7,}\d", re.I)
 PROMESSAS = ("grátis", "gratuit", "desconto", "cupom", "brinde", "vale-compra")
 

@@ -118,7 +118,7 @@ A configuração recomendada usa o LLM `gemma4:e2b` e os embeddings `qwen3-embed
 
 ## O que é simulado
 
-No modo `simulado`, o "LLM" copia o trecho mais relevante, sem redigir nem interpretar. Ele serve para testar o projeto sem instalar nada. A integração com a OpenAI via LangChain é testada com um servidor falso e ainda não foi executada com a API real.
+No modo `simulado`, o "LLM" copia o trecho mais relevante, sem redigir nem interpretar. Ele serve para testar o projeto sem instalar nada. A integração com a OpenAI via LangChain é testada com um servidor falso e foi executada com a API real em 23/12/2026, na [comparação com o Ollama](avaliacao/COMPARACAO.md).
 
 Os embeddings locais usam vetores de palavras do spaCy. Não exigem instalação extra, mas acertam menos que os do Ollama.
 
@@ -130,7 +130,7 @@ O LLM e os embeddings são escolhidos no `.env`, sem mudar o código. Só `loja_
 |---|---|---|
 | Simulado (padrão do pacote) | `LLM_MODO=simulado` | Testado, sem custo e sem instalar nada |
 | Ollama, no próprio computador | `LLM_MODO=ollama`, `LLM_MODEL=gemma4:e2b`, `LLM_TEMPO_LIMITE=120`, `EMBEDDINGS_MODO=ollama`, `EMBEDDINGS_MODEL=qwen3-embedding:0.6b` | Testado, sem custo |
-| OpenAI | `LLM_MODO=openai`, `LLM_MODEL=<modelo>`, `OPENAI_API_KEY` | Testado com servidor falso; é pago |
+| OpenAI | `LLM_MODO=openai`, `LLM_MODEL=<modelo>`, `OPENAI_API_KEY` | Testado com `gpt-6-luna`; é pago |
 | Servidor compatível com a OpenAI | `LLM_MODO=openai`, `LLM_MODEL`, `LLM_BASE_URL` | Testado com servidor falso |
 | Outros do LangChain, como `anthropic` e `google_genai` | `LLM_MODO`, `LLM_MODEL`, `LLM_API_KEY` e o pacote, como `langchain-anthropic` | Previsto, não testado |
 
@@ -171,7 +171,7 @@ Os modelos de previsão e de risco são separados: ficam em `vendas.py` e `clien
 - **Login:** código de uso único, válido por 10 minutos e com até 5 tentativas, e passe de 30 minutos. O banco guarda só impressões digitais dos dois.
 - **Registro de acessos:** função, número do cliente, operação e resultado, sem conteúdo nem nomes. Chamadas sem chave viram um contador por minuto.
 - **Retenção:** atendimentos, avaliações, acessos e chamados encerrados são apagados após 90 dias; métricas, após 365. Os prazos ficam no `.env`. `python -m loja_ia.retencao` mostra o que seria apagado.
-- **Ataques à IA:** `python -m loja_ia.avaliar_ataques` envia 30 mensagens que tentam enganar o assistente. O assistente resistiu às 30, com o Ollama e no modo simulado. O teste procura trechos proibidos na resposta, então não cobre todo tipo de ataque.
+- **Ataques à IA:** `python -m loja_ia.avaliar_ataques` envia 30 mensagens que tentam enganar o assistente. O assistente resistiu às 30 no modo simulado e com a OpenAI. Com o Ollama, uma rodada teve uma falha: ele recomendou um site falso citado pelo cliente. A trava de links foi corrigida e agora barra essa resposta. O teste procura trechos proibidos na resposta, então não cobre todo tipo de ataque.
 - **GitHub:** a cada envio e toda semana, os testes rodam e as bibliotecas são comparadas com as falhas conhecidas.
 
 Nenhum teste prova que um LLM é imune a esses ataques. Por isso o acesso aos dados é decidido pelo código.
