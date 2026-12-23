@@ -17,6 +17,7 @@ from .modelos import criar_embeddings
 
 PESO_EMBEDDINGS = 0.5
 NOTAS_MINIMAS = RAIZ / "avaliacao" / "notas_minimas.json"
+EXEMPLOS = RAIZ / "documentos" / "exemplos.json"
 
 
 @dataclass(frozen=True)
@@ -95,10 +96,20 @@ def carregar_nota_minima(embeddings_id: str) -> float:
     return notas[embeddings_id]
 
 
+def carregar_exemplos(arquivo: Path = EXEMPLOS) -> dict[str, list[str]]:
+    """Perguntas que cada trecho responde, escritas como um cliente falaria. Só ajudam a busca a achar o trecho."""
+    return json.loads(arquivo.read_text(encoding="utf-8")) if arquivo.exists() else {}
+
+
 class Buscador:
-    def __init__(self, trechos: list[Trecho], embeddings: Embeddings | None = None) -> None:
+    def __init__(self, trechos: list[Trecho], embeddings: Embeddings | None = None,
+                 exemplos: dict[str, list[str]] | None = None) -> None:
         self.trechos = trechos
-        textos = [f"{t.titulo}. {t.texto}" for t in trechos]
+        # Cada linha da matriz é um trecho ou uma pergunta de exemplo; "donos" diz a que trecho ela pertence.
+        linhas = [(i, f"{t.titulo}. {t.texto}") for i, t in enumerate(trechos)]
+        linhas += [(i, e) for i, t in enumerate(trechos) for e in (exemplos or {}).get(t.id, [])]
+        self.donos = np.array([i for i, _ in linhas])
+        textos = [texto for _, texto in linhas]
         self.embeddings = embeddings or criar_embeddings(obter_config(), textos)
         self.matriz = _normalizar(self.embeddings.embed_documents(textos))
         # Pedaços de palavras aproximam variações como "devolver" e "devolução".
@@ -109,11 +120,14 @@ class Buscador:
     def buscar(self, pergunta: str, k: int = 3, peso: float = PESO_EMBEDDINGS) -> list[Trecho]:
         sentido = self.matriz @ _normalizar(self.embeddings.embed_query(pergunta))
         palavras = (self.palavras @ self.tfidf.transform([pergunta]).T).toarray().ravel()
-        notas = peso * sentido + (1 - peso) * palavras
+        por_linha = peso * sentido + (1 - peso) * palavras
+        # A nota do trecho é a da sua linha mais parecida com a pergunta.
+        notas = np.full(len(self.trechos), -np.inf)
+        np.maximum.at(notas, self.donos, por_linha)
         return [Trecho(self.trechos[i].id, self.trechos[i].titulo, self.trechos[i].texto, float(notas[i]))
                 for i in np.argsort(-notas)[:k]]
 
 
 @lru_cache
 def obter_buscador() -> Buscador:
-    return Buscador(carregar_trechos())
+    return Buscador(carregar_trechos(), exemplos=carregar_exemplos())

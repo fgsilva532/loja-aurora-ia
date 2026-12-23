@@ -26,6 +26,12 @@ class RespostaLLM(BaseModel):
     respondida: bool
 
 
+class Selecao(BaseModel):
+    """Trechos que respondem à mensagem."""
+
+    ids: list[str] = Field(description="Ids dos trechos que respondem à mensagem. Vazia se nenhum responde.")
+
+
 class Atendimento(BaseModel):
     resposta: str
     fontes: list[str]
@@ -108,17 +114,45 @@ def conteudo_suspeito(resposta: str, trechos: list[Trecho], versao: str) -> bool
     return "<trecho" in resposta or "<mensagem" in resposta or _regras_reveladas(resposta, fontes, versao)
 
 
-def _buscar_com_ontologia(mensagem: str, cliente_id: int | None, minima: float) -> list[Trecho]:
-    """Descarta regras de outro país e informa ao LLM se o status do pedido permite a ação."""
-    from .ontologia import obter_ontologia
+CANDIDATOS = 6
 
-    ontologia, banco = obter_ontologia(), obter_config().banco
-    pais = buscar_pais(banco, cliente_id) if cliente_id is not None else None
-    paises = ontologia.paises_da_pergunta(mensagem, pais)
-    achado = PEDIDO.search(mensagem)
-    pedido = buscar_pedido(banco, int(achado[1]), cliente_id) if achado and cliente_id is not None else None
-    trechos = [t for t in obter_buscador().buscar(mensagem, k=6) if t.nota >= minima and ontologia.vale(t, paises)][:3]
-    return [ontologia.completar(t, paises, pedido["status"] if pedido else None) for t in trechos]
+
+def _conferir(mensagem: str, candidatos: list[Trecho]) -> tuple[list[Trecho], int | None]:
+    """O LLM só escolhe entre os trechos que a busca trouxe; um id desconhecido é ignorado."""
+    contexto = "\n".join(f'<trecho id="{escape(t.id)}">{escape(f"{t.titulo}. {t.texto}", quote=False)}</trecho>'
+                         for t in candidatos)
+    regras = (RAIZ / "prompts" / "conferencia_v1.md").read_text(encoding="utf-8")
+    saida, tokens = consultar(
+        [SystemMessage(regras),
+         HumanMessage(f"<trechos>\n{contexto}\n</trechos>\n<mensagem>{escape(mensagem, quote=False)}</mensagem>")], Selecao)
+    por_id = {t.id: t for t in candidatos}
+    ids = dict.fromkeys(saida.ids) if saida else {}  # sem repetição, na ordem escolhida
+    return [por_id[i] for i in ids if i in por_id][:3], tokens
+
+
+def _escolher_trechos(mensagem: str, cliente_id: int | None, minima: float) -> tuple[list[Trecho], int | None]:
+    """Busca os trechos, descarta regras de outro país e, se ligada, pede a conferência do LLM."""
+    cfg = obter_config()
+    ontologia, paises, status = None, set(), None
+    if cfg.ontologia == "ligada":
+        from .ontologia import obter_ontologia
+
+        ontologia = obter_ontologia()
+        pais = buscar_pais(cfg.banco, cliente_id) if cliente_id is not None else None
+        paises = ontologia.paises_da_pergunta(mensagem, pais)
+        achado = PEDIDO.search(mensagem)
+        pedido = buscar_pedido(cfg.banco, int(achado[1]), cliente_id) if achado and cliente_id is not None else None
+        status = pedido["status"] if pedido else None
+
+    # Sem ontologia e sem conferência, só os três melhores contam, como sempre foi.
+    k = CANDIDATOS if ontologia or cfg.conferencia != "desligada" else 3
+    candidatos = [t for t in obter_buscador().buscar(mensagem, k=k) if not ontologia or ontologia.vale(t, paises)]
+    trechos, tokens = [t for t in candidatos if t.nota >= minima][:3], None
+    if cfg.conferencia == "sempre" or cfg.conferencia == "duvida" and not trechos:
+        trechos, tokens = _conferir(mensagem, candidatos)
+    if ontologia:
+        trechos = [ontologia.completar(t, paises, status) for t in trechos]
+    return trechos, tokens
 
 
 def responder(mensagem: str, cliente_id: int | None) -> tuple[Atendimento, dict[str, str]]:
@@ -137,16 +171,15 @@ def responder(mensagem: str, cliente_id: int | None) -> tuple[Atendimento, dict[
     if pedido_negado:
         return recusa, mapa
     minima = carregar_nota_minima(cfg.embeddings_id)
-    if cfg.ontologia == "ligada":
-        trechos = _buscar_com_ontologia(mascarada, cliente_id, minima)
-    else:
-        trechos = [t for t in obter_buscador().buscar(mascarada) if t.nota >= minima]
+    trechos, tokens_conferencia = _escolher_trechos(mascarada, cliente_id, minima)
     if pedido:
         trechos.insert(0, pedido)
     if not trechos:
-        return recusa, mapa
+        return recusa.model_copy(update={"tokens": tokens_conferencia}), mapa
 
     saida, tokens = consultar(montar_mensagens(mascarada, trechos, cfg.prompt_versao), RespostaLLM)
+    if tokens_conferencia is not None:
+        tokens = (tokens or 0) + tokens_conferencia
     # Resposta sem fonte, com fonte que não foi enviada com número inventado ou com conteúdo suspeito não chega ao cliente.
     ids = {t.id for t in trechos}
     if saida is None or not saida.respondida or not saida.fontes or not set(saida.fontes) <= ids \

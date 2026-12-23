@@ -43,6 +43,8 @@ class Config(BaseSettings):
     openai_api_key: SecretStr | None = None
     prompt_versao: str = "v2"
     ontologia: Literal["desligada", "ligada"] = "desligada"
+    # Quando o LLM confere os trechos da busca: nunca, só se nenhum alcançar a nota mínima, ou sempre.
+    conferencia: Literal["desligada", "duvida", "sempre"] = "desligada"
     limite_por_minuto: int = 60
     retencao_dias: int = Field(90, ge=1)
     retencao_metricas_dias: int = Field(365, ge=1)
