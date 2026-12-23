@@ -25,9 +25,10 @@ services:
       banco:
         condition: service_healthy
     environment:
-      HOST: banco
-      USER: odoo
-      PASSWORD: ${ODOO_BANCO_SENHA:?rode odoo/instalar.sh}
+      # Com estes nomes, a senha não aparece na lista de programas em execução.
+      PGHOST: banco
+      PGUSER: odoo
+      PGPASSWORD: ${ODOO_BANCO_SENHA:?rode odoo/instalar.sh}
     ports:
       - "127.0.0.1:8069:8069" # só este computador acessa
     volumes:
