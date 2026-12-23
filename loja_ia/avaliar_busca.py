@@ -1,7 +1,7 @@
 """Compara jeitos de buscar os trechos. Execute: python -m loja_ia.avaliar_busca PASTA_DE_SAIDA ajuste|prova
 
 "ajuste" usa só dev e busca_dev: mede as variantes, com várias notas mínimas, e aplica a regra de escolha.
-"prova" mede a variante escolhida e a atual nos grupos reservados. Não muda o .env nem o banco do projeto.
+"prova" mede a atual e as finalistas nos grupos reservados. Não muda o .env nem o banco do projeto.
 Regra de escolha: mais respostas certas, sem passar dos erros da busca atual; em empate, a mais rápida.
 """
 
@@ -19,6 +19,11 @@ AJUSTE, PROVA = ("dev", "busca_dev"), ("teste", "teste_novo", "busca_teste")
 VARIANTES = {"atual": (False, "desligada"), "exemplos": (True, "desligada"),
              "conferência sempre": (False, "sempre"), "conferência na dúvida": (False, "duvida"),
              "exemplos + conferência sempre": (True, "sempre"), "exemplos + conferência na dúvida": (True, "duvida")}
+
+# Definidas depois do ajuste e antes da prova. "adotada" vem primeiro na decisão: no ajuste, foi a única das duas
+# que também não respondeu mais vezes sem ter a informação (2, contra 3 da atual e 4 da mais certeira).
+FINALISTAS = {"atual": ("atual", 0.326), "adotada": ("exemplos", 0.387),
+              "mais certeira no ajuste": ("exemplos + conferência na dúvida", 0.387)}
 
 
 class Memoria:
@@ -111,10 +116,8 @@ def main() -> None:
             print("ESCOLHA:", escolha["variante"], "@", escolha["minima"], flush=True)
             saida = {"escolha": {k: escolha[k] for k in ("variante", "minima")}, "resultados": resultados}
         else:
-            escolha = json.loads((destino / "ajuste.json").read_text(encoding="utf-8"))["escolha"]
-            saida = {"escolha": escolha}
-            for nome, variante, minima in (("atual", "atual", minima_atual),
-                                           ("escolhida", escolha["variante"], escolha["minima"])):
+            saida = {"finalistas": FINALISTAS}
+            for nome, (variante, minima) in FINALISTAS.items():
                 usar(variante, minima)
                 saida[nome] = {}
                 for grupo in PROVA:

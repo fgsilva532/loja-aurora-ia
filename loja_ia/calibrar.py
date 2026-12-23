@@ -1,6 +1,8 @@
 """Escolhe a nota mínima da busca para o modelo de embeddings ativo. Execute: python -m loja_ia.calibrar
 
-Usa só o grupo "dev" da avaliação; o grupo "teste" fica reservado para medir o resultado.
+Usa só os grupos "dev" e "busca_dev"; os grupos de teste ficam reservados para medir o resultado.
+A nota sai de uma conta sobre a busca, sem o LLM. A do qwen3-embedding foi escolhida com o LLM junto,
+em avaliar_busca, porque o LLM também recusa parte das perguntas sem resposta.
 """
 
 import json
@@ -28,7 +30,8 @@ def escolher_nota(buscador: Buscador, casos: list[dict]) -> float:
 
 def main() -> None:
     modelo = obter_config().embeddings_id
-    nota = escolher_nota(obter_buscador(), [c for c in ler("casos.jsonl") if c["grupo"] == "dev"])
+    nota = escolher_nota(obter_buscador(), [
+        c for nome in ("casos.jsonl", "casos_busca.jsonl") for c in ler(nome) if c["grupo"] in ("dev", "busca_dev")])
     notas = json.loads(NOTAS_MINIMAS.read_text(encoding="utf-8"))
     anterior = notas.get(modelo)
     notas[modelo] = nota
