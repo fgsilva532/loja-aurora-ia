@@ -15,7 +15,7 @@ Cliente > n8n > API (FastAPI) > mascaramento > busca nos documentos > LLM > conf
 [![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/fgsilva532/loja-aurora-ia?quickstart=1)
 
 1. Clique no botão acima e em **Create new codespace**. A primeira preparação leva alguns minutos.
-2. O terminal mostra uma chave. Copie-a e espere aparecer `Application startup complete`.
+2. Quando o terminal mostrar `API pronta`, copie a chave que aparece logo abaixo. Se ela não aparecer, rode `bash .devcontainer/iniciar.sh` no terminal.
 3. Na aba **PORTS**, abra o endereço da porta 8000. A página lista tudo o que a API faz.
 4. Clique em **Authorize**, cole a chave, confirme e feche a janela.
 5. Abra **POST /atendimento**, clique em **Try it out**, troque o exemplo por um dos textos abaixo e clique em **Execute**.

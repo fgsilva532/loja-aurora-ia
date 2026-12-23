@@ -2,9 +2,15 @@
   "name": "Loja Aurora IA",
   "image": "mcr.microsoft.com/devcontainers/python:3.3-3.12-bookworm",
   "postCreateCommand": "bash .devcontainer/preparar.sh",
+  "postStartCommand": "bash .devcontainer/iniciar.sh",
   "postAttachCommand": "bash .devcontainer/iniciar.sh",
   "forwardPorts": [8000],
   "portsAttributes": {
     "8000": { "label": "API da Loja Aurora", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": { "python.terminal.activateEnvironment": false }
+    }
   }
 }
