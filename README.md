@@ -164,7 +164,7 @@ Os modelos de previsão e de risco são separados: ficam em `vendas.py` e `clien
 - **Autorização no banco:** o pedido só é encontrado se pertencer ao cliente que fez login. A IA nunca decide isso.
 - **Repetição segura:** o mesmo `evento_id` não gera outro atendimento nem outro chamado.
 - **Sem vazamento do futuro:** os modelos usam apenas o que já se sabia em cada data, e há teste para isso.
-- **Tuning:** os parâmetros do Prophet e do classificador são ajustados. Não há fine-tuning de LLM.
+- **Tuning:** os parâmetros do Prophet e do classificador são ajustados. O assistente não usa fine-tuning de LLM. Há um [experimento à parte](fine-tuning/README.md), com um modelo pequeno treinado no Colab.
 
 ## Segurança
 
