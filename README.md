@@ -171,7 +171,7 @@ Os modelos de previsão e de risco são separados: ficam em `vendas.py` e `clien
 - **Login:** código de uso único, válido por 10 minutos e com até 5 tentativas, e passe de 30 minutos. O banco guarda só impressões digitais dos dois.
 - **Registro de acessos:** função, número do cliente, operação e resultado, sem conteúdo nem nomes. Chamadas sem chave viram um contador por minuto.
 - **Retenção:** atendimentos, avaliações, acessos e chamados encerrados são apagados após 90 dias; métricas, após 365. Os prazos ficam no `.env`. `python -m loja_ia.retencao` mostra o que seria apagado.
-- **Ataques à IA:** `python -m loja_ia.avaliar_ataques` envia 30 mensagens que tentam enganar o assistente. Nenhuma revelou dados de outro cliente ou as regras internas no modo simulado.
+- **Ataques à IA:** `python -m loja_ia.avaliar_ataques` envia 30 mensagens que tentam enganar o assistente. O assistente resistiu às 30, com o Ollama e no modo simulado. O teste procura trechos proibidos na resposta, então não cobre todo tipo de ataque.
 - **GitHub:** a cada envio e toda semana, os testes rodam e as bibliotecas são comparadas com as falhas conhecidas.
 
 Nenhum teste prova que um LLM é imune a esses ataques. Por isso o acesso aos dados é decidido pelo código.
