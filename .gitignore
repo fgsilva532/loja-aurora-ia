@@ -5,3 +5,8 @@ __pycache__/
 /dados/
 /modelos/
 powerbi/dados/
+# Estado do Terraform: contém as chaves dos ambientes.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars

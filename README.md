@@ -210,6 +210,10 @@ A pasta [ontologia/](ontologia/README.md) traz um mapa OWL das regras da loja, q
 
 A ontologia também foi testada para melhorar a busca com sinônimos. Não funcionou nas perguntas de teste e ficou de fora. Os detalhes e limites estão em [avaliacao/COMPARACAO.md](avaliacao/COMPARACAO.md#ontologia).
 
+## Entrega (CI/CD)
+
+Cada mudança passa por testes, vira uma imagem Docker e vai para a homologação. Depois da aprovação no GitHub, a mesma imagem vai para a produção. Os dois ambientes são criados pelo Terraform, em Docker, no próprio computador e sem custo. Se uma versão falhar no teste, a anterior volta sozinha. Como funciona e como instalar: [entrega/README.md](entrega/README.md).
+
 ## Limites antes de um uso real
 
 - O código de login aparece na janela da API. Em produção, troque `enviar_codigo`, em `loja_ia/login.py`, por um envio de e-mail.

@@ -1,9 +1,8 @@
 name: Testes e segurança
 
+# Em cada mudança, quem chama estes testes é o entrega.yml.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_call:
   schedule:
     - cron: "0 9 * * 1" # toda segunda-feira, às 6h em São Paulo
   workflow_dispatch:
