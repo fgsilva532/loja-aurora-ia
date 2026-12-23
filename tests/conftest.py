@@ -46,6 +46,11 @@ def relatorios(cliente):
 
 
 @pytest.fixture
+def equipe(cliente):
+    return {"X-API-Key": "chave-da-equipe-1234567890"}
+
+
+@pytest.fixture
 def admin(cliente):
     return {"X-API-Key": "chave-de-admin-1234567890"}
 

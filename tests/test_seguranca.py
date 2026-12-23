@@ -128,7 +128,7 @@ def test_todas_as_rotas_com_dados_exigem_chave(cliente):
     for caminho, metodos in rotas.items():
         if caminho not in publicas:
             for metodo in metodos:
-                r = cliente.request(metodo, caminho.replace("{cliente_id}", "1"), headers={"X-API-Key": "errada"}, json={})
+                r = cliente.request(metodo, caminho.replace("{cliente_id}", "1").replace("{chamado_id}", "1"), headers={"X-API-Key": "errada"}, json={})
                 assert r.status_code == 401, (metodo, caminho)
 
 

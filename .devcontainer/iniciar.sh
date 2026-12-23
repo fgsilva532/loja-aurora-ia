@@ -26,6 +26,7 @@ echo
 echo "API pronta. Abra a porta 8000 na aba PORTS (ou PORTAS)."
 echo "Chaves para o botão Authorize (valem só para esta cópia):"
 echo "  Atendimento: $(grep '^SERVICE_API_KEY=' .env | cut -d= -f2-)"
+echo "  Equipe:      $(grep '^EQUIPE_API_KEY=' .env | cut -d= -f2-)"
 echo "  Relatórios:  $(grep '^RELATORIOS_API_KEY=' .env | cut -d= -f2-)"
 echo "O código de login dos clientes aparece com: grep 'Código de acesso' /tmp/loja-aurora.log | tail -n 1"
 echo

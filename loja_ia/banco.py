@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS atendimentos (
 CREATE TABLE IF NOT EXISTS chamados (
     id INTEGER PRIMARY KEY AUTOINCREMENT, evento_id TEXT NOT NULL UNIQUE,
     cliente_id INTEGER NOT NULL, motivo TEXT NOT NULL, criado_em TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'aberto', mensagem_mascarada TEXT, resolvido_em TEXT
+    status TEXT NOT NULL DEFAULT 'aberto', mensagem_mascarada TEXT, resposta_equipe TEXT,
+    resolvido_em TEXT
 );
 CREATE TABLE IF NOT EXISTS metricas (
     id INTEGER PRIMARY KEY AUTOINCREMENT, criado_em TEXT NOT NULL, rota TEXT NOT NULL,
@@ -41,7 +42,8 @@ CREATE TABLE IF NOT EXISTS recusas (
     PRIMARY KEY (minuto, rota, status)
 );
 """
-COLUNAS_NOVAS = {"atendimentos": ("mensagem_mascarada",), "chamados": ("mensagem_mascarada", "resolvido_em")}
+COLUNAS_NOVAS = {"atendimentos": ("mensagem_mascarada",),
+                 "chamados": ("mensagem_mascarada", "resposta_equipe", "resolvido_em")}
 SEM_LOGIN = 0  # cliente_id dos atendimentos feitos sem login
 
 

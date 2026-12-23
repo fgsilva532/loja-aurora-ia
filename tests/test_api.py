@@ -113,3 +113,49 @@ def test_banco_antigo_recebe_a_coluna_sem_perder_chamados(tmp_path):
     preparar(caminho)
     with sqlite3.connect(caminho) as con:
         assert con.execute("SELECT evento_id, status, mensagem_mascarada FROM chamados").fetchall() == [("a", "aberto", None)]
+
+
+def abrir(cliente, evento, mensagem="Vocês vendem geladeira?"):
+    perguntar(cliente, mensagem, evento)
+    return cliente.post("/chamados", json={"evento_id": evento}).json()
+
+
+def test_equipe_lista_e_resolve(cliente, equipe):
+    primeiro, segundo = abrir(cliente, "e1"), abrir(cliente, "e2")
+    lista = cliente.get("/chamados", headers=equipe).json()
+    assert (lista["abertos"], lista["resolvidos"]) == (2, 0)
+    assert [c["id"] for c in lista["chamados"]] == [primeiro["id"], segundo["id"]]
+
+    rota = f"/chamados/{primeiro['id']}/resolver"
+    assert cliente.post(rota, json={"resposta": "   "}, headers=equipe).status_code == 422
+    r = cliente.post(rota, json={"resposta": " Não vendemos. "}, headers=equipe).json()
+    assert r["status"] == "resolvido" and r["resposta_equipe"] == "Não vendemos." and r["resolvido_em"]
+    assert [c["id"] for c in cliente.get("/chamados", headers=equipe).json()["chamados"]] == [segundo["id"]]
+    assert [c["id"] for c in cliente.get("/chamados?status=resolvido", headers=equipe).json()["chamados"]] == [primeiro["id"]]
+
+
+def test_chamado_resolvido_nao_muda_nem_reabre(cliente, equipe):
+    rota = f"/chamados/{abrir(cliente, 'e1')['id']}/resolver"
+    cliente.post(rota, json={"resposta": "primeira"}, headers=equipe)
+    assert cliente.post(rota, json={"resposta": "segunda"}, headers=equipe).status_code == 409
+    repetido = cliente.post("/chamados", json={"evento_id": "e1"}).json()
+    assert repetido["status"] == "resolvido" and repetido["resposta_equipe"] == "primeira" and not repetido["novo"]
+    assert cliente.post("/chamados/999/resolver", json={"resposta": "x"}, headers=equipe).status_code == 404
+
+
+def test_so_a_equipe_ve_e_resolve_chamados(cliente, equipe, relatorios, admin):
+    rota = f"/chamados/{abrir(cliente, 'e1')['id']}/resolver"
+    for chave in ({}, relatorios):
+        assert cliente.get("/chamados", headers=chave).status_code == 403
+        assert cliente.post(rota, json={"resposta": "x"}, headers=chave).status_code == 403
+    assert perguntar(cliente, "Vocês aceitam Pix?", "e2").status_code == 200
+    assert cliente.post("/atendimento", json={"evento_id": "e3", "mensagem": "oi"}, headers=equipe).status_code == 403
+    assert cliente.get("/chamados", headers=admin).json()["chamados"][0]["cliente_id"] is None
+
+
+def test_pagina_da_equipe_nao_traz_chave_nem_dados(cliente):
+    abrir(cliente, "e1")
+    r = cliente.get("/equipe", headers={"X-API-Key": ""})
+    nonce = r.headers["content-security-policy"].split("nonce-")[1].split("'")[0]
+    assert r.status_code == 200 and f'<script nonce="{nonce}">' in r.text and "__NONCE__" not in r.text
+    assert "chave-de-teste" not in r.text and "geladeira?</" not in r.text

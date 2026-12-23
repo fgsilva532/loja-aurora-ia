@@ -39,6 +39,15 @@ Ao terminar, apague o codespace em https://github.com/codespaces para não gasta
 4. Clique em **Authorize** e cole o passe em **Passe do cliente**.
 5. Em `POST /atendimento`, pergunte `Onde está o pedido 126978?`. Sem o passe, ou com o de outro cliente, o pedido não é mostrado.
 
+**Atender um chamado como a equipe.** Quando o assistente não sabe responder, uma pessoa assume.
+
+1. Envie a pergunta `teste-3` da tabela acima.
+2. Abra **POST /chamados** e envie `{"evento_id": "teste-3"}`. No projeto completo, o n8n faz isso sozinho e avisa a equipe por e-mail.
+3. Troque o final do endereço da página, de `/docs` para `/equipe`, e entre com a chave de **Equipe**.
+4. Leia a pergunta, escreva uma resposta e clique em **Marcar como resolvido**.
+
+A resposta fica gravada no chamado. Ela não é enviada, porque os clientes são fictícios.
+
 **Previsões e risco** usam outra chave. Troque a chave no **Authorize** pela de **Relatórios** e veja `GET /previsoes/vendas`, `GET /clientes/{cliente_id}/risco` com o cliente `3` e `GET /modelos`, que mostra o modelo em uso.
 
 **Este teste usa o modo simulado**, em que o "LLM" copia o trecho mais relevante. Para respostas de um LLM de verdade, veja [Usar com o Ollama](#usar-com-o-ollama).
@@ -154,7 +163,7 @@ Os modelos de previsão e de risco são separados: ficam em `vendas.py` e `clien
 | Chave no `.env` | O que abre |
 |---|---|
 | `SERVICE_API_KEY` | Login, perguntas, abertura de chamados e avaliações |
-| `EQUIPE_API_KEY` | Reservada para a tela da equipe |
+| `EQUIPE_API_KEY` | Ver e resolver chamados, na tela `/equipe` |
 | `RELATORIOS_API_KEY` | Previsões, risco, métricas e modelos |
 | `ADMIN_API_KEY` | Tudo, mais o registro de acessos em `GET /acessos` |
 

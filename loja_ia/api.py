@@ -3,18 +3,20 @@
 import asyncio
 import hmac
 import logging
+import secrets
 import time
 from collections import defaultdict, deque
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
 from datetime import UTC, datetime
+from pathlib import Path
 from threading import Lock
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, Security
-from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.security import APIKeyHeader
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from . import acessos, login
 from .assistente import Atendimento, responder, restaurar
@@ -66,7 +68,25 @@ class Chamado(BaseModel):
     motivo: str
     status: str
     mensagem_mascarada: str | None  # a pergunta do cliente, com os dados pessoais trocados por marcadores
-    novo: bool  # falso quando o chamado deste evento já estava aberto
+    criado_em: str
+    resposta_equipe: str | None
+    resolvido_em: str | None
+
+
+class ChamadoAberto(Chamado):
+    novo: bool  # falso quando este evento já tinha um chamado
+
+
+class ListaChamados(BaseModel):
+    abertos: int
+    resolvidos: int
+    chamados: list[Chamado]
+
+
+class Resolucao(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    resposta: str = Field(min_length=1, max_length=4000)
 
 
 class Avaliacao(BaseModel):
@@ -122,7 +142,9 @@ async def ciclo(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Loja Aurora IA", version="1.0.0", lifespan=ciclo,
-              description="Demonstração com dados fictícios: atendimento, previsão de vendas e risco de clientes.")
+              description="Demonstração com dados fictícios: atendimento, previsão de vendas e risco de clientes."
+                          " A tela da equipe fica em [/equipe](equipe).")
+PAGINA_EQUIPE = (Path(__file__).parent / "equipe.html").read_text(encoding="utf-8")
 
 _chamadas: dict[str, deque[float]] = defaultdict(deque)
 _trava = Lock()
@@ -200,7 +222,7 @@ async def medir(request: Request, call_next) -> Response:
         extra = getattr(request.state, "atendimento", None)
         papel = getattr(request.state, "papel", None)
         momento, banco = agora(), obter_config().banco
-        if rota in ("/", "/saude", "desconhecida"):
+        if rota in ("/", "/equipe", "/saude", "desconhecida"):
             pass
         elif papel is None or status == 429:
             acessos.contar_recusa(banco, momento, rota, status)
@@ -281,8 +303,12 @@ def atendimento(pedido: PedidoAtendimento, request: Request, cliente_id: Cliente
     return RespostaAtendimento(evento_id=pedido.evento_id, **restaurar(resultado, mapa).model_dump())
 
 
+def dados_do_chamado(linha) -> dict:
+    return dict(linha) | {"cliente_id": linha["cliente_id"] or None}
+
+
 @app.post("/chamados", dependencies=so_atendimento, status_code=201)
-def abrir_chamado(novo: NovoChamado, cliente_id: ClienteLogado) -> Chamado:
+def abrir_chamado(novo: NovoChamado, cliente_id: ClienteLogado) -> ChamadoAberto:
     """Abre um chamado para a equipe. Repetir o mesmo evento devolve o chamado já aberto."""
     with conectar(obter_config().banco) as con:
         dono = con.execute("SELECT cliente_id, mensagem_mascarada FROM atendimentos"
@@ -297,7 +323,46 @@ def abrir_chamado(novo: NovoChamado, cliente_id: ClienteLogado) -> Chamado:
             (novo.evento_id, dono["cliente_id"], novo.motivo, agora(), dono["mensagem_mascarada"],
              novo.evento_id)).rowcount == 1
         linha = con.execute("SELECT * FROM chamados WHERE evento_id = ?", (novo.evento_id,)).fetchone()
-    return Chamado(**dict(linha) | {"cliente_id": linha["cliente_id"] or None}, novo=inserido)
+    return ChamadoAberto(**dados_do_chamado(linha), novo=inserido)
+
+
+@app.get("/chamados", dependencies=so_equipe)
+def listar_chamados(status: Literal["aberto", "resolvido"] = "aberto",
+                    limite: Annotated[int, Query(ge=1, le=200)] = 100) -> ListaChamados:
+    """Abertos do mais antigo para o mais novo; resolvidos do mais recente para o mais antigo."""
+    ordem = "id" if status == "aberto" else "resolvido_em DESC, id DESC"
+    with conectar(obter_config().banco) as con:
+        totais = dict(con.execute("SELECT status, COUNT(*) FROM chamados GROUP BY status").fetchall())
+        linhas = con.execute(f"SELECT * FROM chamados WHERE status = ? ORDER BY {ordem} LIMIT ?",
+                             (status, limite)).fetchall()
+    return ListaChamados(abertos=totais.get("aberto", 0), resolvidos=totais.get("resolvido", 0),
+                         chamados=[Chamado(**dados_do_chamado(linha)) for linha in linhas])
+
+
+@app.post("/chamados/{chamado_id}/resolver", dependencies=so_equipe)
+def resolver_chamado(chamado_id: int, resolucao: Resolucao) -> Chamado:
+    """Grava a resposta da equipe e encerra o chamado. A demonstração não envia a resposta ao cliente."""
+    with conectar(obter_config().banco) as con:
+        # A condição no UPDATE impede que duas pessoas resolvam o mesmo chamado.
+        mudou = con.execute("UPDATE chamados SET status = 'resolvido', resposta_equipe = ?, resolvido_em = ?"
+                            " WHERE id = ? AND status = 'aberto'",
+                            (resolucao.resposta, agora(), chamado_id)).rowcount == 1
+        linha = con.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
+    if not linha:
+        raise HTTPException(404, "Chamado não encontrado.")
+    if not mudou:
+        raise HTTPException(409, "Este chamado já foi resolvido.")
+    return Chamado(**dados_do_chamado(linha))
+
+
+@app.get("/equipe", include_in_schema=False)
+def tela_da_equipe() -> HTMLResponse:
+    """A página não contém dados nem chave: ela pede a chave e consulta as rotas acima."""
+    nonce = secrets.token_urlsafe(16)
+    return HTMLResponse(PAGINA_EQUIPE.replace("__NONCE__", nonce), headers={
+        "Content-Security-Policy": f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}';"
+                                   " connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
+        "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store"})
 
 
 @app.post("/avaliacoes", dependencies=so_atendimento, status_code=204)
