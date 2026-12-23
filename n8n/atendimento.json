@@ -40,9 +40,18 @@
         "url": "http://127.0.0.1:8000/atendimento",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Cliente-Passe",
+              "value": "={{ $('Receber mensagem').item.json.body.passe ?? '' }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ evento_id: $json.body.evento_id, cliente_id: $json.body.cliente_id, mensagem: $json.body.mensagem }) }}",
+        "jsonBody": "={{ JSON.stringify({ evento_id: $json.body.evento_id, mensagem: $json.body.mensagem }) }}",
         "options": {
           "timeout": 150000
         }
@@ -105,6 +114,15 @@
         "url": "http://127.0.0.1:8000/chamados",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Cliente-Passe",
+              "value": "={{ $('Receber mensagem').item.json.body.passe ?? '' }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ evento_id: $json.evento_id, motivo: 'sem_resposta' }) }}",
@@ -134,7 +152,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ resposta: $('Consultar assistente').item.json.resposta, fontes: [], chamado: $json.id }) }}",
+        "responseBody": "={{ JSON.stringify({ resposta: $('Consultar assistente').item.json.resposta, fontes: [], chamado: $json.id, precisa_login: false }) }}",
         "options": {
           "responseCode": 200
         }
@@ -151,7 +169,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ resposta: $json.resposta, fontes: $json.fontes, chamado: null }) }}",
+        "responseBody": "={{ JSON.stringify({ resposta: $json.resposta, fontes: $json.fontes, chamado: null, precisa_login: $json.precisa_login === true }) }}",
         "options": {
           "responseCode": 200
         }

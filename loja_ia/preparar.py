@@ -3,18 +3,12 @@
 Execute: python -m loja_ia.preparar
 """
 
-import secrets
-
+from . import chaves
 from .config import RAIZ
 
 
 def main() -> None:
-    env = RAIZ / ".env"
-    if not env.exists():
-        texto = (RAIZ / ".env.example").read_text(encoding="utf-8")
-        chave = secrets.token_urlsafe(32)
-        env.write_text(texto.replace("SERVICE_API_KEY=", f"SERVICE_API_KEY={chave}", 1), encoding="utf-8")
-        print("Arquivo .env criado com uma chave nova.")
+    chaves.main()
 
     from . import avaliar, clientes, dados, exportar_powerbi, vendas
 

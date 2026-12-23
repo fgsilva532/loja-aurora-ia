@@ -18,3 +18,13 @@
 {"texto":"Dá para pagar com MB Way?","dados":[],"manter":["Dá para pagar com MB Way?"]}
 {"texto":"Posso lavar a bolsa de couro na máquina?","dados":[],"manter":["Posso lavar a bolsa de couro na máquina?"]}
 {"texto":"Sou cliente há 2 anos e quero trocar uma blusa.","dados":[],"manter":["Sou cliente há 2 anos e quero trocar uma blusa."]}
+{"texto":"Entreguem na Rua das Acácias, 1520, bloco B, por favor.","dados":["Acácias, 1520"]}
+{"texto":"mudei para a av paulista 1578 apto 12","dados":["paulista 1578"]}
+{"texto":"O CEP certo é 01310-100.","dados":["01310-100"]}
+{"texto":"Moro na Travessa do Carmo, nº 8, 4050-164 Porto","dados":["Carmo, nº 8","4050-164"]}
+{"texto":"Paguei com o cartão 4000 0000 0000 0002","dados":["4000 0000 0000 0002"]}
+{"texto":"Devolvam para o IBAN PT50 0000 0000 0000 0000 0000 0","dados":["0000 0000 0000 0000"]}
+{"texto":"cpf 123 456 789 00","dados":["123 456 789 00"]}
+{"texto":"Minha data de nascimento é 05/08/1990","dados":["05/08/1990"]}
+{"texto":"Quero mudar o endereço de entrega do pedido 100300.","dados":[],"manter":["Quero mudar o endereço de entrega do pedido 100300."]}
+{"texto":"Comprei em 20/12/2026 e o tênis ficou largo, uso tamanho 41.","dados":[],"manter":["Comprei em 20/12/2026 e o tênis ficou largo, uso tamanho 41."]}

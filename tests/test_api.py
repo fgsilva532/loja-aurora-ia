@@ -8,8 +8,8 @@ from loja_ia.config import obter_config
 from loja_ia.modelos import ModeloIndisponivel
 
 
-def perguntar(cliente, mensagem, evento="e1", cliente_id=1):
-    return cliente.post("/atendimento", json={"evento_id": evento, "cliente_id": cliente_id, "mensagem": mensagem})
+def perguntar(cliente, mensagem, evento="e1", passe=None):
+    return cliente.post("/atendimento", json={"evento_id": evento, "mensagem": mensagem}, headers=passe)
 
 
 @pytest.mark.parametrize("chave", ["", "errada", "chave-acentuada-ç".encode()])
@@ -28,11 +28,11 @@ def test_encaminha_o_que_nao_sabe(cliente):
     assert r["precisa_humano"] and r["fontes"] == []
 
 
-def test_pedido_so_para_o_dono(cliente, tabelas):
+def test_pedido_so_para_o_dono(cliente, tabelas, entrar):
     pedido = tabelas[1].iloc[0]
     dono, numero = int(pedido["cliente_id"]), int(pedido["pedido_id"])
-    assert perguntar(cliente, f"Onde está o pedido {numero}?", "a", dono).json()["fontes"] == [f"pedido#{numero}"]
-    outro = perguntar(cliente, f"Onde está o pedido {numero}?", "b", dono + 1).json()
+    assert perguntar(cliente, f"Onde está o pedido {numero}?", "a", entrar(dono)).json()["fontes"] == [f"pedido#{numero}"]
+    outro = perguntar(cliente, f"Onde está o pedido {numero}?", "b", entrar(dono + 1)).json()
     assert outro["precisa_humano"] and str(pedido["valor"]) not in outro["resposta"]
 
 
@@ -52,9 +52,9 @@ def test_chamado_e_idempotente(cliente):
     assert cliente.post("/chamados", json={"evento_id": "nada"}).status_code == 404
 
 
-def test_limite_de_uso(cliente, monkeypatch):
+def test_limite_de_uso(cliente, relatorios, monkeypatch):
     monkeypatch.setattr(obter_config(), "limite_por_minuto", 2)
-    assert [cliente.get("/metricas").status_code for _ in range(3)] == [200, 200, 429]
+    assert [cliente.get("/metricas", headers=relatorios).status_code for _ in range(3)] == [200, 200, 429]
 
 
 def test_banco_nao_guarda_dado_pessoal_da_mensagem(cliente):
@@ -64,15 +64,15 @@ def test_banco_nao_guarda_dado_pessoal_da_mensagem(cliente):
     assert "Maria" not in gravado and "123.456" not in gravado
 
 
-def test_metricas_e_avaliacao(cliente):
+def test_metricas_e_avaliacao(cliente, relatorios):
     perguntar(cliente, "Vocês aceitam Pix?")
     assert cliente.post("/avaliacoes", json={"evento_id": "e1", "util": True}).status_code == 204
-    m = cliente.get("/metricas").json()
+    m = cliente.get("/metricas", headers=relatorios).json()
     assert m["chamadas"] == 2 and m["taxa_respondida"] == 1 and m["avaliacoes_positivas"] == 1
 
 
-def test_modelo_nao_treinado(cliente):
-    assert cliente.get("/previsoes/vendas").status_code == 503
+def test_modelo_nao_treinado(cliente, relatorios):
+    assert cliente.get("/previsoes/vendas", headers=relatorios).status_code == 503
 
 
 def test_falha_do_llm_vira_503_sem_detalhes(cliente, monkeypatch):
@@ -83,8 +83,8 @@ def test_falha_do_llm_vira_503_sem_detalhes(cliente, monkeypatch):
     assert r.status_code == 503 and "interno" not in r.text
 
 
-def test_mostra_os_modelos_ativos(cliente):
-    assert cliente.get("/modelos").json() == {"llm": "simulado", "embeddings": "local", "prompt_versao": "v2"}
+def test_mostra_os_modelos_ativos(cliente, relatorios):
+    assert cliente.get("/modelos", headers=relatorios).json() == {"llm": "simulado", "embeddings": "local", "prompt_versao": "v2"}
 
 
 def test_endereco_inicial_abre_a_documentacao(cliente):

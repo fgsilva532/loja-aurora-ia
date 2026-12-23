@@ -6,19 +6,33 @@ O fluxo recebe a mensagem, consulta a API e responde. Quando o assistente não s
 2. Crie duas credenciais do tipo **Header Auth**:
    - `API Loja Aurora`: nome `X-API-Key` e, no valor, a `SERVICE_API_KEY` do arquivo `.env`.
    - `Webhook Loja Aurora`: nome `X-Webhook-Key` e um segredo que você escolher.
-3. Importe `atendimento.json` e selecione as credenciais: `Webhook Loja Aurora` no nó **Receber mensagem** e `API Loja Aurora` nos nós **Consultar assistente** e **Abrir chamado**.
-4. Com a API rodando, publique o fluxo e teste no PowerShell:
+3. Importe `atendimento.json` e selecione as credenciais: `Webhook Loja Aurora` no nó **Receber mensagem** e `API Loja Aurora` nos nós **Consultar assistente** e **Abrir chamado**. Faça o mesmo com `login.json`, nos nós **Receber login**, **Entrar** e **Pedir código**.
+4. Com a API rodando, publique os dois fluxos e teste no PowerShell:
 
 ```powershell
-$corpo = @{ evento_id = "teste-1"; cliente_id = 1; mensagem = "Quantos dias tenho para devolver?" } | ConvertTo-Json
+$corpo = @{ evento_id = "teste-1"; mensagem = "Quantos dias tenho para devolver?" } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri http://localhost:5678/webhook/loja-atendimento `
   -Headers @{ "X-Webhook-Key" = "seu-segredo" } -ContentType "application/json; charset=utf-8" `
   -Body ([Text.Encoding]::UTF8.GetBytes($corpo))
 ```
 
+Para consultar um pedido, o cliente precisa entrar. O código aparece na janela da API, porque os clientes são fictícios e não recebem e-mail:
+
+```powershell
+$chave = @{ "X-Webhook-Key" = "seu-segredo" }
+$url = "http://localhost:5678/webhook/loja-login"
+Invoke-RestMethod -Method Post -Uri $url -Headers $chave -ContentType "application/json" -Body '{"email":"cliente1@example.com"}'
+$codigo = Read-Host "Código mostrado na janela da API"
+$login = Invoke-RestMethod -Method Post -Uri $url -Headers $chave -ContentType "application/json" `
+  -Body (@{ email = "cliente1@example.com"; codigo = $codigo } | ConvertTo-Json)
+$login.passe
+```
+
+Inclua o resultado como `passe = $login.passe` no `$corpo` do primeiro exemplo. O passe vale por 30 minutos.
+
 Use um `evento_id` novo para cada mensagem. Repetir o mesmo não duplica o atendimento nem o chamado.
 
-Se o n8n estiver no Docker, troque `127.0.0.1` por `host.docker.internal` nos dois nós HTTP e inicie a API com `--host 0.0.0.0`.
+Se o n8n estiver no Docker, troque `127.0.0.1` por `host.docker.internal` nos nós HTTP e inicie a API com `--host 0.0.0.0`.
 
 O fluxo não guarda o histórico das execuções, porque as mensagens podem conter dados pessoais. Para depurar com dados fictícios, ligue o histórico nas configurações do fluxo.
 
@@ -38,7 +52,7 @@ Para testar, feche a janela da API e envie uma mensagem pelo webhook.
 
 ## E-mail de chamado aberto
 
-Quando o assistente não sabe responder, a API abre um chamado no banco. O fluxo de atendimento pode também avisar a equipe por e-mail, com o número do chamado, o horário, o motivo e a pergunta do cliente. CPF, NIF, e-mail, telefone e nomes encontrados na pergunta viram marcadores, mas endereços não são mascarados. Repetir o mesmo `evento_id` não gera outro aviso.
+Quando o assistente não sabe responder, a API abre um chamado no banco. O fluxo de atendimento pode também avisar a equipe por e-mail, com o número do chamado, o horário, o motivo e a pergunta do cliente. Os dados pessoais encontrados na pergunta viram marcadores, mas alguns podem escapar. Repetir o mesmo `evento_id` não gera outro aviso.
 
 O nó **Avisar equipe por e-mail** vem desativado, para o fluxo funcionar sem conta de e-mail. Para usar:
 

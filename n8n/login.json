@@ -1,0 +1,228 @@
+{
+  "id": "lojaLogin0000001",
+  "name": "Login Loja Aurora",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Receber login",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "loja-login",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "loja-login",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lojaWebhook",
+          "name": "Webhook Loja Aurora"
+        }
+      }
+    },
+    {
+      "id": "2",
+      "name": "Já tem o código?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ !!$json.body.codigo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3",
+      "name": "Entrar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/login",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $json.body.email, codigo: String($json.body.codigo) }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lojaApi",
+          "name": "API Loja Aurora"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "4",
+      "name": "Pedir código",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/login/codigo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $json.body.email }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lojaApi",
+          "name": "API Loja Aurora"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "5",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        740,
+        -60
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "6",
+      "name": "Recusar",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        740,
+        140
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ erro: String($json.error?.status ?? $json.error?.httpCode) === '401' ? 'Código inválido ou vencido.' : 'Não foi possível entrar agora. Confira os dados e tente novamente.' }) }}",
+        "options": {
+          "responseCode": "={{ String($json.error?.status ?? $json.error?.httpCode) === '401' ? 401 : 502 }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber login": {
+      "main": [
+        [
+          {
+            "node": "Já tem o código?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Já tem o código?": {
+      "main": [
+        [
+          {
+            "node": "Entrar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir código",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrar": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recusar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir código": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recusar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  }
+}

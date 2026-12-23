@@ -713,10 +713,10 @@
     ]
   },
   "mascaramento": {
-    "dados_pessoais": 16,
-    "mascarados": 16,
-    "trechos_a_manter": 6,
-    "mantidos": 6,
+    "dados_pessoais": 25,
+    "mascarados": 25,
+    "trechos_a_manter": 8,
+    "mantidos": 8,
     "falhas": []
   }
 }

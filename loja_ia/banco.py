@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS atendimentos (
 CREATE TABLE IF NOT EXISTS chamados (
     id INTEGER PRIMARY KEY AUTOINCREMENT, evento_id TEXT NOT NULL UNIQUE,
     cliente_id INTEGER NOT NULL, motivo TEXT NOT NULL, criado_em TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'aberto', mensagem_mascarada TEXT
+    status TEXT NOT NULL DEFAULT 'aberto', mensagem_mascarada TEXT, resolvido_em TEXT
 );
 CREATE TABLE IF NOT EXISTS metricas (
     id INTEGER PRIMARY KEY AUTOINCREMENT, criado_em TEXT NOT NULL, rota TEXT NOT NULL,
@@ -24,7 +24,25 @@ CREATE TABLE IF NOT EXISTS metricas (
 CREATE TABLE IF NOT EXISTS avaliacoes_usuario (
     evento_id TEXT PRIMARY KEY, util INTEGER NOT NULL, criado_em TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS login_codigos (
+    id INTEGER PRIMARY KEY, cliente_id INTEGER NOT NULL, codigo_hash TEXT NOT NULL,
+    criado_em TEXT NOT NULL, expira_em TEXT NOT NULL,
+    tentativas INTEGER NOT NULL DEFAULT 0, usado INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS login_passes (
+    passe_hash TEXT PRIMARY KEY, cliente_id INTEGER NOT NULL, expira_em TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS acessos (
+    id INTEGER PRIMARY KEY, criado_em TEXT NOT NULL, papel TEXT NOT NULL, cliente_id INTEGER,
+    metodo TEXT NOT NULL, rota TEXT NOT NULL, status INTEGER NOT NULL, permitido INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS recusas (
+    minuto TEXT NOT NULL, rota TEXT NOT NULL, status INTEGER NOT NULL, total INTEGER NOT NULL,
+    PRIMARY KEY (minuto, rota, status)
+);
 """
+COLUNAS_NOVAS = {"atendimentos": ("mensagem_mascarada",), "chamados": ("mensagem_mascarada", "resolvido_em")}
+SEM_LOGIN = 0  # cliente_id dos atendimentos feitos sem login
 
 
 @contextmanager
@@ -42,11 +60,12 @@ def conectar(caminho: Path) -> Iterator[sqlite3.Connection]:
 def preparar(caminho: Path) -> None:
     with conectar(caminho) as con:
         con.executescript(ESQUEMA)
-        # Bancos criados antes desta coluna a recebem aqui, sem perder os registros.
-        for tabela in ("atendimentos", "chamados"):
-            colunas = {linha["name"] for linha in con.execute(f"PRAGMA table_info({tabela})")}
-            if "mensagem_mascarada" not in colunas:
-                con.execute(f"ALTER TABLE {tabela} ADD COLUMN mensagem_mascarada TEXT")
+        # Bancos criados antes destas colunas as recebem aqui, sem perder os registros.
+        for tabela, novas in COLUNAS_NOVAS.items():
+            existentes = {linha["name"] for linha in con.execute(f"PRAGMA table_info({tabela})")}
+            for coluna in novas:
+                if coluna not in existentes:
+                    con.execute(f"ALTER TABLE {tabela} ADD COLUMN {coluna} TEXT")
 
 
 def buscar_pedido(caminho: Path, pedido_id: int, cliente_id: int) -> dict | None:

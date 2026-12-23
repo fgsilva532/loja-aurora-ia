@@ -16,7 +16,13 @@ def _revelar(segredo: SecretStr | None) -> str | None:
 class Config(BaseSettings):
     model_config = SettingsConfigDict(env_file=RAIZ / ".env", extra="ignore")
 
+    # Uma chave por função. Sem a chave, a função fica fechada; só a do atendimento é obrigatória.
     service_api_key: SecretStr = Field(min_length=16)
+    equipe_api_key: SecretStr | None = None
+    relatorios_api_key: SecretStr | None = None
+    admin_api_key: SecretStr | None = None
+    # Protege as impressões digitais guardadas no banco. Trocá-la encerra os logins em curso.
+    chave_interna: SecretStr | None = None
     # Fornecedor e modelo. "simulado" e "local" não têm custo; os demais usam o nome do LangChain,
     # como openai, ollama, anthropic ou google_genai.
     llm_modo: str = "simulado"
@@ -31,7 +37,25 @@ class Config(BaseSettings):
     openai_api_key: SecretStr | None = None
     prompt_versao: str = "v2"
     limite_por_minuto: int = 60
+    retencao_dias: int = Field(90, ge=1)
+    retencao_metricas_dias: int = Field(365, ge=1)
     banco: Path = RAIZ / "dados" / "loja.db"
+
+    @model_validator(mode="after")
+    def _conferir_chaves(self) -> "Config":
+        if not _revelar(self.chave_interna):
+            raise ValueError("Falta CHAVE_INTERNA no .env. Crie as chaves com: python -m loja_ia.chaves")
+        valores = [*self.chaves_por_papel().values(), _revelar(self.chave_interna)]
+        if min(map(len, valores)) < 16:
+            raise ValueError("Cada chave precisa de pelo menos 16 caracteres.")
+        if len(set(valores)) < len(valores):
+            raise ValueError("Cada função precisa de uma chave diferente.")
+        return self
+
+    def chaves_por_papel(self) -> dict[str, str]:
+        chaves = {"atendimento": self.service_api_key, "equipe": self.equipe_api_key,
+                  "relatorios": self.relatorios_api_key, "admin": self.admin_api_key}
+        return {papel: valor for papel, chave in chaves.items() if (valor := _revelar(chave))}
 
     @model_validator(mode="after")
     def _conferir_modelos(self) -> "Config":

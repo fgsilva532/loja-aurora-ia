@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 
 no_ar() { curl -fs http://127.0.0.1:8000/saude >/dev/null 2>&1; }
 
+.venv/bin/python -m loja_ia.chaves  # cópias antigas ganham as chaves que faltam
+
 if ! no_ar; then
   echo "Abrindo a API..."
   setsid nohup .venv/bin/python -m uvicorn loja_ia.api:app >/tmp/loja-aurora.log 2>&1 </dev/null &
@@ -22,7 +24,9 @@ fi
 
 echo
 echo "API pronta. Abra a porta 8000 na aba PORTS (ou PORTAS)."
-echo "Chave para o botão Authorize (vale só para esta cópia):"
-grep '^SERVICE_API_KEY=' .env | cut -d= -f2-
+echo "Chaves para o botão Authorize (valem só para esta cópia):"
+echo "  Atendimento: $(grep '^SERVICE_API_KEY=' .env | cut -d= -f2-)"
+echo "  Relatórios:  $(grep '^RELATORIOS_API_KEY=' .env | cut -d= -f2-)"
+echo "O código de login dos clientes aparece com: grep 'Código de acesso' /tmp/loja-aurora.log | tail -n 1"
 echo
-echo "Se precisar ver a chave ou abrir a API de novo: bash .devcontainer/iniciar.sh"
+echo "Se precisar ver as chaves ou abrir a API de novo: bash .devcontainer/iniciar.sh"
