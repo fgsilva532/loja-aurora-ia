@@ -12,6 +12,7 @@ from threading import Lock
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, Security
+from fastapi.responses import RedirectResponse
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 
@@ -129,7 +130,7 @@ async def medir(request: Request, call_next) -> Response:
         # Registra o molde da rota, sem parâmetros nem conteúdo da mensagem.
         rota = getattr(request.scope.get("route"), "path", "desconhecida")
         extra = getattr(request.state, "atendimento", None)
-        if rota not in ("/saude", "desconhecida"):
+        if rota not in ("/", "/saude", "desconhecida"):
             with conectar(obter_config().banco) as con:
                 con.execute(
                     "INSERT INTO metricas (criado_em, rota, status, latencia_ms, modo, modelo, prompt_versao,"
@@ -137,6 +138,11 @@ async def medir(request: Request, call_next) -> Response:
                     (agora(), rota, status, (time.perf_counter() - inicio) * 1000,
                      *((extra.modo, extra.modelo, extra.prompt_versao, extra.respondida, extra.tokens)
                        if extra else (None,) * 5)))
+
+
+@app.get("/", include_in_schema=False)
+def inicio() -> RedirectResponse:
+    return RedirectResponse("docs")
 
 
 @app.get("/saude")

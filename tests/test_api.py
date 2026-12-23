@@ -81,3 +81,8 @@ def test_falha_do_llm_vira_503_sem_detalhes(cliente, monkeypatch):
 
 def test_mostra_os_modelos_ativos(cliente):
     assert cliente.get("/modelos").json() == {"llm": "simulado", "embeddings": "local", "prompt_versao": "v2"}
+
+
+def test_endereco_inicial_abre_a_documentacao(cliente):
+    r = cliente.get("/", follow_redirects=False)
+    assert r.status_code == 307 and r.headers["location"] == "docs"
