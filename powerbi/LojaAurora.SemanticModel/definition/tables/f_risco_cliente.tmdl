@@ -1,0 +1,55 @@
+table f_risco_cliente
+
+	measure 'Clientes ativos' = COUNTROWS(f_risco_cliente)
+		formatString: #,##0
+
+	measure 'Clientes em alto risco' = CALCULATE(COUNTROWS(f_risco_cliente), f_risco_cliente[alto_risco] = 1)
+		formatString: #,##0
+
+	measure 'Taxa de alto risco' = DIVIDE([Clientes em alto risco], [Clientes ativos])
+		formatString: 0.0%
+
+	column cliente_id
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: cliente_id
+
+	column probabilidade
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: probabilidade
+
+	column alto_risco
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: alto_risco
+
+	column data_calculo
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: data_calculo
+
+	column modelo_versao
+		dataType: string
+		summarizeBy: none
+		sourceColumn: modelo_versao
+
+	column faixa_de_risco
+		dataType: string
+		summarizeBy: none
+		sourceColumn: faixa_de_risco
+
+	partition f_risco_cliente = m
+		mode: import
+		source =
+				let
+					Fonte = Csv.Document(File.Contents(PastaDados & "\f_risco_cliente.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+					Tipos = Table.TransformColumnTypes(Cabecalho, {{"cliente_id", Int64.Type}, {"probabilidade", type number}, {"alto_risco", Int64.Type}, {"data_calculo", type date}, {"modelo_versao", type text}}, "en-US"),
+					Faixas = Table.AddColumn(Tipos, "faixa_de_risco", each if [probabilidade] < 0.2 then "0 a 20%" else if [probabilidade] < 0.4 then "20 a 40%" else if [probabilidade] < 0.6 then "40 a 60%" else if [probabilidade] < 0.8 then "60 a 80%" else "80 a 100%", type text)
+				in
+					Faixas

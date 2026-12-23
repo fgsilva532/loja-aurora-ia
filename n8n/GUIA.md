@@ -1,0 +1,39 @@
+# Usar o fluxo no n8n
+
+O fluxo recebe a mensagem, consulta a API e responde. Quando o assistente não sabe a resposta, abre um chamado para a equipe.
+
+1. Instale o Node.js 24 e rode `npx n8n`. Abra http://localhost:5678 e crie a conta local. Se aparecer erro com o endereço `::`, rode antes `$env:N8N_LISTEN_ADDRESS="127.0.0.1"`.
+2. Crie duas credenciais do tipo **Header Auth**:
+   - `API Loja Aurora`: nome `X-API-Key` e, no valor, a `SERVICE_API_KEY` do arquivo `.env`.
+   - `Webhook Loja Aurora`: nome `X-Webhook-Key` e um segredo que você escolher.
+3. Importe `atendimento.json` e selecione as credenciais: `Webhook Loja Aurora` no nó **Receber mensagem** e `API Loja Aurora` nos nós **Consultar assistente** e **Abrir chamado**.
+4. Com a API rodando, publique o fluxo e teste no PowerShell:
+
+```powershell
+$corpo = @{ evento_id = "teste-1"; cliente_id = 1; mensagem = "Quantos dias tenho para devolver?" } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://localhost:5678/webhook/loja-atendimento `
+  -Headers @{ "X-Webhook-Key" = "seu-segredo" } -ContentType "application/json; charset=utf-8" `
+  -Body ([Text.Encoding]::UTF8.GetBytes($corpo))
+```
+
+Use um `evento_id` novo para cada mensagem. Repetir o mesmo não duplica o atendimento nem o chamado.
+
+Se o n8n estiver no Docker, troque `127.0.0.1` por `host.docker.internal` nos dois nós HTTP e inicie a API com `--host 0.0.0.0`.
+
+O fluxo não guarda o histórico das execuções, porque as mensagens podem conter dados pessoais. Para depurar com dados fictícios, ligue o histórico nas configurações do fluxo.
+
+## Aviso de erro
+
+Importe `aviso-de-erro.json` e publique-o antes de `atendimento.json`. Quando o atendimento falha, o cliente recebe uma mensagem de indisponibilidade e o n8n grava data, fluxo, etapa e motivo na tabela **Alertas**, em **Data tables**. O texto do cliente não é gravado.
+
+### Receber por e-mail (Gmail)
+
+1. Na sua conta Google, ative a verificação em duas etapas e crie uma **senha de app** em https://myaccount.google.com/apppasswords.
+2. No n8n, crie uma credencial **SMTP** com o nome `E-mail Loja Aurora`: usuário = seu Gmail, senha = a senha de app, host `smtp.gmail.com`, porta `465` e **SSL/TLS** ligado.
+3. No nó **Enviar e-mail**, selecione a credencial e troque `voce@example.com` pelo seu endereço nos dois campos. Publique o fluxo.
+
+O n8n só publica este fluxo depois que a credencial existe. Para não encher a caixa de entrada, o fluxo envia no máximo um e-mail a cada 30 minutos. As demais falhas ficam na tabela.
+
+Para testar, feche a janela da API e envie uma mensagem pelo webhook.
+
+Se o próprio n8n estiver desligado, nenhum aviso é gerado. Em produção, use também um monitor externo.

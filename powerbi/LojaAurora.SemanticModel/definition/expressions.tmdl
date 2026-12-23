@@ -1,0 +1,1 @@
+expression PastaDados = "C:\loja-ia\powerbi\dados" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

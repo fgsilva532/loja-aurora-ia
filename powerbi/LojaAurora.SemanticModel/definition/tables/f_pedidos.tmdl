@@ -1,0 +1,62 @@
+table f_pedidos
+
+	measure 'Receita' = SUM(f_pedidos[valor])
+		formatString: "R$" #,##0
+
+	measure 'Pedidos' = COUNTROWS(f_pedidos)
+		formatString: #,##0
+
+	measure 'Ticket médio' = DIVIDE([Receita], [Pedidos])
+		formatString: "R$" #,##0.00
+
+	measure 'Taxa de atraso' = DIVIDE(CALCULATE([Pedidos], f_pedidos[atraso_dias] > 0), [Pedidos])
+		formatString: 0.0%
+
+	column pedido_id
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: pedido_id
+
+	column cliente_id
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: cliente_id
+
+	column data
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: data
+
+	column categoria
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria
+
+	column valor
+		dataType: double
+		summarizeBy: none
+		sourceColumn: valor
+
+	column atraso_dias
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: atraso_dias
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	partition f_pedidos = m
+		mode: import
+		source =
+				let
+					Fonte = Csv.Document(File.Contents(PastaDados & "\f_pedidos.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+					Tipos = Table.TransformColumnTypes(Cabecalho, {{"pedido_id", Int64.Type}, {"cliente_id", Int64.Type}, {"data", type date}, {"categoria", type text}, {"valor", type number}, {"atraso_dias", Int64.Type}, {"status", type text}}, "en-US")
+				in
+					Tipos

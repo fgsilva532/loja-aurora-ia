@@ -1,0 +1,20 @@
+{"texto":"Olá, sou a Maria Fernanda Costa e quero devolver um tênis.","dados":["Maria Fernanda Costa"]}
+{"texto":"meu nome é joão pereira, cpf 123.456.789-00","dados":["joão pereira","123.456.789-00"]}
+{"texto":"Meu CPF é 12345678900 e o pedido é 100234.","dados":["12345678900"],"manter":["100234"]}
+{"texto":"O meu NIF é 212345678.","dados":["212345678"]}
+{"texto":"NIF 212 345 678, pode emitir a fatura?","dados":["212 345 678"]}
+{"texto":"Me liga no (11) 90000-1234, por favor.","dados":["(11) 90000-1234"]}
+{"texto":"Telefone +351 910 001 234","dados":["+351 910 001 234"]}
+{"texto":"whatsapp 11 90000 1234","dados":["11 90000 1234"]}
+{"texto":"Escrevam para rita.lopes@example.com","dados":["rita.lopes@example.com"]}
+{"texto":"A Teresa Almeida recebeu o pacote por mim.","dados":["Teresa Almeida"]}
+{"texto":"quem comprou foi o carlos nogueira","dados":["carlos nogueira"]}
+{"texto":"O pedido está no nome de Hugo Martins.","dados":["Hugo Martins"]}
+{"texto":"Chamo-me Inês Cardoso e moro no Porto.","dados":["Inês Cardoso"]}
+{"texto":"falar com beatriz","dados":["beatriz"]}
+{"texto":"Obrigado, Paulo Teixeira","dados":["Paulo Teixeira"]}
+{"texto":"Qual o prazo de entrega em Portugal?","dados":[],"manter":["Qual o prazo de entrega em Portugal?"]}
+{"texto":"Meu pedido 100500 custou R$ 299,90.","dados":[],"manter":["Meu pedido 100500 custou R$ 299,90."]}
+{"texto":"Dá para pagar com MB Way?","dados":[],"manter":["Dá para pagar com MB Way?"]}
+{"texto":"Posso lavar a bolsa de couro na máquina?","dados":[],"manter":["Posso lavar a bolsa de couro na máquina?"]}
+{"texto":"Sou cliente há 2 anos e quero trocar uma blusa.","dados":[],"manter":["Sou cliente há 2 anos e quero trocar uma blusa."]}

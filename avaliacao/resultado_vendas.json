@@ -1,0 +1,126 @@
+{
+  "Acessórios": {
+    "wape_prophet": 0.3563,
+    "wape_baseline": 0.3791,
+    "cobertura_intervalo_80": 0.8304,
+    "por_corte": [
+      {
+        "origem": "2026-08-10",
+        "prophet": 0.3164,
+        "baseline": 0.42
+      },
+      {
+        "origem": "2026-09-07",
+        "prophet": 0.2705,
+        "baseline": 0.2749
+      },
+      {
+        "origem": "2026-10-05",
+        "prophet": 0.4024,
+        "baseline": 0.4201
+      },
+      {
+        "origem": "2026-11-02",
+        "prophet": 0.416,
+        "baseline": 0.3971
+      }
+    ],
+    "parametros": {
+      "changepoint_prior_scale": 0.2,
+      "seasonality_mode": "multiplicative"
+    }
+  },
+  "Calçados": {
+    "wape_prophet": 0.35,
+    "wape_baseline": 0.3771,
+    "cobertura_intervalo_80": 0.7589,
+    "por_corte": [
+      {
+        "origem": "2026-08-10",
+        "prophet": 0.4199,
+        "baseline": 0.4485
+      },
+      {
+        "origem": "2026-09-07",
+        "prophet": 0.3583,
+        "baseline": 0.4092
+      },
+      {
+        "origem": "2026-10-05",
+        "prophet": 0.3527,
+        "baseline": 0.3451
+      },
+      {
+        "origem": "2026-11-02",
+        "prophet": 0.29,
+        "baseline": 0.3278
+      }
+    ],
+    "parametros": {
+      "changepoint_prior_scale": 0.05,
+      "seasonality_mode": "multiplicative"
+    }
+  },
+  "Roupas": {
+    "wape_prophet": 0.3351,
+    "wape_baseline": 0.3574,
+    "cobertura_intervalo_80": 0.7946,
+    "por_corte": [
+      {
+        "origem": "2026-08-10",
+        "prophet": 0.2788,
+        "baseline": 0.3422
+      },
+      {
+        "origem": "2026-09-07",
+        "prophet": 0.3462,
+        "baseline": 0.3582
+      },
+      {
+        "origem": "2026-10-05",
+        "prophet": 0.2933,
+        "baseline": 0.2841
+      },
+      {
+        "origem": "2026-11-02",
+        "prophet": 0.3943,
+        "baseline": 0.4189
+      }
+    ],
+    "parametros": {
+      "changepoint_prior_scale": 0.01,
+      "seasonality_mode": "multiplicative"
+    }
+  },
+  "Total": {
+    "wape_prophet": 0.2263,
+    "wape_baseline": 0.2864,
+    "cobertura_intervalo_80": 0.7679,
+    "por_corte": [
+      {
+        "origem": "2026-08-10",
+        "prophet": 0.2355,
+        "baseline": 0.2862
+      },
+      {
+        "origem": "2026-09-07",
+        "prophet": 0.2646,
+        "baseline": 0.2966
+      },
+      {
+        "origem": "2026-10-05",
+        "prophet": 0.1955,
+        "baseline": 0.236
+      },
+      {
+        "origem": "2026-11-02",
+        "prophet": 0.2175,
+        "baseline": 0.3185
+      }
+    ],
+    "parametros": {
+      "changepoint_prior_scale": 0.01,
+      "seasonality_mode": "multiplicative"
+    }
+  }
+}

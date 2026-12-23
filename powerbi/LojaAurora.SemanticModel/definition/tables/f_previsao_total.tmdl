@@ -1,0 +1,91 @@
+table f_previsao_total
+
+	measure 'Receita prevista (28 dias)' = CALCULATE(SUM(f_previsao_total[previsto]), f_previsao_total[tipo] = "futuro")
+		formatString: "R$" #,##0
+
+	measure 'Receita real' = SUM(f_previsao_total[real])
+		formatString: "R$" #,##0
+
+	measure 'Receita prevista' = SUM(f_previsao_total[previsto])
+		formatString: "R$" #,##0
+
+	measure 'Limite inferior' = SUM(f_previsao_total[limite_inferior])
+		formatString: "R$" #,##0
+
+	measure 'Limite superior' = SUM(f_previsao_total[limite_superior])
+		formatString: "R$" #,##0
+
+	measure 'Erro do modelo' =
+			VAR teste = FILTER(f_previsao_total, f_previsao_total[tipo] = "teste")
+			RETURN
+				DIVIDE(
+					SUMX(teste, ABS(f_previsao_total[real] - f_previsao_total[previsto])),
+					SUMX(teste, ABS(f_previsao_total[real]))
+				)
+		formatString: 0.0%
+
+	measure 'Erro do método simples' =
+			VAR teste = FILTER(f_previsao_total, f_previsao_total[tipo] = "teste")
+			RETURN
+				DIVIDE(
+					SUMX(teste, ABS(f_previsao_total[real] - f_previsao_total[baseline])),
+					SUMX(teste, ABS(f_previsao_total[real]))
+				)
+		formatString: 0.0%
+
+	column data_prevista
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: data_prevista
+
+	column previsto
+		dataType: double
+		summarizeBy: none
+		sourceColumn: previsto
+
+	column limite_inferior
+		dataType: double
+		summarizeBy: none
+		sourceColumn: limite_inferior
+
+	column limite_superior
+		dataType: double
+		summarizeBy: none
+		sourceColumn: limite_superior
+
+	column baseline
+		dataType: double
+		summarizeBy: none
+		sourceColumn: baseline
+
+	column real
+		dataType: double
+		summarizeBy: none
+		sourceColumn: real
+
+	column data_previsao
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: data_previsao
+
+	column tipo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tipo
+
+	column modelo_versao
+		dataType: string
+		summarizeBy: none
+		sourceColumn: modelo_versao
+
+	partition f_previsao_total = m
+		mode: import
+		source =
+				let
+					Fonte = Csv.Document(File.Contents(PastaDados & "\f_previsao_total.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+					Tipos = Table.TransformColumnTypes(Cabecalho, {{"data_prevista", type date}, {"previsto", type number}, {"limite_inferior", type number}, {"limite_superior", type number}, {"baseline", type number}, {"real", type number}, {"data_previsao", type date}, {"tipo", type text}, {"modelo_versao", type text}}, "en-US")
+				in
+					Tipos

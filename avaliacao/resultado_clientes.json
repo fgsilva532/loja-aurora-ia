@@ -1,0 +1,41 @@
+{
+  "corte_teste": "2026-09-02",
+  "clientes_teste": 1197,
+  "taxa_real": 0.3592,
+  "comparacao": {
+    "modelo": {
+      "pr_auc": 0.5799,
+      "roc_auc": 0.7067,
+      "brier": 0.2045
+    },
+    "so_recencia": {
+      "pr_auc": 0.533,
+      "roc_auc": 0.6586,
+      "brier": 0.2145
+    },
+    "sem_modelo": {
+      "pr_auc": 0.3592,
+      "roc_auc": 0.5,
+      "brier": 0.2311
+    }
+  },
+  "limiar": 0.33,
+  "precisao": 0.4562,
+  "recall": 0.8,
+  "ganho_estimado": {
+    "modelo": 1272.0,
+    "contatar_todos": -1464.0,
+    "nenhum": 0.0
+  },
+  "premissas": {
+    "custo_contato": 12.0,
+    "ganho_retencao": 120.0,
+    "chance_reter": 0.25
+  },
+  "escolhido": "HistGradientBoostingClassifier",
+  "parametros": {
+    "modelo__max_iter": 150,
+    "modelo__max_leaf_nodes": 7,
+    "modelo__min_samples_leaf": 20
+  }
+}

@@ -1,0 +1,63 @@
+table f_previsao_categoria
+
+	column data_prevista
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: data_prevista
+
+	column previsto
+		dataType: double
+		summarizeBy: none
+		sourceColumn: previsto
+
+	column limite_inferior
+		dataType: double
+		summarizeBy: none
+		sourceColumn: limite_inferior
+
+	column limite_superior
+		dataType: double
+		summarizeBy: none
+		sourceColumn: limite_superior
+
+	column baseline
+		dataType: double
+		summarizeBy: none
+		sourceColumn: baseline
+
+	column real
+		dataType: double
+		summarizeBy: none
+		sourceColumn: real
+
+	column data_previsao
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: data_previsao
+
+	column tipo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tipo
+
+	column categoria
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categoria
+
+	column modelo_versao
+		dataType: string
+		summarizeBy: none
+		sourceColumn: modelo_versao
+
+	partition f_previsao_categoria = m
+		mode: import
+		source =
+				let
+					Fonte = Csv.Document(File.Contents(PastaDados & "\f_previsao_categoria.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+					Tipos = Table.TransformColumnTypes(Cabecalho, {{"data_prevista", type date}, {"previsto", type number}, {"limite_inferior", type number}, {"limite_superior", type number}, {"baseline", type number}, {"real", type number}, {"data_previsao", type date}, {"tipo", type text}, {"categoria", type text}, {"modelo_versao", type text}}, "en-US")
+				in
+					Tipos

@@ -1,0 +1,27 @@
+relationship rel_1
+	fromColumn: f_pedidos.data
+	toColumn: d_calendario.data
+
+relationship rel_2
+	fromColumn: f_previsao_total.data_prevista
+	toColumn: d_calendario.data
+
+relationship rel_3
+	fromColumn: f_previsao_categoria.data_prevista
+	toColumn: d_calendario.data
+
+relationship rel_4
+	fromColumn: f_pedidos.categoria
+	toColumn: d_categoria.categoria
+
+relationship rel_5
+	fromColumn: f_previsao_categoria.categoria
+	toColumn: d_categoria.categoria
+
+relationship rel_6
+	fromColumn: f_pedidos.cliente_id
+	toColumn: d_cliente.cliente_id
+
+relationship rel_7
+	fromColumn: f_risco_cliente.cliente_id
+	toColumn: d_cliente.cliente_id
