@@ -145,7 +145,7 @@ async function carregar(selecionar) {
 
 function desenhar() {
   $("lista").replaceChildren(...chamados.map(c => {
-    const b = criar("button"), titulo = criar("strong", `Chamado nº ${c.id}`);
+    const b = criar("button"), titulo = criar("strong", `Chamado nº ${c.id}${c.historico.length && c.status === "aberto" ? " · reaberto" : ""}`);
     b.type = "button"; b.setAttribute("aria-current", c.id === atual);
     titulo.append(criar("span", quando(c.criado_em), "suave"));
     b.append(titulo, criar("span", c.mensagem_mascarada ?? "Pergunta não registrada", "resumo"));
@@ -168,13 +168,15 @@ function detalhar(c) {
   const area = $("detalhe");
   if (!c) return area.replaceChildren(criar("p", "Escolha um chamado na lista para ver a pergunta.", "suave"));
   const topo = criar("div", null, "linha"), resolvido = c.status === "resolvido";
-  topo.append(criar("h2", `Chamado nº ${c.id}`), criar("span", resolvido ? "Resolvido" : "Aberto", "situacao " + c.status));
+  topo.append(criar("h2", `Chamado nº ${c.id}`), criar("span", resolvido ? "Resolvido" : c.historico.length ? "Reaberto" : "Aberto", "situacao " + c.status));
   area.replaceChildren(topo,
     criar("p", `${c.cliente_id ? "Cliente " + c.cliente_id : "Cliente sem login"} · aberto em ${quando(c.criado_em)}`, "suave"),
     criar("p", "Motivo: " + (c.motivo === "sem_resposta" ? "o assistente não encontrou a resposta" : "o cliente pediu uma pessoa"), "suave"),
     bloco("Pergunta do cliente", c.mensagem_mascarada ?? "Este chamado foi aberto antes de a pergunta ser guardada."));
   if (/\[[A-Z_]+_\d+\]/.test(c.mensagem_mascarada ?? ""))
     area.append(criar("p", "Marcadores como [CPF_1] escondem dados pessoais.", "suave"));
+  for (const f of c.historico)
+    area.append(bloco(`${f.autor === "equipe" ? "Resposta anterior da equipe" : "O cliente reabriu o chamado"} · ${quando(f.criado_em)}`, f.texto));
   if (resolvido) {
     area.append(bloco("Resposta da equipe", c.resposta_equipe ?? ""), criar("p", `Resolvido em ${quando(c.resolvido_em)}`, "suave"));
     return;
@@ -185,7 +187,9 @@ function detalhar(c) {
   texto.value = rascunhos.get(c.id) ?? "";
   texto.addEventListener("input", () => rascunhos.set(c.id, texto.value));
   erro.setAttribute("role", "alert"); erro.hidden = true;
-  acoes.append(botao, criar("span", "A resposta fica gravada no chamado. Nesta demonstração, ela não é enviada ao cliente.", "suave"));
+  acoes.append(botao, criar("span", c.cliente_id
+    ? "O cliente vê a resposta no chat, depois de entrar com o e-mail."
+    : "O cliente ainda não entrou com o e-mail. Ele só vê a resposta no chat se entrar na mesma conversa.", "suave"));
   form.append(rotulo, texto, acoes, erro);
   form.addEventListener("submit", async e => {
     e.preventDefault();

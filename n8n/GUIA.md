@@ -62,6 +62,17 @@ O nó **Avisar equipe por e-mail** vem desativado, para o fluxo funcionar sem co
 
 O e-mail sai depois da resposta ao cliente. Se o envio falhar, o cliente não é afetado, e a falha vai para a tabela **Alertas**.
 
+## Avisos do chat dos clientes
+
+O chat em `/chat` funciona sem o n8n. Para a equipe receber também o e-mail dos chamados abertos nele, preencha no `.env` e reinicie a API:
+
+```
+N8N_WEBHOOK_URL=http://127.0.0.1:5678/webhook/loja-atendimento
+WEBHOOK_KEY=<o segredo da credencial Webhook Loja Aurora>
+```
+
+A API chama o fluxo só quando a pergunta precisa de uma pessoa. Se o n8n estiver desligado, o chamado é aberto do mesmo jeito, sem o e-mail.
+
 ## Limite
 
 Se o próprio n8n estiver desligado, nenhum aviso é gerado. Em produção, use também um monitor externo.

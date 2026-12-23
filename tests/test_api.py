@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-from loja_ia import api
+from loja_ia import atendimentos
 from loja_ia.banco import preparar
 from loja_ia.config import obter_config
 from loja_ia.modelos import ModeloIndisponivel
@@ -78,7 +78,7 @@ def test_modelo_nao_treinado(cliente, relatorios):
 def test_falha_do_llm_vira_503_sem_detalhes(cliente, monkeypatch):
     def falhar(*_):
         raise ModeloIndisponivel("detalhe interno")
-    monkeypatch.setattr(api, "responder", falhar)
+    monkeypatch.setattr(atendimentos, "responder", falhar)
     r = perguntar(cliente, "Vocês aceitam Pix?")
     assert r.status_code == 503 and "interno" not in r.text
 

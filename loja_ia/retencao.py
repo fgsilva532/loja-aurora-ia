@@ -36,6 +36,8 @@ def limpar(banco: Path, dias: int, dias_metricas: int, apagar: bool) -> dict[str
                 total[tabela] = con.execute(f"DELETE FROM {tabela} WHERE {condicao}", (limite,)).rowcount
             else:
                 total[tabela] = con.execute(f"SELECT count(*) FROM {tabela} WHERE {condicao}", (limite,)).fetchone()[0]
+        if apagar:  # o histórico acompanha o chamado
+            con.execute("DELETE FROM chamado_mensagens WHERE chamado_id NOT IN (SELECT id FROM chamados)")
     return total
 
 

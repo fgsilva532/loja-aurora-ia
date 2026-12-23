@@ -17,6 +17,10 @@ CREATE TABLE IF NOT EXISTS chamados (
     status TEXT NOT NULL DEFAULT 'aberto', mensagem_mascarada TEXT, resposta_equipe TEXT,
     resolvido_em TEXT
 );
+CREATE TABLE IF NOT EXISTS chamado_mensagens (
+    id INTEGER PRIMARY KEY, chamado_id INTEGER NOT NULL, autor TEXT NOT NULL,
+    texto TEXT NOT NULL, criado_em TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS metricas (
     id INTEGER PRIMARY KEY AUTOINCREMENT, criado_em TEXT NOT NULL, rota TEXT NOT NULL,
     status INTEGER NOT NULL, latencia_ms REAL NOT NULL, modo TEXT, modelo TEXT,

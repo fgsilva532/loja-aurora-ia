@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atendimento · Loja Aurora</title>
+<style nonce="__NONCE__">
+:root {
+  color-scheme: light dark;
+  --fundo: light-dark(#f3f5f4, #101816); --painel: light-dark(#ffffff, #18221f);
+  --texto: light-dark(#16231f, #e6eeea); --suave: light-dark(#55665f, #9db0a8);
+  --linha: light-dark(#d5ddd9, #2c3a35); --marca: light-dark(#0b6b57, #5fd0b1);
+  --sobre-marca: light-dark(#ffffff, #0c1a16); --realce: light-dark(#e3f0ec, #20332d);
+  --erro: light-dark(#a32a1c, #ff9c8c);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100dvh; display: grid; place-items: center; background: var(--fundo); color: var(--texto); font: 16px/1.5 system-ui, sans-serif; }
+#janela { width: min(440px, 100%); height: min(720px, 100dvh); display: flex; flex-direction: column; background: var(--painel); border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; }
+header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--linha); }
+header div { margin-right: auto; min-width: 0; }
+h1 { font-size: 1.05rem; line-height: 1.3; margin: 0; }
+h2 { font-size: 1.1rem; margin: 0; }
+p { margin: 0; }
+.suave { color: var(--suave); font-size: .88rem; overflow-wrap: anywhere; }
+.erro { color: var(--erro); font-weight: 600; }
+input, textarea, button { font: inherit; color: inherit; }
+input, textarea { width: 100%; padding: 10px 12px; background: var(--fundo); border: 1px solid var(--suave); border-radius: 8px; }
+textarea { resize: none; }
+button { min-height: 42px; padding: 8px 14px; border: 1px solid var(--suave); border-radius: 8px; background: transparent; cursor: pointer; }
+button.principal { background: var(--marca); border-color: var(--marca); color: var(--sobre-marca); font-weight: 600; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; }
+#conversa { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.fala { max-width: 88%; align-self: flex-start; display: grid; gap: 6px; justify-items: start; }
+.fala.cliente { align-self: flex-end; justify-items: end; }
+.balao { padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: var(--fundo); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cliente .balao { border-radius: 14px 14px 4px 14px; background: var(--marca); color: var(--sobre-marca); }
+.equipe .balao { background: var(--realce); }
+.fala form { width: 100%; display: grid; gap: 8px; }
+.linha { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.linha button { min-height: 34px; padding: 3px 12px; font-size: .92rem; }
+#escrever { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--linha); }
+dialog { width: min(400px, calc(100% - 32px)); padding: 20px; background: var(--painel); color: var(--texto); border: 1px solid var(--linha); border-radius: 14px; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog .erro { margin-top: 12px; }
+dialog form { display: grid; gap: 12px; }
+label { font-weight: 600; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 480px) { #janela { height: 100dvh; border: 0; border-radius: 0; } }
+</style>
+</head>
+<body>
+<main id="janela">
+  <header>
+    <div>
+      <h1>Loja Aurora</h1>
+      <p class="suave" id="quem">Assistente virtual</p>
+    </div>
+    <button id="abrir-entrada" type="button">Entrar</button>
+    <button id="sair" type="button" hidden>Sair</button>
+  </header>
+  <div id="conversa" role="log" aria-label="Conversa" tabindex="0"></div>
+  <form id="escrever">
+    <label for="texto" class="oculto">Escreva a sua pergunta</label>
+    <input id="texto" placeholder="Escreva a sua pergunta" maxlength="2000" autocomplete="off" required>
+    <button id="enviar" class="principal">Enviar</button>
+  </form>
+</main>
+
+<dialog id="entrada" aria-labelledby="titulo-entrada">
+  <form id="form-email">
+    <h2 id="titulo-entrada">Entrar</h2>
+    <p>Informe o e-mail da sua conta para ver os seus pedidos e as respostas da equipe.</p>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="email" maxlength="254" required>
+    <p class="suave">Demonstração: os clientes são fictícios. Use, por exemplo, cliente4@example.com.</p>
+    <div class="linha"><button class="principal">Receber código</button><button type="button" class="fechar">Cancelar</button></div>
+  </form>
+  <form id="form-codigo" hidden>
+    <h2>Digite o código</h2>
+    <p>Se o e-mail estiver cadastrado, enviamos um código de 6 números. Ele vale por 10 minutos.</p>
+    <label for="codigo">Código</label>
+    <input id="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" title="6 números" required>
+    <p class="suave">Demonstração: nenhum e-mail é enviado. O código aparece na janela da API.</p>
+    <div class="linha"><button class="principal">Entrar</button><button type="button" id="outro-email">Usar outro e-mail</button><button type="button" class="fechar">Cancelar</button></div>
+  </form>
+  <p id="erro-entrada" class="erro" role="alert" hidden></p>
+</dialog>
+
+<script nonce="__NONCE__">
+"use strict";
+const $ = id => document.getElementById(id);
+const conversa = $("conversa");
+const INTERVALO = 20000;
+let entrou = false, ocupado = false, versao = 0;
+let refazer = null;         // pergunta que espera o cliente entrar
+let naoEnviada = null;      // repetir o envio usa o mesmo código, para não duplicar o atendimento
+const cartoes = new Map();  // chamado -> { situacao, el }
+// Só os códigos das perguntas, sem o texto. Ao entrar, eles ligam os chamados desta conversa ao cliente.
+let eventos = JSON.parse(sessionStorage.getItem("eventos") || "[]");
+
+// Todo texto entra como textContent, nunca como HTML.
+function criar(tag, texto, classe) {
+  const el = document.createElement(tag);
+  if (texto != null) el.textContent = texto;
+  if (classe) el.className = classe;
+  return el;
+}
+function botao(texto, aoClicar, classe) {
+  const b = criar("button", texto, classe);
+  b.type = "button"; b.addEventListener("click", aoClicar);
+  return b;
+}
+function mostrar(el) { conversa.append(el); conversa.scrollTop = conversa.scrollHeight; return el; }
+function falar(texto, autor, ...extras) {
+  const f = criar("div", null, "fala " + autor);
+  f.append(criar("div", texto, "balao"), ...extras);
+  return mostrar(f);
+}
+function erroEm(el, texto) { el.textContent = texto || ""; el.hidden = !texto; }
+const novoEvento = () => "chat-" + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+function guardarEventos(lista) { eventos = lista.slice(-50); sessionStorage.setItem("eventos", JSON.stringify(eventos)); }
+
+async function api(rota, corpo) {
+  let r;
+  try {
+    r = await fetch("chat/" + rota, { method: corpo ? "POST" : "GET", body: corpo && JSON.stringify(corpo),
+      headers: { "X-Chat": "1", ...(corpo && { "Content-Type": "application/json" }) } });
+  } catch { throw new Error("Sem conexão com a loja. Tente de novo."); }
+  if (r.ok) return r.status === 200 ? r.json() : null;
+  const detalhe = await r.json().then(d => d.detail).catch(() => null);
+  const erro = new Error(r.status < 500 && typeof detalhe === "string" ? detalhe : "Não consegui atender agora. Tente de novo em instantes.");
+  erro.codigo = r.status;
+  throw erro;
+}
+
+// Perguntas
+
+function pedirAvaliacao(evento) {
+  const linha = criar("div", null, "linha suave");
+  const votar = util => async () => {
+    for (const b of linha.querySelectorAll("button")) b.disabled = true;
+    try { await api("avaliacao", { evento_id: evento, util }); linha.replaceChildren(criar("span", "Obrigado pela avaliação.")); }
+    catch { linha.replaceChildren(criar("span", "Não consegui registrar a avaliação.")); }
+  };
+  linha.append(criar("span", "Ajudou?"), botao("Sim", votar(true)), botao("Não", votar(false)));
+  return linha;
+}
+
+async function perguntar(texto, repetida) {
+  if (ocupado) return;
+  ocupado = $("enviar").disabled = true;
+  const evento = naoEnviada?.texto === texto ? naoEnviada.evento : novoEvento();
+  const minha = repetida ? null : falar(texto, "cliente");
+  const espera = falar("Procurando a resposta…", "loja");
+  const conversaAtual = versao;
+  try {
+    const r = await api("mensagem", { evento_id: evento, mensagem: texto });
+    if (conversaAtual !== versao) return;
+    naoEnviada = null;
+    espera.remove();
+    if (r.chamado) {
+      if (!entrou) guardarEventos([...eventos, evento]);
+      cartoes.set(r.chamado, { situacao: "aberto:0" });
+      const aviso = criar("p", `Chamado nº ${r.chamado}. ` + (entrou ? "A resposta vai aparecer aqui." : "Para ver a resposta aqui, entre com o seu e-mail."), "suave");
+      falar(r.resposta, "loja", aviso, ...(entrou ? [] : [botao("Entrar", () => abrirEntrada(), "so-visitante")]));
+    } else if (r.precisa_login) {
+      if (entrou) definirEntrada(false);
+      falar(r.resposta, "loja", botao("Entrar", () => abrirEntrada(texto), "so-visitante"));
+    } else {
+      falar(r.resposta, "loja", criar("p", "Fonte · " + r.fontes.join("; "), "suave"), pedirAvaliacao(evento));
+    }
+  } catch (e) {
+    if (conversaAtual !== versao) return;
+    espera.remove(); minha?.remove();
+    naoEnviada = { texto, evento };
+    if (!$("texto").value) $("texto").value = texto;
+    falar(e.message, "loja").firstChild.classList.add("erro");
+  } finally {
+    ocupado = $("enviar").disabled = false;
+  }
+}
+
+$("escrever").addEventListener("submit", e => {
+  e.preventDefault();
+  const texto = $("texto").value.trim();
+  if (!texto || ocupado) return;
+  $("texto").value = "";
+  perguntar(texto);
+});
+
+// Chamados do cliente que entrou
+
+function formularioReabrir(c) {
+  const form = criar("form"), texto = criar("textarea"), rotulo = criar("label", "O que ainda falta resolver?");
+  const enviar = criar("button", "Reabrir chamado", "principal"), erro = criar("p", null, "erro");
+  const linha = criar("div", null, "linha");
+  texto.id = "reabrir-" + c.id; rotulo.htmlFor = texto.id;
+  texto.rows = 3; texto.maxLength = 2000; texto.required = true;
+  erro.hidden = true; erro.setAttribute("role", "alert");
+  linha.append(enviar, botao("Cancelar", () => form.replaceWith(botaoReabrir(c))));
+  form.append(rotulo, texto, linha, erro);
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!texto.value.trim()) return erroEm(erro, "Escreva o que falta antes de reabrir.");
+    enviar.disabled = true;
+    const conversaAtual = versao;
+    try {
+      const atualizado = await api(`chamados/${c.id}/reabrir`, { comentario: texto.value });
+      if (conversaAtual === versao) mostrarChamado(atualizado);
+    } catch (falha) {
+      enviar.disabled = false; erroEm(erro, falha.message);
+      if (falha.codigo === 401) definirEntrada(false);
+    }
+  });
+  return form;
+}
+function botaoReabrir(c) {
+  const linha = criar("div", null, "linha suave");
+  linha.append(criar("span", "Não resolveu?"), botao("Reabrir chamado", () => {
+    const form = formularioReabrir(c);
+    linha.replaceWith(form); form.querySelector("textarea").focus(); form.scrollIntoView({ block: "end" });
+  }));
+  return linha;
+}
+
+function mostrarChamado(c) {
+  const situacao = `${c.status}:${c.historico.length}`, antes = cartoes.get(c.id);
+  if (antes?.situacao === situacao) return;
+  antes?.el?.remove();
+  const el = criar("div", null, "fala equipe"), aberto = c.status === "aberto";
+  el.append(criar("p", `Chamado nº ${c.id} · ${aberto ? (c.historico.length ? "reaberto, " : "") + "aguardando a equipe" : "respondido pela equipe"}`, "suave"));
+  if (c.pergunta) el.append(criar("p", "Sua pergunta: " + c.pergunta, "suave"));
+  for (const f of c.historico) el.append(criar("p", `${f.autor === "equipe" ? "Resposta anterior" : "Você"}: ${f.texto}`, "suave"));
+  if (!aberto) el.append(criar("div", c.resposta_equipe, "balao"), botaoReabrir(c));
+  cartoes.set(c.id, { situacao, el });
+  mostrar(el);
+}
+
+async function atualizar() {
+  const conversaAtual = versao;
+  const dados = await api("estado");
+  if (conversaAtual !== versao) return;
+  if (entrou !== dados.entrou) definirEntrada(dados.entrou);
+  dados.chamados.forEach(mostrarChamado);
+}
+setInterval(() => { if (entrou && !document.hidden) atualizar().catch(() => {}); }, INTERVALO);
+document.addEventListener("visibilitychange", () => { if (entrou && !document.hidden) atualizar().catch(() => {}); });
+
+// Entrada e saída
+
+function definirEntrada(valor) {
+  if (entrou && !valor) falar("A sua entrada venceu. Entre de novo para ver os pedidos e as respostas da equipe.", "loja");
+  entrou = valor;
+  if (valor) for (const b of conversa.querySelectorAll(".so-visitante")) b.remove();
+  $("abrir-entrada").hidden = valor; $("sair").hidden = !valor;
+  $("quem").textContent = "Assistente virtual" + (valor ? " · você entrou" : "");
+}
+function etapa(codigo) {
+  $("form-email").hidden = codigo; $("form-codigo").hidden = !codigo;
+  erroEm($("erro-entrada"));
+  $("codigo").value = "";
+  $(codigo ? "codigo" : "email").focus();
+}
+function abrirEntrada(pergunta) { refazer = pergunta ?? null; $("entrada").showModal(); etapa(false); }
+
+function aoEnviar(form, acao) {
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const b = form.querySelector(".principal");
+    b.disabled = true; erroEm($("erro-entrada"));
+    try { await acao(); } catch (falha) { erroEm($("erro-entrada"), falha.message); }
+    b.disabled = false;
+  });
+}
+aoEnviar($("form-email"), async () => { await api("codigo", { email: $("email").value }); etapa(true); });
+aoEnviar($("form-codigo"), async () => {
+  await api("entrar", { email: $("email").value, codigo: $("codigo").value, eventos });
+  guardarEventos([]);
+  const pergunta = refazer;
+  $("entrada").close();
+  definirEntrada(true);
+  falar("Pronto, você entrou.", "loja");
+  $("texto").focus();
+  await atualizar().catch(() => {});
+  if (pergunta) perguntar(pergunta, true);
+});
+$("abrir-entrada").addEventListener("click", () => abrirEntrada());
+$("outro-email").addEventListener("click", () => etapa(false));
+for (const b of document.querySelectorAll(".fechar")) b.addEventListener("click", () => $("entrada").close());
+
+$("sair").addEventListener("click", async () => {
+  try { await api("sair", {}); } catch (e) { return void falar("Não consegui sair. " + e.message, "loja"); }
+  // Limpa a tela, para que a próxima pessoa neste computador não veja nada.
+  versao++; entrou = false; refazer = naoEnviada = null;
+  cartoes.clear(); guardarEventos([]);
+  conversa.replaceChildren(); $("texto").value = $("email").value = "";
+  definirEntrada(false); saudar();
+});
+
+function saudar() { falar("Olá! Sou o assistente virtual da Loja Aurora. Pergunte sobre entregas, trocas, pagamentos ou um pedido.", "loja"); }
+saudar();
+atualizar().catch(() => {});
+</script>
+</body>
+</html>
