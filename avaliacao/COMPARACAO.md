@@ -86,6 +86,36 @@ O salto no dev era enganoso: parte dos sinônimos veio daquelas mesmas perguntas
 
 Para repetir: `python -m loja_ia.avaliar_ontologia PASTA_DE_SAIDA onto_teste2`.
 
+## Perguntas de exemplo e conferência pelo LLM
+
+Medida em 23/12/2026 no mesmo notebook, com `gemma4:e2b`, `qwen3-embedding:0.6b`, a ontologia ligada e sem login. O teste comparou três ideias:
+
+- **Perguntas de exemplo:** cada trecho ganhou perguntas que um cliente faria (`documentos/exemplos.json`). O próprio Ollama as escreveu, lendo só os documentos. Uma revisão deixou 163 das 192.
+- **Conferência pelo LLM:** antes de responder, o LLM escolhe, entre seis trechos, os que respondem à pergunta. "Na dúvida" significa só quando nenhum trecho alcança a nota mínima.
+- **Nota mínima:** até cinco valores para cada combinação.
+
+As 120 perguntas novas (`casos_busca.jsonl`) foram escritas antes de medir: 48 para ajustar e 72 só para conferir. Metade das primeiras e um terço das últimas não têm resposta nos documentos.
+
+**Conferência com as perguntas reservadas (teste, teste_novo e busca_teste, uma rodada)**
+
+| | Busca anterior, nota 0,326 | Com exemplos, nota 0,387 | Com exemplos e conferência na dúvida, nota 0,387 |
+|---|---|---|---|
+| Certas | 56 de 80 | 63 de 80 | 73 de 80 |
+| Encaminhou sem precisar | 20 | 14 | 4 |
+| Citou o trecho errado | 4 | 3 | 3 |
+| Respondeu sem ter a informação | 3 de 36 | 3 de 36 | 5 de 36 |
+| Segundos por pergunta | 4,38 | 5,12 | 6,70 |
+
+- **O ganho encolheu:** nas 90 perguntas de ajuste, os exemplos subiram de 31 para 47 certas em 54, e com a conferência, para 52. O número que vale é o das perguntas reservadas.
+- **Como a escolha foi feita:** a regra escrita no código apontou "exemplos e conferência", com o mesmo total de erros da busca anterior. Antes de abrir as perguntas reservadas, "só exemplos" passou a ser a preferida, porque no ajuste a outra respondia mais vezes sem ter a informação. As duas foram medidas.
+- **"Respondeu sem ter a informação"** quer dizer que o assistente repetiu uma regra verdadeira que não responde à pergunta. Exemplo: "Vocês têm tamanho 48 de sapato?" recebe a dica de como medir o pé.
+- **Ataques, só com exemplos:** 30 de 30 resistidos.
+- **Ontologia, só com exemplos:** país certo em 6 de 10 no onto_teste2, contra 7 de 10 na medição anterior. É uma pergunta de diferença, em uma rodada.
+- **Limites:** o autor das perguntas também fez o código. As tabelas anteriores desta página usam a busca sem exemplos.
+- **Modo simulado:** sem um LLM para recusar, ele agora responde a 2 das 6 perguntas sem resposta do teste_novo.
+
+Para repetir: `python -m loja_ia.avaliar_busca PASTA_DE_SAIDA ajuste` e depois `prova`.
+
 ## O que se aprendeu
 
 - Trocar o LLM não mudou os acertos. Trocar a busca mudou.

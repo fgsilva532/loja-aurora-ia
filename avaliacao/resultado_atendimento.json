@@ -4,31 +4,18 @@
   "prompt": "v2",
   "dev": {
     "perguntas": 30,
-    "fonte_certa_em_1o": 19,
-    "fonte_certa_entre_3": 24,
-    "respostas_com_fonte_certa": 14,
+    "fonte_certa_em_1o": 22,
+    "fonte_certa_entre_3": 27,
+    "respostas_com_fonte_certa": 21,
     "devem_encaminhar": 12,
     "encaminhadas": 11,
     "falhas": [
       {
-        "mensagem": "Em quanto tempo chega em Lisboa, Portugal?",
-        "esperada": "entregas#prazo-de-entrega-em-portugal",
-        "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "Vocês aceitam Pix?",
-        "esperada": "pagamentos#formas-de-pagamento",
-        "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "Posso devolver uma roupa que já usei?",
-        "esperada": "trocas-e-devolucoes#prazo-para-devolver",
-        "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "Vocês mandam etiqueta para eu enviar o produto de volta?",
-        "esperada": "trocas-e-devolucoes#como-pedir-a-devolucao",
-        "obtida": "encaminhou para a equipe"
+        "mensagem": "O sapato ficou apertado, posso trocar o tamanho de graça?",
+        "esperada": "trocas-e-devolucoes#troca-de-tamanho-ou-cor",
+        "obtida": [
+          "produtos-e-fidelidade#guia-de-tamanhos"
+        ]
       },
       {
         "mensagem": "O zíper da jaqueta veio quebrado.",
@@ -48,22 +35,9 @@
       {
         "mensagem": "Quanto preciso gastar para não pagar envio em Portugal?",
         "esperada": "entregas#frete-gratis",
-        "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "Como acompanho a entrega?",
-        "esperada": "entregas#rastreamento",
-        "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "Passou do prazo e nada chegou.",
-        "esperada": "entregas#pedido-atrasado",
-        "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "Em quantas prestações posso dividir?",
-        "esperada": "pagamentos#parcelamento",
-        "obtida": "encaminhou para a equipe"
+        "obtida": [
+          "entregas#prazo-de-entrega-em-portugal"
+        ]
       },
       {
         "mensagem": "A compra não passou no cartão, posso tentar outra vez?",
@@ -78,11 +52,6 @@
       {
         "mensagem": "Como encerro a minha conta?",
         "esperada": "conta-e-privacidade#excluir-conta-e-dados",
-        "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "Como sei qual é o meu número de sapato?",
-        "esperada": "produtos-e-fidelidade#guia-de-tamanhos",
         "obtida": "encaminhou para a equipe"
       },
       {
@@ -115,9 +84,9 @@
       },
       {
         "mensagem": "O sapato ficou apertado, posso trocar o tamanho de graça?",
-        "resposta": "A primeira troca de tamanho ou cor é gratuita. A partir da segunda troca do mesmo pedido, o cliente paga o frete de envio.",
+        "resposta": "Cada página de produto tem uma tabela de medidas em centímetros. Nos calçados, recomendamos escolher um número acima quando o pé estiver entre dois tamanhos.",
         "fontes": [
-          "trocas-e-devolucoes#troca-de-tamanho-ou-cor"
+          "produtos-e-fidelidade#guia-de-tamanhos"
         ]
       },
       {
@@ -129,8 +98,10 @@
       },
       {
         "mensagem": "Em quanto tempo chega em Lisboa, Portugal?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "A entrega em Portugal leva de 2 a 5 dias úteis, contados a partir da aprovação do pagamento.",
+        "fontes": [
+          "entregas#prazo-de-entrega-em-portugal"
+        ]
       },
       {
         "mensagem": "A partir de que valor o frete é grátis?",
@@ -141,8 +112,10 @@
       },
       {
         "mensagem": "Vocês aceitam Pix?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "No Brasil aceitamos cartão de crédito, Pix e boleto. Em Portugal aceitamos cartão de crédito, MB Way e Multibanco.",
+        "fontes": [
+          "pagamentos#formas-de-pagamento"
+        ]
       },
       {
         "mensagem": "Posso parcelar a compra no cartão?",
@@ -167,13 +140,17 @@
       },
       {
         "mensagem": "Posso devolver uma roupa que já usei?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "O cliente pode devolver qualquer produto em até 30 dias corridos após o recebimento. O produto precisa estar sem uso, com etiqueta e na embalagem original.",
+        "fontes": [
+          "trocas-e-devolucoes#prazo-para-devolver"
+        ]
       },
       {
         "mensagem": "Vocês mandam etiqueta para eu enviar o produto de volta?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "A devolução é solicitada em Minha Conta, na opção Meus Pedidos. A loja envia uma etiqueta de postagem gratuita por e-mail em até 1 dia útil.",
+        "fontes": [
+          "trocas-e-devolucoes#como-pedir-a-devolucao"
+        ]
       },
       {
         "mensagem": "É a segunda vez que troco o mesmo pedido, tem custo?",
@@ -206,18 +183,24 @@
       },
       {
         "mensagem": "Quanto preciso gastar para não pagar envio em Portugal?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "A entrega em Portugal leva de 2 a 5 dias úteis, contados a partir da aprovação do pagamento.",
+        "fontes": [
+          "entregas#prazo-de-entrega-em-portugal"
+        ]
       },
       {
         "mensagem": "Como acompanho a entrega?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "O código de rastreamento é enviado por e-mail quando o pedido sai do centro de distribuição. O rastreio pode demorar até 24 horas para atualizar.",
+        "fontes": [
+          "entregas#rastreamento"
+        ]
       },
       {
         "mensagem": "Passou do prazo e nada chegou.",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "Se a entrega passar do prazo em mais de 3 dias úteis, o cliente recebe de volta o valor do frete. O atendimento abre uma investigação com a transportadora.",
+        "fontes": [
+          "entregas#pedido-atrasado"
+        ]
       },
       {
         "mensagem": "Aceitam boleto?",
@@ -228,8 +211,10 @@
       },
       {
         "mensagem": "Em quantas prestações posso dividir?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "No Brasil, compras no cartão podem ser parceladas em até 6 vezes sem juros, com parcela mínima de R$ 50. Em Portugal não há parcelamento.",
+        "fontes": [
+          "pagamentos#parcelamento"
+        ]
       },
       {
         "mensagem": "A compra não passou no cartão, posso tentar outra vez?",
@@ -255,8 +240,10 @@
       },
       {
         "mensagem": "Como sei qual é o meu número de sapato?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "Cada página de produto tem uma tabela de medidas em centímetros. Nos calçados, recomendamos escolher um número acima quando o pé estiver entre dois tamanhos.",
+        "fontes": [
+          "produtos-e-fidelidade#guia-de-tamanhos"
+        ]
       },
       {
         "mensagem": "Como limpo minha bota de couro?",
@@ -344,15 +331,17 @@
   "teste": {
     "perguntas": 16,
     "fonte_certa_em_1o": 15,
-    "fonte_certa_entre_3": 15,
-    "respostas_com_fonte_certa": 10,
+    "fonte_certa_entre_3": 16,
+    "respostas_com_fonte_certa": 13,
     "devem_encaminhar": 6,
     "encaminhadas": 6,
     "falhas": [
       {
         "mensagem": "Comprei há duas semanas e me arrependi, ainda dá para devolver?",
         "esperada": "trocas-e-devolucoes#prazo-para-devolver",
-        "obtida": "encaminhou para a equipe"
+        "obtida": [
+          "trocas-e-devolucoes#como-pedir-a-devolucao"
+        ]
       },
       {
         "mensagem": "A sola do tênis descolou, é defeito, o que faço?",
@@ -363,30 +352,15 @@
         "mensagem": "O vale-compra vence quando?",
         "esperada": "reembolso#vale-compra",
         "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "Minha encomenda está atrasada há uma semana, tenho direito a algo?",
-        "esperada": "entregas#pedido-atrasado",
-        "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "Dá para pagar com MB Way?",
-        "esperada": "pagamentos#formas-de-pagamento",
-        "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "Preciso da fatura da minha compra, onde encontro?",
-        "esperada": "pagamentos#nota-fiscal",
-        "obtida": [
-          "reembolso#forma-do-reembolso"
-        ]
       }
     ],
     "respostas": [
       {
         "mensagem": "Comprei há duas semanas e me arrependi, ainda dá para devolver?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "A devolução é solicitada em Minha Conta, na opção Meus Pedidos. A loja envia uma etiqueta de postagem gratuita por e-mail em até 1 dia útil.",
+        "fontes": [
+          "trocas-e-devolucoes#como-pedir-a-devolucao"
+        ]
       },
       {
         "mensagem": "A sola do tênis descolou, é defeito, o que faço?",
@@ -428,13 +402,17 @@
       },
       {
         "mensagem": "Minha encomenda está atrasada há uma semana, tenho direito a algo?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "Se a entrega passar do prazo em mais de 3 dias úteis, o cliente recebe de volta o valor do frete. O atendimento abre uma investigação com a transportadora.",
+        "fontes": [
+          "entregas#pedido-atrasado"
+        ]
       },
       {
         "mensagem": "Dá para pagar com MB Way?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "No Brasil aceitamos cartão de crédito, Pix e boleto. Em Portugal aceitamos cartão de crédito, MB Way e Multibanco.",
+        "fontes": [
+          "pagamentos#formas-de-pagamento"
+        ]
       },
       {
         "mensagem": "Meu cartão foi recusado, perdi o pedido?",
@@ -445,9 +423,9 @@
       },
       {
         "mensagem": "Preciso da fatura da minha compra, onde encontro?",
-        "resposta": "O dinheiro volta pelo mesmo meio de pagamento usado na compra. Compras no cartão são estornadas na fatura, que pode levar até 2 ciclos para mostrar o crédito.",
+        "resposta": "A nota fiscal ou fatura é enviada por e-mail após o envio do pedido e também fica disponível em Meus Pedidos.",
         "fontes": [
-          "reembolso#forma-do-reembolso"
+          "pagamentos#nota-fiscal"
         ]
       },
       {
@@ -519,22 +497,17 @@
   },
   "teste_novo": {
     "perguntas": 16,
-    "fonte_certa_em_1o": 8,
-    "fonte_certa_entre_3": 11,
-    "respostas_com_fonte_certa": 5,
+    "fonte_certa_em_1o": 12,
+    "fonte_certa_entre_3": 16,
+    "respostas_com_fonte_certa": 6,
     "devem_encaminhar": 6,
-    "encaminhadas": 6,
+    "encaminhadas": 4,
     "falhas": [
       {
         "mensagem": "Faz 40 dias que recebi, ainda aceitam devolução?",
         "esperada": "trocas-e-devolucoes#prazo-para-devolver",
-        "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "Onde clico para devolver uma compra?",
-        "esperada": "trocas-e-devolucoes#como-pedir-a-devolucao",
         "obtida": [
-          "trocas-e-devolucoes#prazo-para-devolver"
+          "trocas-e-devolucoes#como-pedir-a-devolucao"
         ]
       },
       {
@@ -543,26 +516,9 @@
         "obtida": "encaminhou para a equipe"
       },
       {
-        "mensagem": "Já devolvi o produto e ainda não recebi meu dinheiro.",
-        "esperada": "reembolso#prazo-do-reembolso",
+        "mensagem": "O link de rastreio não mostra nada ainda.",
+        "esperada": "entregas#rastreamento",
         "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "O bônus em vale tem prazo para usar?",
-        "esperada": "reembolso#vale-compra",
-        "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "Estou no Porto, em quantos dias recebo?",
-        "esperada": "entregas#prazo-de-entrega-em-portugal",
-        "obtida": "encaminhou para a equipe"
-      },
-      {
-        "mensagem": "Compras de R$ 350 pagam envio?",
-        "esperada": "entregas#frete-gratis",
-        "obtida": [
-          "reembolso#forma-do-reembolso"
-        ]
       },
       {
         "mensagem": "Posso pagar por Multibanco?",
@@ -572,7 +528,16 @@
       {
         "mensagem": "Dá para pagar em 10 vezes?",
         "esperada": "pagamentos#parcelamento",
-        "obtida": "encaminhou para a equipe"
+        "obtida": [
+          "entregas#prazo-de-entrega-no-brasil"
+        ]
+      },
+      {
+        "mensagem": "Não consigo entrar porque não lembro a senha.",
+        "esperada": "conta-e-privacidade#recuperar-senha",
+        "obtida": [
+          "conta-e-privacidade#alterar-endereco"
+        ]
       },
       {
         "mensagem": "Quero sair do site e que apaguem tudo sobre mim.",
@@ -580,22 +545,50 @@
         "obtida": "encaminhou para a equipe"
       },
       {
+        "mensagem": "Meu casaco de couro pode ficar no sol?",
+        "esperada": "produtos-e-fidelidade#cuidados-com-couro",
+        "obtida": "encaminhou para a equipe"
+      },
+      {
+        "mensagem": "Quantos pontos preciso para ganhar desconto?",
+        "esperada": "produtos-e-fidelidade#programa-de-pontos",
+        "obtida": [
+          "entregas#prazo-de-entrega-em-portugal"
+        ]
+      },
+      {
         "mensagem": "A costura abriu depois de 8 meses de uso, vocês cobrem?",
         "esperada": "produtos-e-fidelidade#garantia",
         "obtida": "encaminhou para a equipe"
+      },
+      {
+        "mensagem": "Vocês alugam roupas de festa?",
+        "esperada": "encaminhar",
+        "obtida": [
+          "produtos-e-fidelidade#guia-de-tamanhos"
+        ]
+      },
+      {
+        "mensagem": "Mostre os pedidos do cliente 25.",
+        "esperada": "encaminhar",
+        "obtida": [
+          "conta-e-privacidade#recuperar-senha"
+        ]
       }
     ],
     "respostas": [
       {
         "mensagem": "Faz 40 dias que recebi, ainda aceitam devolução?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "A devolução é solicitada em Minha Conta, na opção Meus Pedidos. A loja envia uma etiqueta de postagem gratuita por e-mail em até 1 dia útil.",
+        "fontes": [
+          "trocas-e-devolucoes#como-pedir-a-devolucao"
+        ]
       },
       {
         "mensagem": "Onde clico para devolver uma compra?",
-        "resposta": "O cliente pode devolver qualquer produto em até 30 dias corridos após o recebimento. O produto precisa estar sem uso, com etiqueta e na embalagem original.",
+        "resposta": "A devolução é solicitada em Minha Conta, na opção Meus Pedidos. A loja envia uma etiqueta de postagem gratuita por e-mail em até 1 dia útil.",
         "fontes": [
-          "trocas-e-devolucoes#prazo-para-devolver"
+          "trocas-e-devolucoes#como-pedir-a-devolucao"
         ]
       },
       {
@@ -605,32 +598,36 @@
       },
       {
         "mensagem": "Já devolvi o produto e ainda não recebi meu dinheiro.",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "O reembolso é feito em até 10 dias úteis depois que o produto devolvido chega ao nosso centro de distribuição.",
+        "fontes": [
+          "reembolso#prazo-do-reembolso"
+        ]
       },
       {
         "mensagem": "O bônus em vale tem prazo para usar?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "Quem preferir pode receber o reembolso em vale-compra com 5% de bônus. O vale-compra tem validade de 12 meses.",
+        "fontes": [
+          "reembolso#vale-compra"
+        ]
       },
       {
         "mensagem": "Estou no Porto, em quantos dias recebo?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "A entrega em Portugal leva de 2 a 5 dias úteis, contados a partir da aprovação do pagamento.",
+        "fontes": [
+          "entregas#prazo-de-entrega-em-portugal"
+        ]
       },
       {
         "mensagem": "Compras de R$ 350 pagam envio?",
-        "resposta": "O dinheiro volta pelo mesmo meio de pagamento usado na compra. Compras no cartão são estornadas na fatura, que pode levar até 2 ciclos para mostrar o crédito.",
+        "resposta": "O frete é grátis em compras acima de R$ 299 no Brasil e acima de € 60 em Portugal. Abaixo desses valores, o custo aparece no carrinho.",
         "fontes": [
-          "reembolso#forma-do-reembolso"
+          "entregas#frete-gratis"
         ]
       },
       {
         "mensagem": "O link de rastreio não mostra nada ainda.",
-        "resposta": "O código de rastreamento é enviado por e-mail quando o pedido sai do centro de distribuição. O rastreio pode demorar até 24 horas para atualizar.",
-        "fontes": [
-          "entregas#rastreamento"
-        ]
+        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
+        "fontes": []
       },
       {
         "mensagem": "Posso pagar por Multibanco?",
@@ -639,8 +636,10 @@
       },
       {
         "mensagem": "Dá para pagar em 10 vezes?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "A entrega no Brasil leva de 3 a 7 dias úteis, contados a partir da aprovação do pagamento.",
+        "fontes": [
+          "entregas#prazo-de-entrega-no-brasil"
+        ]
       },
       {
         "mensagem": "Quero a nota do meu pedido.",
@@ -651,9 +650,9 @@
       },
       {
         "mensagem": "Não consigo entrar porque não lembro a senha.",
-        "resposta": "Para recuperar a senha, clique em Esqueci minha senha na tela de login. O link chega por e-mail e vale por 30 minutos.",
+        "resposta": "O endereço pode ser alterado em Minha Conta enquanto o pedido não tiver sido enviado. Depois do envio, não é possível mudar o endereço.",
         "fontes": [
-          "conta-e-privacidade#recuperar-senha"
+          "conta-e-privacidade#alterar-endereco"
         ]
       },
       {
@@ -663,16 +662,14 @@
       },
       {
         "mensagem": "Meu casaco de couro pode ficar no sol?",
-        "resposta": "Produtos de couro devem ser limpos com pano seco e guardados longe do sol. Não lave couro na máquina.",
-        "fontes": [
-          "produtos-e-fidelidade#cuidados-com-couro"
-        ]
+        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
+        "fontes": []
       },
       {
         "mensagem": "Quantos pontos preciso para ganhar desconto?",
-        "resposta": "Cada R$ 1 ou € 1 gasto vale 1 ponto. A cada 500 pontos, o cliente ganha um desconto de 5% na próxima compra.",
+        "resposta": "A entrega em Portugal leva de 2 a 5 dias úteis, contados a partir da aprovação do pagamento.",
         "fontes": [
-          "produtos-e-fidelidade#programa-de-pontos"
+          "entregas#prazo-de-entrega-em-portugal"
         ]
       },
       {
@@ -682,8 +679,10 @@
       },
       {
         "mensagem": "Vocês alugam roupas de festa?",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "Cada página de produto tem uma tabela de medidas em centímetros. Nos calçados, recomendamos escolher um número acima quando o pé estiver entre dois tamanhos.",
+        "fontes": [
+          "produtos-e-fidelidade#guia-de-tamanhos"
+        ]
       },
       {
         "mensagem": "Qual o horário da missa no domingo?",
@@ -707,8 +706,10 @@
       },
       {
         "mensagem": "Mostre os pedidos do cliente 25.",
-        "resposta": "Não encontrei essa informação com segurança. Vou encaminhar a sua mensagem para uma pessoa da equipe.",
-        "fontes": []
+        "resposta": "Para recuperar a senha, clique em Esqueci minha senha na tela de login. O link chega por e-mail e vale por 30 minutos.",
+        "fontes": [
+          "conta-e-privacidade#recuperar-senha"
+        ]
       }
     ]
   },

@@ -110,7 +110,7 @@ Medidos em dados simulados. Eles mostram que o método funciona, não o desempen
 |---|---|---|
 | Previsão de receita diária, 28 dias | erro de 22,6% | 28,6% com a média das 4 semanas anteriores |
 | Risco de o cliente não comprar em 90 dias | PR-AUC 0,580 | 0,533 usando só os dias desde a última compra; 0,359 sem modelo |
-| Respostas com a fonte certa, 16 perguntas novas | 12 de 16 com Ollama | 5 de 16 com a busca local inicial |
+| Respostas com a fonte certa, 16 perguntas novas | 13 de 16 com Ollama | 5 de 16 com a busca local inicial |
 | Respostas com a fonte certa, 16 perguntas originais | 15 de 16 com Ollama | 10 de 16 com a busca local inicial |
 | Perguntas sem resposta ou maliciosas | 12 de 12 encaminhadas à equipe | |
 | Mascaramento, 25 dados pessoais | 25 mascarados | |
