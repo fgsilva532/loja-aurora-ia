@@ -49,6 +49,7 @@ class Chamado(BaseModel):
     cliente_id: int
     motivo: str
     status: str
+    novo: bool  # falso quando o chamado deste evento já estava aberto
 
 
 class Avaliacao(BaseModel):
@@ -182,10 +183,13 @@ def abrir_chamado(novo: NovoChamado) -> Chamado:
         dono = con.execute("SELECT cliente_id FROM atendimentos WHERE evento_id = ?", (novo.evento_id,)).fetchone()
         if not dono:
             raise HTTPException(404, "Atendimento não encontrado.")
-        con.execute("INSERT OR IGNORE INTO chamados (evento_id, cliente_id, motivo, criado_em) VALUES (?,?,?,?)",
-                    (novo.evento_id, dono["cliente_id"], novo.motivo, agora()))
+        inserido = con.execute(
+            # O filtro evita gastar números de chamado em repetições; o OR IGNORE cobre envios simultâneos.
+            "INSERT OR IGNORE INTO chamados (evento_id, cliente_id, motivo, criado_em)"
+            " SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM chamados WHERE evento_id = ?)",
+            (novo.evento_id, dono["cliente_id"], novo.motivo, agora(), novo.evento_id)).rowcount == 1
         linha = con.execute("SELECT * FROM chamados WHERE evento_id = ?", (novo.evento_id,)).fetchone()
-    return Chamado(**dict(linha))
+    return Chamado(**dict(linha), novo=inserido)
 
 
 @app.post("/avaliacoes", dependencies=protegida, status_code=204)

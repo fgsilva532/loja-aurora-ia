@@ -36,4 +36,18 @@ O n8n só publica este fluxo depois que a credencial existe. Para não encher a 
 
 Para testar, feche a janela da API e envie uma mensagem pelo webhook.
 
+## E-mail de chamado aberto
+
+Quando o assistente não sabe responder, a API abre um chamado no banco. O fluxo de atendimento pode também avisar a equipe por e-mail, com o número do chamado, o horário e o motivo. Os dados e a mensagem do cliente não vão no e-mail, e repetir o mesmo `evento_id` não gera outro aviso.
+
+O nó **Avisar equipe por e-mail** vem desativado, para o fluxo funcionar sem conta de e-mail. Para usar:
+
+1. Crie a credencial `E-mail Loja Aurora`, como na seção anterior.
+2. No fluxo de atendimento, selecione a credencial nesse nó, troque `voce@example.com` nos dois campos e ative o nó com a tecla **D**.
+3. Publique o fluxo.
+
+O e-mail sai depois da resposta ao cliente. Se o envio falhar, o cliente não é afetado, e a falha vai para a tabela **Alertas**.
+
+## Limite
+
 Se o próprio n8n estiver desligado, nenhum aviso é gerado. Em produção, use também um monitor externo.

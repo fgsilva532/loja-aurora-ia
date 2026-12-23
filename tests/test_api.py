@@ -43,8 +43,11 @@ def test_evento_repetido(cliente):
 
 def test_chamado_e_idempotente(cliente):
     perguntar(cliente, "Vocês vendem geladeira?")
-    ids = {cliente.post("/chamados", json={"evento_id": "e1"}).json()["id"] for _ in range(2)}
-    assert len(ids) == 1
+    primeiro, segundo = (cliente.post("/chamados", json={"evento_id": "e1"}).json() for _ in range(2))
+    assert primeiro["id"] == segundo["id"]
+    assert primeiro["novo"] and not segundo["novo"]
+    perguntar(cliente, "Quem ganhou a Copa do Mundo?", "e2")
+    assert cliente.post("/chamados", json={"evento_id": "e2"}).json()["id"] == primeiro["id"] + 1
     assert cliente.post("/chamados", json={"evento_id": "nada"}).status_code == 404
 
 
