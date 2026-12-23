@@ -183,6 +183,10 @@ Nenhum teste prova que um LLM é imune a esses ataques. Por isso o acesso aos da
 
 Uma versão anterior do modelo de risco usava há quantos dias o cliente se cadastrou. O alerta mostrou que essa medida mudava sozinha com o envelhecimento da base, e ela foi retirada sem perda de acerto.
 
+## Ontologia (estudo)
+
+A pasta [ontologia/](ontologia/README.md) traz um mapa OWL das regras da loja, que pode ser aberto no Protégé. O assistente ainda não o usa. O próximo passo é comparar os acertos com e sem ele.
+
 ## Limites antes de um uso real
 
 - O código de login aparece na janela da API. Em produção, troque `enviar_codigo`, em `loja_ia/login.py`, por um envio de e-mail.
