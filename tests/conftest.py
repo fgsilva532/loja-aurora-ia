@@ -3,7 +3,7 @@ import os
 os.environ.update(SERVICE_API_KEY="chave-de-teste-1234567890", EQUIPE_API_KEY="chave-da-equipe-1234567890",
                   RELATORIOS_API_KEY="chave-de-relatorios-1234567890", ADMIN_API_KEY="chave-de-admin-1234567890",
                   CHAVE_INTERNA="chave-interna-1234567890", LLM_MODO="simulado", EMBEDDINGS_MODO="local",
-                  LLM_MODEL="", PROMPT_VERSAO="v2", LIMITE_POR_MINUTO="60", LLM_BASE_URL="", LLM_API_KEY="",
+                  LLM_MODEL="", PROMPT_VERSAO="v2", ONTOLOGIA="desligada", LIMITE_POR_MINUTO="60", LLM_BASE_URL="", LLM_API_KEY="",
                   EMBEDDINGS_MODEL="", EMBEDDINGS_BASE_URL="", EMBEDDINGS_API_KEY="", OPENAI_API_KEY="")
 
 import pytest  # noqa: E402

@@ -39,3 +39,22 @@ def test_regra_de_outro_pais_e_status():
     assert "não é possível cancelar o pedido" in o.completar(cancelar, set(), "em transporte").texto
     assert "momento, é possível cancelar o pedido" in o.completar(cancelar, set(), "aguardando envio").texto
     assert o.completar(cancelar, {"Brasil"}, None) == cancelar
+
+
+def test_assistente_usa_pais_e_status(cliente, monkeypatch):
+    from loja_ia import assistente
+    from loja_ia.banco import conectar
+    from loja_ia.config import obter_config
+
+    cfg, recebidos = obter_config(), []
+    with conectar(cfg.banco) as con:
+        portugues = con.execute("SELECT cliente_id FROM clientes WHERE pais = 'PT' LIMIT 1").fetchone()[0]
+        con.execute("INSERT INTO pedidos (pedido_id, cliente_id, data, categoria, valor, status, entrega_prevista)"
+                    " VALUES (999999, ?, '2026-11-20', 'Roupas', 10, 'em transporte', '2026-11-27')", (portugues,))
+    monkeypatch.setattr(assistente, "consultar", lambda m, e: (recebidos.append(m[-1].content), (None, None))[1])
+    for estado in ("desligada", "ligada"):
+        monkeypatch.setattr(cfg, "ontologia", estado)
+        assistente.responder("Qual é o prazo de entrega?", portugues)
+        assistente.responder("Quero cancelar o pedido 999999.", portugues)
+    assert "3 a 7" in recebidos[0] and "3 a 7" not in recebidos[2] and "2 a 5" in recebidos[2]
+    assert "não é possível cancelar" not in recebidos[1] and "não é possível cancelar o pedido" in recebidos[3]

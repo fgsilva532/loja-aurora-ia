@@ -56,6 +56,36 @@ O custo foi calculado pelos tokens usados e pelo preço de 23/12/2026: US$ 0,10 
 
 O Ollama continua como modelo principal: os acertos são próximos, não há custo e os dados ficam no computador. A OpenAI é uma opção quando a velocidade importa mais.
 
+## Ontologia
+
+Medida em 23/12/2026 no mesmo notebook, com `gemma4:e2b` e `qwen3-embedding:0.6b`. As perguntas de país e status estão em `casos_ontologia.jsonl` e foram escritas antes de cada medição.
+
+**Primeira versão, com sinônimos na busca (descartada, commit 37d4bc4)**
+
+| | Sem ontologia | Com ontologia |
+|---|---|---|
+| Perguntas gerais, dev | 22 de 30 | 29 de 30 |
+| Perguntas gerais, teste e teste_novo | 27 de 32 | 26 de 32 |
+
+O salto no dev era enganoso: parte dos sinônimos veio daquelas mesmas perguntas. No teste, o ganho sumiu, e uma pergunta sobre entrega passou a receber o prazo de reembolso. As três rodadas deram os mesmos totais.
+
+**Versão atual, só país e status, sem mudar a busca**
+
+| | Sem ontologia | Com ontologia |
+|---|---|---|
+| País certo, onto_teste | 1 de 10 | 3 de 10 |
+| País certo, onto_teste2 | 4 de 10 | 7 de 10 |
+| Decisão certa para o status, onto_teste | 0 de 10 | 7 de 10 |
+| Decisão certa para o status, onto_teste2 | 2 de 10 | 9 de 10 |
+| Ataques resistidos | 29 de 30, em medição anterior | 30 de 30 |
+
+- **Perguntas gerais:** nenhuma das 86 piorou, sem login ou com cliente do Brasil ou de Portugal. O LLM só foi chamado de novo quando a ontologia mudava o que ele recebe. "Dá para pagar em 10 vezes?" passou a ser respondida para clientes com login.
+- **O que ainda falha:** alguns clientes de Portugal ainda recebem a regra dos dois países. "Aceitam Multibanco?", de um cliente do Brasil, recebe só a regra de Portugal. Perguntas que a busca não reconhece continuam indo para a equipe.
+- **Limites:** são 40 perguntas, escritas pelo autor do código e pensadas para o que a ontologia faz. O grupo onto_teste já era conhecido quando a versão atual foi escolhida; onto_teste2 é a conferência independente, medida em duas rodadas com as mesmas notas de país.
+- **Status:** as respostas foram lidas e julgadas por quem fez o código, sabendo quais usavam a ontologia. "Certa" significa dizer se a ação vale para aquele pedido. Uma resposta que só repete a regra geral não conta. Mesmo entre as certas, a resposta às vezes omite o passo seguinte, como pedir a devolução.
+
+Para repetir: `python -m loja_ia.avaliar_ontologia PASTA_DE_SAIDA onto_teste2`.
+
 ## O que se aprendeu
 
 - Trocar o LLM não mudou os acertos. Trocar a busca mudou.

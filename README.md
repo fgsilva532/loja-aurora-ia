@@ -183,9 +183,19 @@ Nenhum teste prova que um LLM é imune a esses ataques. Por isso o acesso aos da
 
 Uma versão anterior do modelo de risco usava há quantos dias o cliente se cadastrou. O alerta mostrou que essa medida mudava sozinha com o envelhecimento da base, e ela foi retirada sem perda de acerto.
 
-## Ontologia (estudo)
+## Ontologia
 
-A pasta [ontologia/](ontologia/README.md) traz um mapa OWL das regras da loja, que pode ser aberto no Protégé. O assistente ainda não o usa. O próximo passo é comparar os acertos com e sem ele.
+A pasta [ontologia/](ontologia/README.md) traz um mapa OWL das regras da loja, que pode ser aberto no Protégé. Com `ONTOLOGIA=ligada` no `.env`, o assistente o usa para duas coisas:
+
+- **País do cliente:** descarta regras do outro país, a menos que a pergunta cite outro lugar.
+- **Status do pedido:** informa ao LLM se o status permite a ação. Um pedido em transporte, por exemplo, não pode mais ser cancelado.
+
+| Com Ollama, em perguntas escritas antes de medir | Sem | Com |
+|---|---|---|
+| Resposta só com a regra do país certo | 5 de 20 | 10 de 20 |
+| Decisão certa para o status do pedido | 2 de 20 | 16 de 20 |
+
+A ontologia também foi testada para melhorar a busca com sinônimos. Não funcionou nas perguntas de teste e ficou de fora. Os detalhes e limites estão em [avaliacao/COMPARACAO.md](avaliacao/COMPARACAO.md#ontologia).
 
 ## Limites antes de um uso real
 

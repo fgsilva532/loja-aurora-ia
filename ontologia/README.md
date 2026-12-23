@@ -1,6 +1,6 @@
 # Ontologia da Loja Aurora
 
-Mapa dos conceitos e das regras da loja, no padrão OWL. **É um estudo: o assistente ainda não usa este arquivo.**
+Mapa dos conceitos e das regras da loja, no padrão OWL. Com `ONTOLOGIA=ligada` no `.env`, o assistente lê este arquivo ao abrir.
 
 `loja-aurora.ttl` liga cada regra dos documentos de atendimento ao que ela afeta: a ação do cliente, o país, o status do pedido, o prazo e o trecho de origem. São 18 classes, 14 relações, 26 regras e as 24 seções de `documentos/`. Clientes e pedidos de exemplo são inventados.
 
@@ -17,7 +17,10 @@ Exemplo: o pedido A é de um cliente do Brasil e foi pago com cartão. O racioci
 
 - O HermiT não encontrou contradições e classificou os quatro pedidos de exemplo como esperado.
 - Os prazos, valores e percentuais registrados como dados no arquivo existem nos documentos de origem.
+- Um teste automático falha se os documentos mudarem e a ontologia não acompanhar.
 
-## Próximo passo
+## Como o assistente a usa
 
-Comparar o assistente **com e sem** a ontologia, com as mesmas perguntas. Ela ajudaria a busca a reconhecer outras formas de dizer e conferiria se a regra vale para o país do cliente e o status do pedido. Só será ligada se aumentar os acertos sem responder ao que deveria ir para a equipe.
+`loja_ia/ontologia.py` consulta o país e o status exigidos por cada regra. As outras formas de dizer das ações ficam no arquivo como documentação, mas não entram na busca, porque não ajudaram nas perguntas de teste. A comparação está em [avaliacao/COMPARACAO.md](../avaliacao/COMPARACAO.md#ontologia).
+
+As conclusões do raciocinador servem para explorar o mapa no Protégé. O assistente lê as regras diretamente, sem raciocinador.
