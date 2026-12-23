@@ -200,7 +200,7 @@ A pasta [ontologia/](ontologia/README.md) traz um mapa OWL das regras da loja, q
 
 - O código de login aparece na janela da API. Em produção, troque `enviar_codigo`, em `loja_ia/login.py`, por um envio de e-mail.
 - O limite de uso fica na memória e vale para um único processo. No chat, ele é por endereço de internet, e pessoas na mesma rede o dividem.
-- Reabrir um chamado não envia e-mail à equipe; ele aparece na tela `/equipe`.
+- Os e-mails de chamado aberto, encerrado e reaberto vão para a equipe, porque os clientes são fictícios. Em produção, a resposta iria também para o cliente.
 - O mascaramento pode deixar passar nomes e endereços escritos de forma incomum.
 - SQLite serve para a demonstração. Use PostgreSQL ou similar com vários usuários.
 - Faltam HTTPS e avaliação jurídica de LGPD e RGPD.

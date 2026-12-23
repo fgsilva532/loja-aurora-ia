@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from loja_ia import chat, login
+from loja_ia import avisos, login
 from loja_ia.config import obter_config
 
 SEM_RESPOSTA = "Vocês vendem geladeira?"
@@ -155,7 +155,7 @@ def test_aviso_pelo_n8n(navegador, monkeypatch, no_ar):
         if not no_ar:
             raise httpx.ConnectError("desligado")
         return httpx.Response(200, request=httpx.Request("POST", url))
-    monkeypatch.setattr(chat.httpx, "post", post)
+    monkeypatch.setattr(avisos.httpx, "post", post)
     monkeypatch.setattr(obter_config(), "n8n_webhook_url", "http://n8n.example/webhook")
     monkeypatch.setattr(obter_config(), "webhook_key", SecretStr("segredo-do-webhook"))
     nav = navegador()
@@ -166,6 +166,26 @@ def test_aviso_pelo_n8n(navegador, monkeypatch, no_ar):
     assert perguntar(nav, SEM_RESPOSTA, 2).json()["chamado"] == r.json()["chamado"]
     assert enviados == [({"X-Webhook-Key": "segredo-do-webhook"},
                          {"evento_id": evento(2), "mensagem": SEM_RESPOSTA, "passe": ""})]
+
+
+def test_email_ao_encerrar_e_ao_reabrir(cliente, navegador, entrar_no_chat, equipe, monkeypatch):
+    enviados = []
+    monkeypatch.setattr(avisos, "chamar_n8n", lambda url, corpo: enviados.append((url, corpo)))
+    monkeypatch.setattr(obter_config(), "n8n_avisos_url", "http://n8n.example/chamado")
+    nav = navegador()
+    entrar_no_chat(nav, 1)
+    numero = perguntar(nav, SEM_RESPOSTA).json()["chamado"]
+    enviados.clear()
+    resolver(cliente, equipe, numero, "Não vendemos. CPF 529.982.247-25 conferido.")
+    rota = f"/chat/chamados/{numero}/reabrir"
+    assert nav.post(rota, json={"comentario": "E fogão?"}).status_code == 200
+    assert nav.post(rota, json={"comentario": "E fogão?"}).status_code == 409  # recusado não gera e-mail
+    assert [c["assunto"] for _, c in enviados] == [f"Chamado nº {numero} encerrado", f"Chamado nº {numero} reaberto"]
+    assert {url for url, _ in enviados} == {"http://n8n.example/chamado"}
+    encerrado, reaberto = (c["texto"] for _, c in enviados)
+    assert SEM_RESPOSTA in encerrado and "Não vendemos." in encerrado and "/equipe" not in encerrado
+    assert reaberto.index(SEM_RESPOSTA) < reaberto.index("Não vendemos.") < reaberto.index("E fogão?")
+    assert "529.982" not in encerrado + reaberto
 
 
 def test_limite_por_visitante(navegador, monkeypatch):

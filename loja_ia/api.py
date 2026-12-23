@@ -10,12 +10,12 @@ from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, Security
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, Response, Security
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import acessos, atendimentos, chat, login
+from . import acessos, atendimentos, avisos, chat, login
 from .assistente import Atendimento
 from .atendimentos import agora
 from .banco import conectar, preparar
@@ -288,9 +288,11 @@ def listar_chamados(status: Literal["aberto", "resolvido"] = "aberto",
 
 
 @app.post("/chamados/{chamado_id}/resolver", dependencies=so_equipe)
-def resolver_chamado(chamado_id: int, resolucao: Resolucao) -> Chamado:
+def resolver_chamado(chamado_id: int, resolucao: Resolucao, tarefas: BackgroundTasks) -> Chamado:
     """Grava a resposta da equipe e encerra o chamado. O cliente que entrou com o e-mail a vê no chat."""
-    return Chamado(**atendimentos.resolver_chamado(chamado_id, resolucao.resposta))
+    chamado = atendimentos.resolver_chamado(chamado_id, resolucao.resposta)
+    tarefas.add_task(avisos.chamado_mudou, chamado)
+    return Chamado(**chamado)
 
 
 @app.get("/equipe", include_in_schema=False)
