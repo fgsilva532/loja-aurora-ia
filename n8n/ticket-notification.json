@@ -1,20 +1,20 @@
 {
   "id": "lojaChamado00001",
-  "name": "Aviso de chamado Loja Aurora",
+  "name": "Ticket Notification Loja Aurora",
   "nodes": [
     {
       "id": "1",
-      "name": "Receber aviso",
+      "name": "Receive notification",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         0
       ],
-      "webhookId": "loja-chamado",
+      "webhookId": "store-ticket-notification",
       "parameters": {
         "httpMethod": "POST",
-        "path": "loja-chamado",
+        "path": "store-ticket-notification",
         "authentication": "headerAuth",
         "responseMode": "onReceived",
         "options": {}
@@ -22,13 +22,13 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "lojaWebhook",
-          "name": "Webhook Loja Aurora"
+          "name": "Loja Aurora Webhook"
         }
       }
     },
     {
       "id": "2",
-      "name": "Enviar e-mail",
+      "name": "Send email",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
@@ -48,17 +48,17 @@
       "credentials": {
         "smtp": {
           "id": "lojaEmail",
-          "name": "E-mail Loja Aurora"
+          "name": "Loja Aurora Email"
         }
       }
     }
   ],
   "connections": {
-    "Receber aviso": {
+    "Receive notification": {
       "main": [
         [
           {
-            "node": "Enviar e-mail",
+            "node": "Send email",
             "type": "main",
             "index": 0
           }

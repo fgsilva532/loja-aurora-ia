@@ -1,10 +1,10 @@
 {
   "id": "lojaAlertaErro01",
-  "name": "Aviso de erro Loja Aurora",
+  "name": "Error Alert Loja Aurora",
   "nodes": [
     {
       "id": "1",
-      "name": "Quando um fluxo falhar",
+      "name": "When a workflow fails",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
@@ -15,7 +15,7 @@
     },
     {
       "id": "2",
-      "name": "Montar alerta",
+      "name": "Build alert",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
@@ -27,27 +27,27 @@
           "assignments": [
             {
               "id": "a",
-              "name": "quando",
+              "name": "happened_at",
               "type": "string",
               "value": "={{ $now.toISO() }}"
             },
             {
               "id": "b",
-              "name": "fluxo",
+              "name": "workflow",
               "type": "string",
               "value": "={{ $json.workflow?.name ?? 'desconhecido' }}"
             },
             {
               "id": "c",
-              "name": "etapa",
+              "name": "step",
               "type": "string",
               "value": "={{ $json.execution?.lastNodeExecuted ?? 'início do fluxo' }}"
             },
             {
               "id": "d",
-              "name": "mensagem",
+              "name": "message",
               "type": "string",
-              "value": "={{ $json.execution?.lastNodeExecuted === 'Acionar aviso de erro' ? $json.execution.error.message : 'Falha inesperada. Abra o fluxo e teste esta etapa.' }}"
+              "value": "={{ $json.execution?.lastNodeExecuted === 'Trigger error alert' ? $json.execution.error.message : 'Falha inesperada. Abra o fluxo e teste esta etapa.' }}"
             }
           ]
         },
@@ -56,7 +56,7 @@
     },
     {
       "id": "3",
-      "name": "Garantir tabela Alertas",
+      "name": "Ensure Alerts table",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
@@ -66,23 +66,23 @@
       "parameters": {
         "resource": "table",
         "operation": "create",
-        "tableName": "Alertas",
+        "tableName": "Alerts",
         "columns": {
           "column": [
             {
-              "name": "quando",
+              "name": "happened_at",
               "type": "date"
             },
             {
-              "name": "fluxo",
+              "name": "workflow",
               "type": "string"
             },
             {
-              "name": "etapa",
+              "name": "step",
               "type": "string"
             },
             {
-              "name": "mensagem",
+              "name": "message",
               "type": "string"
             }
           ]
@@ -94,7 +94,7 @@
     },
     {
       "id": "4",
-      "name": "Registrar alerta",
+      "name": "Save alert",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
@@ -107,21 +107,21 @@
         "dataTableId": {
           "__rl": true,
           "mode": "name",
-          "value": "Alertas"
+          "value": "Alerts"
         },
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "quando": "={{ $('Montar alerta').item.json.quando }}",
-            "fluxo": "={{ $('Montar alerta').item.json.fluxo }}",
-            "etapa": "={{ $('Montar alerta').item.json.etapa }}",
-            "mensagem": "={{ $('Montar alerta').item.json.mensagem }}"
+            "happened_at": "={{ $('Build alert').item.json.happened_at }}",
+            "workflow": "={{ $('Build alert').item.json.workflow }}",
+            "step": "={{ $('Build alert').item.json.step }}",
+            "message": "={{ $('Build alert').item.json.message }}"
           },
           "matchingColumns": [],
           "schema": [
             {
-              "id": "quando",
-              "displayName": "quando",
+              "id": "happened_at",
+              "displayName": "happened_at",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -130,8 +130,8 @@
               "removed": false
             },
             {
-              "id": "fluxo",
-              "displayName": "fluxo",
+              "id": "workflow",
+              "displayName": "workflow",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -140,8 +140,8 @@
               "removed": false
             },
             {
-              "id": "etapa",
-              "displayName": "etapa",
+              "id": "step",
+              "displayName": "step",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -150,8 +150,8 @@
               "removed": false
             },
             {
-              "id": "mensagem",
-              "displayName": "mensagem",
+              "id": "message",
+              "displayName": "message",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -168,7 +168,7 @@
     },
     {
       "id": "5",
-      "name": "Buscar avisos recentes",
+      "name": "Find recent alerts",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
@@ -184,18 +184,18 @@
         "dataTableId": {
           "__rl": true,
           "mode": "name",
-          "value": "Alertas"
+          "value": "Alerts"
         },
         "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
-              "keyName": "fluxo",
+              "keyName": "workflow",
               "condition": "eq",
-              "keyValue": "={{ $('Montar alerta').item.json.fluxo }}"
+              "keyValue": "={{ $('Build alert').item.json.workflow }}"
             },
             {
-              "keyName": "quando",
+              "keyName": "happened_at",
               "condition": "gt",
               "keyValue": "={{ $now.minus({ minutes: 30 }).toJSDate() }}"
             }
@@ -205,7 +205,7 @@
     },
     {
       "id": "7",
-      "name": "Nenhum nos últimos 30 minutos?",
+      "name": "None in the last 30 minutes?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
@@ -238,7 +238,7 @@
     },
     {
       "id": "6",
-      "name": "Enviar e-mail",
+      "name": "Send email",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
@@ -248,9 +248,9 @@
       "parameters": {
         "fromEmail": "voce@example.com",
         "toEmail": "voce@example.com",
-        "subject": "={{ 'Falha no fluxo ' + $('Montar alerta').item.json.fluxo }}",
+        "subject": "={{ 'Falha no fluxo ' + $('Build alert').item.json.workflow }}",
         "emailFormat": "text",
-        "text": "={{ 'O n8n registrou uma falha.\\n\\nQuando: ' + DateTime.fromISO($('Montar alerta').item.json.quando).setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy HH:mm') + '\\nFluxo: ' + $('Montar alerta').item.json.fluxo + '\\nEtapa: ' + $('Montar alerta').item.json.etapa + '\\nMotivo: ' + $('Montar alerta').item.json.mensagem + '\\n\\nNovas falhas nos próximos 30 minutos ficam só na tabela Alertas do n8n.' }}",
+        "text": "={{ 'O n8n registrou uma falha.\\n\\nQuando: ' + DateTime.fromISO($('Build alert').item.json.happened_at).setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy HH:mm') + '\\nFluxo: ' + $('Build alert').item.json.workflow + '\\nEtapa: ' + $('Build alert').item.json.step + '\\nMotivo: ' + $('Build alert').item.json.message + '\\n\\nNovas falhas nos próximos 30 minutos ficam só na tabela Alertas do n8n.' }}",
         "options": {
           "appendAttribution": false
         }
@@ -258,67 +258,67 @@
       "credentials": {
         "smtp": {
           "id": "lojaEmail",
-          "name": "E-mail Loja Aurora"
+          "name": "Loja Aurora Email"
         }
       },
       "onError": "continueRegularOutput"
     }
   ],
   "connections": {
-    "Quando um fluxo falhar": {
+    "When a workflow fails": {
       "main": [
         [
           {
-            "node": "Montar alerta",
+            "node": "Build alert",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Montar alerta": {
+    "Build alert": {
       "main": [
         [
           {
-            "node": "Garantir tabela Alertas",
+            "node": "Ensure Alerts table",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Garantir tabela Alertas": {
+    "Ensure Alerts table": {
       "main": [
         [
           {
-            "node": "Buscar avisos recentes",
+            "node": "Find recent alerts",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Registrar alerta",
+            "node": "Save alert",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Buscar avisos recentes": {
+    "Find recent alerts": {
       "main": [
         [
           {
-            "node": "Nenhum nos últimos 30 minutos?",
+            "node": "None in the last 30 minutes?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Nenhum nos últimos 30 minutos?": {
+    "None in the last 30 minutes?": {
       "main": [
         [
           {
-            "node": "Enviar e-mail",
+            "node": "Send email",
             "type": "main",
             "index": 0
           }
