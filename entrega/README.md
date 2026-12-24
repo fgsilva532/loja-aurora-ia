@@ -57,10 +57,7 @@ mkdir -p ~/.local/share/loja-aurora
 echo 'ollama = true' > ~/.local/share/loja-aurora/opcoes.tfvars
 ```
 
-**No GitHub, uma vez só**
-
-1. Em **Settings > Environments**, crie `producao`, marque **Required reviewers** e escolha quem aprova. Sem isso, a entrega para com erro antes da produção.
-2. Depois da primeira publicação, abra o pacote `loja-aurora-ia` e, em **Package settings**, mude a visibilidade para pública. Assim, o computador baixa a imagem sem senha.
+**No GitHub, uma vez só:** em **Settings > Environments**, crie `producao`, marque **Required reviewers** e escolha quem aprova. Sem isso, a entrega para com erro antes da produção.
 
 ## No dia a dia
 
