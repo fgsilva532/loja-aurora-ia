@@ -68,7 +68,6 @@ SO_ANTES_DA_ENTREGA = {"entregas#rastreamento", "entregas#prazo-de-entrega-no-br
                        "entregas#prazo-de-entrega-em-portugal"}
 
 
-<<<<<<< HEAD
 def _data(iso: str) -> str:
     """2026-12-02 vira 02/12/2026, porque o modelo copia a data como a recebe."""
     return f"{date.fromisoformat(str(iso)[:10]):%d/%m/%Y}" if iso else "não informada"  # o Odoo aceita data vazia
@@ -80,14 +79,6 @@ def _trecho_do_pedido(p: dict) -> Trecho:
         texto += "já foi entregue. Se você não o recebeu ou se ele veio com problema, fale com a nossa equipe."
     else:
         texto += f"está com status \"{p['status']}\". Entrega prevista para {_data(p['entrega_prevista'])}."
-=======
-def _trecho_do_pedido(p: dict) -> Trecho:
-    texto = f"O pedido {p['pedido_id']}, de {p['data']}, categoria {p['categoria']}, valor {p['valor']:.2f}, "
-    if p["status"] == "entregue":
-        texto += "já foi entregue. Se você não o recebeu ou se ele veio com problema, fale com a nossa equipe."
-    else:
-        texto += f"está com status \"{p['status']}\". Entrega prevista para {p['entrega_prevista']}."
->>>>>>> origin/main
     return Trecho(f"pedido#{p['pedido_id']}", "Pedido do cliente", texto, 1.0)
 
 
