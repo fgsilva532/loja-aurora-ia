@@ -3,21 +3,21 @@
 import json
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 from langchain_core.embeddings import Embeddings
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from .config import ROOT, get_settings
-from .masking import portuguese_model
+from .languages import PACKS
+from .masking import language_model
 from .models import create_embeddings
 
 EMBEDDINGS_WEIGHT = 0.5
 MIN_SCORES = ROOT / "avaliacao" / "notas_minimas.json"
-EXAMPLES = ROOT / "documentos" / "exemplos.json"
+DOCUMENTS = ROOT / "documents"  # one folder per language, with the same rules
 
 
 @dataclass(frozen=True)
@@ -26,32 +26,41 @@ class Passage:
     title: str
     text: str
     score: float = 0.0
+    same_as: str | None = None  # id of the same rule in the Portuguese documents
+
+    @property
+    def key(self) -> str:
+        """Identifies the rule in any language. The ontology and the code use it."""
+        return self.same_as or self.id
 
 
 def strip_accents(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
 
 
-def load_passages(folder: Path = ROOT / "documentos") -> list[Passage]:
+def load_passages(language: str) -> list[Passage]:
     """Splits each document by section, keeping the origin in the id."""
-    passages = []
+    passages, folder = [], DOCUMENTS / language
+    ids = json.loads((folder / "ids.json").read_text(encoding="utf-8")) if language != "pt" else {}
     for file in sorted(folder.glob("*.md")):
         document, *sections = re.split(r"^## ", file.read_text(encoding="utf-8"), flags=re.M)
         name = document.strip().removeprefix("# ").strip()
         for section in sections:
             title, _, body = section.partition("\n")
             slug = re.sub(r"\W+", "-", strip_accents(title)).strip("-")
-            passages.append(Passage(f"{file.stem}#{slug}", f"{name}: {title.strip()}", body.strip()))
+            passage_id = f"{file.stem}#{slug}"
+            passages.append(Passage(passage_id, f"{name}: {title.strip()}", body.strip(), same_as=ids.get(passage_id)))
     return passages
 
 
 class LocalEmbeddings(Embeddings):
-    """Average of spaCy's Portuguese word vectors, giving more weight to rare words.
+    """Average of spaCy's word vectors for the language, giving more weight to rare words.
 
     Runs on the computer at no cost. It is simpler than sentence embeddings such as OpenAI's.
     """
 
-    def __init__(self, corpus: list[str]) -> None:
+    def __init__(self, corpus: list[str], language: str) -> None:
+        self.model = language_model(language)
         docs = [set(self._words(t)) for t in corpus]
         self.n = len(docs)
         self.df: dict[str, int] = {}
@@ -59,13 +68,12 @@ class LocalEmbeddings(Embeddings):
             for p in doc:
                 self.df[p] = self.df.get(p, 0) + 1
 
-    @staticmethod
-    def _words(text: str) -> list[str]:
+    def _words(self, text: str) -> list[str]:
         text = re.sub(r"\[[A-Z_]+_\d+\]", " ", text)
-        return [t.lower_ for t in portuguese_model().make_doc(text) if t.is_alpha and not t.is_stop]
+        return [t.lower_ for t in self.model.make_doc(text) if t.is_alpha and not t.is_stop]
 
     def _vector(self, text: str) -> list[float]:
-        vectors = portuguese_model().vocab
+        vectors = self.model.vocab
         total = np.zeros(vectors.vectors_length)
         for p in self._words(text):
             v = vectors.get_vector(p)
@@ -88,21 +96,21 @@ def _normalize(vectors: list[list[float]]) -> np.ndarray:
     return m / np.where(norms == 0, 1, norms)
 
 
-def load_min_score(embeddings_id: str) -> float:
-    """Each embeddings model has its own score scale, so each one has its own minimum score."""
+def load_min_score(embeddings_id: str, language: str) -> float:
+    """Each embeddings model has its own score scale in each language, so each pair has its own minimum score."""
     scores = json.loads(MIN_SCORES.read_text(encoding="utf-8"))
-    if embeddings_id not in scores:
-        raise RuntimeError(f"The minimum score for '{embeddings_id}' is missing. Run: python -m store_ai.calibrate")
-    return scores[embeddings_id]
+    if language not in scores.get(embeddings_id, {}):
+        raise RuntimeError(f"The minimum score for '{embeddings_id}' in {PACKS[language].NAME} is missing. Run: python -m store_ai.calibrate")
+    return scores[embeddings_id][language]
 
 
-def load_examples(file: Path = EXAMPLES) -> dict[str, list[str]]:
+def load_examples(language: str) -> dict[str, list[str]]:
     """Questions each passage answers, written as a customer would say them. They only help the search find the passage."""
-    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+    return json.loads((DOCUMENTS / language / "examples.json").read_text(encoding="utf-8"))
 
 
 class Searcher:
-    def __init__(self, passages: list[Passage], embeddings: Embeddings | None = None,
+    def __init__(self, passages: list[Passage], language: str, embeddings: Embeddings | None = None,
                  examples: dict[str, list[str]] | None = None) -> None:
         self.passages = passages
         # Each matrix row is a passage or an example question; "owners" tells which passage it belongs to.
@@ -110,7 +118,7 @@ class Searcher:
         rows += [(i, e) for i, t in enumerate(passages) for e in (examples or {}).get(t.id, [])]
         self.owners = np.array([i for i, _ in rows])
         texts = [text for _, text in rows]
-        self.embeddings = embeddings or create_embeddings(get_settings(), texts)
+        self.embeddings = embeddings or create_embeddings(get_settings(), texts, language)
         self.matrix = _normalize(self.embeddings.embed_documents(texts))
         # Word fragments bring variations such as "devolver" and "devolução" closer together.
         self.tfidf = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True,
@@ -124,10 +132,10 @@ class Searcher:
         # A passage's score is that of its row most similar to the question.
         scores = np.full(len(self.passages), -np.inf)
         np.maximum.at(scores, self.owners, by_row)
-        return [Passage(self.passages[i].id, self.passages[i].title, self.passages[i].text, float(scores[i]))
-                for i in np.argsort(-scores)[:k]]
+        return [replace(self.passages[i], score=float(scores[i])) for i in np.argsort(-scores)[:k]]
 
 
 @lru_cache
-def get_searcher() -> Searcher:
-    return Searcher(load_passages(), examples=load_examples())
+def get_searcher(language: str) -> Searcher:
+    """Searches only the documents of one language: mixing them would double each rule and confuse the scores."""
+    return Searcher(load_passages(language), language, examples=load_examples(language))

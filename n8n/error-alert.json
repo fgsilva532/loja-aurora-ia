@@ -35,19 +35,19 @@
               "id": "b",
               "name": "workflow",
               "type": "string",
-              "value": "={{ $json.workflow?.name ?? 'desconhecido' }}"
+              "value": "={{ $json.workflow?.name ?? 'unknown' }}"
             },
             {
               "id": "c",
               "name": "step",
               "type": "string",
-              "value": "={{ $json.execution?.lastNodeExecuted ?? 'início do fluxo' }}"
+              "value": "={{ $json.execution?.lastNodeExecuted ?? 'start of the workflow' }}"
             },
             {
               "id": "d",
               "name": "message",
               "type": "string",
-              "value": "={{ $json.execution?.lastNodeExecuted === 'Trigger error alert' ? $json.execution.error.message : 'Falha inesperada. Abra o fluxo e teste esta etapa.' }}"
+              "value": "={{ $json.execution?.lastNodeExecuted === 'Trigger error alert' ? $json.execution.error.message : 'Unexpected failure. Open the workflow and test this step.' }}"
             }
           ]
         },
@@ -248,9 +248,9 @@
       "parameters": {
         "fromEmail": "voce@example.com",
         "toEmail": "voce@example.com",
-        "subject": "={{ 'Falha no fluxo ' + $('Build alert').item.json.workflow }}",
+        "subject": "={{ 'Failure in workflow ' + $('Build alert').item.json.workflow }}",
         "emailFormat": "text",
-        "text": "={{ 'O n8n registrou uma falha.\\n\\nQuando: ' + DateTime.fromISO($('Build alert').item.json.happened_at).setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy HH:mm') + '\\nFluxo: ' + $('Build alert').item.json.workflow + '\\nEtapa: ' + $('Build alert').item.json.step + '\\nMotivo: ' + $('Build alert').item.json.message + '\\n\\nNovas falhas nos próximos 30 minutos ficam só na tabela Alertas do n8n.' }}",
+        "text": "={{ 'n8n recorded a failure.\\n\\nWhen: ' + DateTime.fromISO($('Build alert').item.json.happened_at).setZone('America/Sao_Paulo').toFormat('d LLL yyyy, HH:mm') + '\\nWorkflow: ' + $('Build alert').item.json.workflow + '\\nStep: ' + $('Build alert').item.json.step + '\\nReason: ' + $('Build alert').item.json.message + '\\n\\nNew failures in the next 30 minutes are only recorded in the Alerts table in n8n.' }}",
         "options": {
           "appendAttribution": false
         }

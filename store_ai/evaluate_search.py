@@ -2,6 +2,7 @@
 
 "ajuste" uses only dev and busca_dev: it measures the variants at several minimum scores and applies the choice rule.
 "prova" measures the current one and the finalists on the reserved groups. The .env and project database are untouched.
+It covers the Portuguese documents, where the search was chosen; the English ones use the same search.
 Choice rule: most correct answers without exceeding the errors of the current search; on a tie, the fastest.
 """
 
@@ -88,16 +89,16 @@ def main() -> None:
         create_database(cfg.database_path)
         cache = Cache(destination / "memoria.json", assistant.ask)
         assistant.ask = cache.ask
-        searchers = {with_examples: Searcher(load_passages(), examples=load_examples() if with_examples else None)
+        searchers = {with_examples: Searcher(load_passages("pt"), "pt", examples=load_examples("pt") if with_examples else None)
                       for with_examples in (False, True)}
         all_cases = read("casos.jsonl") + read("casos_busca.jsonl")
-        current_min_score = load_min_score(cfg.embeddings_id)
+        current_min_score = load_min_score(cfg.embeddings_id, "pt")
         print(cfg.llm_id, cfg.embeddings_id, "ontologia", cfg.ontology, "nota mínima", current_min_score, flush=True)
 
         def use(variant: str, min_score: float) -> None:
             with_examples, cfg.passage_check = VARIANTS[variant]
-            assistant.get_searcher = lambda: searchers[with_examples]
-            assistant.load_min_score = lambda _: min_score
+            assistant.get_searcher = lambda _: searchers[with_examples]
+            assistant.load_min_score = lambda *_: min_score
 
         if step == "ajuste":
             cases = [c for c in all_cases if c["grupo"] in TUNING]

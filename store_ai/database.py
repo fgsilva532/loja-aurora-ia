@@ -9,13 +9,13 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS support_requests (
     event_id TEXT PRIMARY KEY, created_at TEXT NOT NULL, customer_id INTEGER NOT NULL,
     request_hash TEXT NOT NULL, answer_json TEXT NOT NULL,
-    masked_message TEXT
+    masked_message TEXT, language TEXT NOT NULL DEFAULT 'pt'
 );
 CREATE TABLE IF NOT EXISTS tickets (
     id INTEGER PRIMARY KEY AUTOINCREMENT, event_id TEXT NOT NULL UNIQUE,
     customer_id INTEGER NOT NULL, reason TEXT NOT NULL, created_at TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'open', masked_message TEXT, team_answer TEXT,
-    resolved_at TEXT, answer_edited_at TEXT
+    resolved_at TEXT, answer_edited_at TEXT, language TEXT NOT NULL DEFAULT 'pt'
 );
 CREATE TABLE IF NOT EXISTS ticket_messages (
     id INTEGER PRIMARY KEY, ticket_id INTEGER NOT NULL, author TEXT NOT NULL,
@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS ticket_messages (
 );
 CREATE TABLE IF NOT EXISTS tracked_orders (
     customer_id INTEGER NOT NULL, order_id INTEGER NOT NULL, status TEXT NOT NULL,
-    created_at TEXT NOT NULL, notice TEXT, changed_at TEXT, PRIMARY KEY (customer_id, order_id)
+    created_at TEXT NOT NULL, notice TEXT, changed_at TEXT, language TEXT NOT NULL DEFAULT 'pt',
+    PRIMARY KEY (customer_id, order_id)
 );
 CREATE TABLE IF NOT EXISTS metrics (
     id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, route TEXT NOT NULL,
@@ -74,6 +75,10 @@ def prepare(path: Path) -> None:
         migrate(old, path)
     with connect(path) as con:
         con.executescript(SCHEMA)
+        # Databases created before the assistant spoke English: everything in them was in Portuguese.
+        for table in ("support_requests", "tickets", "tracked_orders"):
+            if "language" not in {c["name"] for c in con.execute(f"PRAGMA table_info({table})")}:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN language TEXT NOT NULL DEFAULT 'pt'")
 
 
 def get_country(path: Path, customer_id: int) -> str | None:

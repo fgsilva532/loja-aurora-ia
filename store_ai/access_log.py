@@ -25,7 +25,7 @@ def rate_limit(who: str, per_minute: int) -> None:
         while queue and moment - queue[0] > 60:
             queue.popleft()
         if len(queue) >= per_minute:
-            raise HTTPException(429, "Muitas requisições. Tente em instantes.", headers={"Retry-After": "60"})
+            raise HTTPException(429, "Too many requests. Try again shortly.", headers={"Retry-After": "60"})
         queue.append(moment)
 
 

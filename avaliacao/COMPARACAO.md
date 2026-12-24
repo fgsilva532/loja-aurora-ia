@@ -90,7 +90,7 @@ Para repetir: `python -m store_ai.evaluate_ontology PASTA_DE_SAIDA onto_teste2`.
 
 Medida em 23/12/2026 no mesmo notebook, com `gemma4:e2b`, `qwen3-embedding:0.6b`, a ontologia ligada e sem login. O teste comparou três ideias:
 
-- **Perguntas de exemplo:** cada trecho ganhou perguntas que um cliente faria (`documentos/exemplos.json`). O próprio Ollama as escreveu, lendo só os documentos. Uma revisão deixou 163 das 192.
+- **Perguntas de exemplo:** cada trecho ganhou perguntas que um cliente faria (`documents/pt/examples.json`). O próprio Ollama as escreveu, lendo só os documentos. Uma revisão deixou 163 das 192.
 - **Conferência pelo LLM:** antes de responder, o LLM escolhe, entre seis trechos, os que respondem à pergunta. "Na dúvida" significa só quando nenhum trecho alcança a nota mínima.
 - **Nota mínima:** até cinco valores para cada combinação.
 

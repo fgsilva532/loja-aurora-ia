@@ -1,238 +1,240 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chamados · Loja Aurora</title>
+<title>Tickets · Loja Aurora</title>
 <style nonce="__NONCE__">
 :root {
   color-scheme: light dark;
-  --fundo: light-dark(#f3f5f4, #101816); --painel: light-dark(#ffffff, #18221f);
-  --texto: light-dark(#16231f, #e6eeea); --suave: light-dark(#55665f, #9db0a8);
-  --linha: light-dark(#d5ddd9, #2c3a35); --marca: light-dark(#0b6b57, #5fd0b1);
-  --sobre-marca: light-dark(#ffffff, #0c1a16); --realce: light-dark(#e3f0ec, #20332d);
-  --erro: light-dark(#a32a1c, #ff9c8c); --alerta: light-dark(#8a4b00, #f2b662);
+  --background: light-dark(#f3f5f4, #101816); --panel: light-dark(#ffffff, #18221f);
+  --text: light-dark(#16231f, #e6eeea); --muted: light-dark(#55665f, #9db0a8);
+  --border: light-dark(#d5ddd9, #2c3a35); --brand: light-dark(#0b6b57, #5fd0b1);
+  --on-brand: light-dark(#ffffff, #0c1a16); --highlight: light-dark(#e3f0ec, #20332d);
+  --errorr: light-dark(#a32a1c, #ff9c8c); --warning: light-dark(#8a4b00, #f2b662);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.5 system-ui, sans-serif; }
-header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 14px 24px; background: var(--painel); border-bottom: 1px solid var(--linha); }
+body { margin: 0; background: var(--background); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--border); }
 header h1 { font-size: 1.15rem; margin: 0; margin-right: auto; }
 h2 { font-size: 1.15rem; margin: 0; }
 h3 { font-size: .95rem; margin: 0 0 6px; }
 main { max-width: 1120px; margin: 0 auto; padding: 24px; }
-.painel { background: var(--painel); border: 1px solid var(--linha); border-radius: 10px; padding: 20px; }
-#entrada { max-width: 460px; margin: 6vh auto 0; }
-#entrada form { display: grid; gap: 12px; margin-top: 14px; }
-.colunas { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 20px; align-items: start; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+#login { max-width: 460px; margin: 6vh auto 0; }
+#login form { display: grid; gap: 12px; margin-top: 14px; }
+.columns { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 20px; align-items: start; }
 label { font-weight: 600; }
 input, textarea, button { font: inherit; color: inherit; }
-input, textarea { width: 100%; padding: 10px 12px; background: var(--fundo); border: 1px solid var(--suave); border-radius: 7px; }
+input, textarea { width: 100%; padding: 10px 12px; background: var(--background); border: 1px solid var(--muted); border-radius: 7px; }
 textarea { min-height: 120px; resize: vertical; }
-button { min-height: 42px; padding: 8px 16px; border: 1px solid var(--suave); border-radius: 7px; background: transparent; cursor: pointer; }
-button.principal { background: var(--marca); border-color: var(--marca); color: var(--sobre-marca); font-weight: 600; }
+button { min-height: 42px; padding: 8px 16px; border: 1px solid var(--muted); border-radius: 7px; background: transparent; cursor: pointer; }
+button.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); font-weight: 600; }
 button:disabled { opacity: .55; cursor: default; }
-:focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; }
-.filtros { display: flex; gap: 8px; margin-bottom: 12px; }
-.filtros button { flex: 1; }
-.filtros button[aria-pressed="true"] { background: var(--realce); border-color: var(--marca); font-weight: 600; }
-#lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-#lista button { width: 100%; text-align: left; background: var(--painel); border-color: var(--linha); padding: 12px 14px; }
-#lista button[aria-current="true"] { border-color: var(--marca); background: var(--realce); }
-#lista strong { display: flex; justify-content: space-between; gap: 8px; }
-#lista strong span { font-weight: 400; }
-#lista .resumo { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.suave { color: var(--suave); font-size: .92rem; }
-.texto { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 12px 14px; background: var(--fundo); border-radius: 7px; }
-.bloco { margin-top: 18px; }
-.linha { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 12px; }
-.situacao { font-weight: 600; color: var(--alerta); }
-.situacao.resolved { color: var(--marca); }
-.erro { color: var(--erro); font-weight: 600; margin: 10px 0 0; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.filters { display: flex; gap: 8px; margin-bottom: 12px; }
+.filters button { flex: 1; }
+.filters button[aria-pressed="true"] { background: var(--highlight); border-color: var(--brand); font-weight: 600; }
+#list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#list button { width: 100%; text-align: left; background: var(--panel); border-color: var(--border); padding: 12px 14px; }
+#list button[aria-current="true"] { border-color: var(--brand); background: var(--highlight); }
+#list strong { display: flex; justify-content: space-between; gap: 8px; }
+#list strong span { font-weight: 400; }
+#list .summary { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.muted { color: var(--muted); font-size: .92rem; }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 12px 14px; background: var(--background); border-radius: 7px; }
+.block { margin-top: 18px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 12px; }
+.state { font-weight: 600; color: var(--warning); }
+.state.resolved { color: var(--brand); }
+.error { color: var(--errorr); font-weight: 600; margin: 10px 0 0; }
 p { margin: 6px 0 0; }
-@media (max-width: 760px) { .colunas { grid-template-columns: 1fr; } main { padding: 16px; } header { padding: 12px 16px; } }
+@media (max-width: 760px) { .columns { grid-template-columns: 1fr; } main { padding: 16px; } header { padding: 12px 16px; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>Loja Aurora: chamados da equipe</h1>
-  <button id="atualizar" type="button" hidden>Atualizar</button>
-  <button id="sair" type="button" hidden>Sair</button>
+  <h1>Loja Aurora: team tickets</h1>
+  <button id="refresh" type="button" hidden>Refresh</button>
+  <button id="log-out" type="button" hidden>Log out</button>
 </header>
 <main>
-  <section id="entrada" class="painel">
-    <h2>Entrar</h2>
-    <p class="suave">Use a chave da equipe. Ela é a <code>TEAM_API_KEY</code> do arquivo <code>.env</code> e, no Codespaces, aparece no terminal.</p>
-    <form id="form-entrada">
-      <label for="chave">Chave da equipe</label>
-      <input id="chave" type="password" autocomplete="off" required>
-      <button class="principal">Entrar</button>
+  <section id="login" class="panel">
+    <h2>Log in</h2>
+    <p class="muted">Use the team key. It is the <code>TEAM_API_KEY</code> in the <code>.env</code> file and, in Codespaces, it appears in the terminal.</p>
+    <form id="login-form">
+      <label for="key">Team key</label>
+      <input id="key" type="password" autocomplete="off" required>
+      <button class="primary">Log in</button>
     </form>
-    <p id="erro-entrada" class="erro" role="alert" hidden></p>
+    <p id="login-error" class="error" role="alert" hidden></p>
   </section>
 
   <div id="area" hidden>
-    <div class="colunas">
-      <section aria-label="Lista de chamados">
-        <div class="filtros">
-          <button type="button" data-status="open" aria-pressed="true">Abertos</button>
-          <button type="button" data-status="resolved" aria-pressed="false">Resolvidos</button>
+    <div class="columns">
+      <section aria-label="List of tickets">
+        <div class="filters">
+          <button type="button" data-status="open" aria-pressed="true">Open</button>
+          <button type="button" data-status="resolved" aria-pressed="false">Resolved</button>
         </div>
-        <ul id="lista"></ul>
-        <p id="vazio" class="suave" hidden></p>
+        <ul id="list"></ul>
+        <p id="empty" class="muted" hidden></p>
       </section>
-      <section id="detalhe" class="painel" aria-label="Chamado selecionado"></section>
+      <section id="detail" class="panel" aria-label="Selected ticket"></section>
     </div>
-    <p id="erro" class="erro" role="alert" hidden></p>
+    <p id="error" class="error" role="alert" hidden></p>
   </div>
 </main>
 <script nonce="__NONCE__">
 "use strict";
 const $ = id => document.getElementById(id);
-// A chave fica só nesta aba do navegador e some quando ela é fechada.
-let chave = sessionStorage.getItem("chave") || "";
-let status = "open", chamados = [], atual = null, editando = null, pedidoDeLista = 0;
-const rascunhos = new Map();
+const LANGUAGES = { pt: "Portuguese", en: "English" };
+// The key stays only in this browser tab and is gone when it closes.
+let key = sessionStorage.getItem("key") || "";
+let status = "open", tickets = [], selected = null, editing = null, listRequest = 0;
+const drafts = new Map();
 
-// Todo texto entra como textContent, nunca como HTML: a pergunta vem do cliente.
-function criar(tag, texto, classe) {
+// Every text goes in as textContent, never as HTML: the question comes from the customer.
+function create(tag, text, className) {
   const el = document.createElement(tag);
-  if (texto != null) el.textContent = texto;
-  if (classe) el.className = classe;
+  if (text != null) el.textContent = text;
+  if (className) el.className = className;
   return el;
 }
-const quando = iso => new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-function mostrarErro(id, texto) { $(id).textContent = texto || ""; $(id).hidden = !texto; }
+const when = iso => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+function setError(id, text) { $(id).textContent = text || ""; $(id).hidden = !text; }
 
-async function api(rota, corpo, metodo = corpo ? "POST" : "GET") {
+async function api(route, body, method = body ? "POST" : "GET") {
   let r;
   try {
-    r = await fetch(rota, { method: metodo, body: corpo && JSON.stringify(corpo),
-      headers: { "X-API-Key": chave, ...(corpo && { "Content-Type": "application/json" }) } });
-  } catch { throw new Error("Não consegui falar com a API. Confira se ela está aberta."); }
+    r = await fetch(route, { method, body: body && JSON.stringify(body),
+      headers: { "X-API-Key": key, ...(body && { "Content-Type": "application/json" }) } });
+  } catch { throw new Error("I couldn't reach the API. Check that it is running."); }
   if (r.ok) return r.json();
-  if (r.status === 401) { sair(); mostrarErro("erro-entrada", "Chave incorreta. Confira e tente de novo."); }
-  if (r.status === 403) { sair(); mostrarErro("erro-entrada", "Esta chave é de outra função. Use a chave da equipe."); }
-  const detalhe = await r.json().then(d => d.detail).catch(() => null);
-  const erro = new Error(typeof detalhe === "string" ? detalhe : "A API não aceitou o pedido. Tente de novo.");
-  erro.codigo = r.status;
-  throw erro;
+  if (r.status === 401) { logOut(); setError("login-error", "Wrong key. Check it and try again."); }
+  if (r.status === 403) { logOut(); setError("login-error", "This key belongs to another role. Use the team key."); }
+  const detail = await r.json().then(d => d.detail).catch(() => null);
+  const error = new Error(typeof detail === "string" ? detail : "The API did not accept the request. Try again.");
+  error.status = r.status;
+  throw error;
 }
 
-function sair() {
-  chave = ""; sessionStorage.removeItem("chave"); rascunhos.clear(); chamados = []; atual = editando = null; pedidoDeLista++;
-  $("lista").replaceChildren(); $("detalhe").replaceChildren();
-  mostrarErro("erro", "");
-  $("area").hidden = $("atualizar").hidden = $("sair").hidden = true;
-  $("entrada").hidden = false; $("chave").value = ""; $("chave").focus();
+function logOut() {
+  key = ""; sessionStorage.removeItem("key"); drafts.clear(); tickets = []; selected = editing = null; listRequest++;
+  $("list").replaceChildren(); $("detail").replaceChildren();
+  setError("error", "");
+  $("area").hidden = $("refresh").hidden = $("log-out").hidden = true;
+  $("login").hidden = false; $("key").value = ""; $("key").focus();
 }
 
-async function carregar(selecionar) {
-  const numero = ++pedidoDeLista;
-  const dados = await api("tickets?status=" + status);
-  if (numero !== pedidoDeLista) return;
-  chamados = dados.tickets;
-  $("entrada").hidden = true;
-  $("area").hidden = $("atualizar").hidden = $("sair").hidden = false;
-  const [abertos, resolvidos] = document.querySelectorAll("[data-status]");
-  abertos.textContent = `Abertos (${dados.open})`; resolvidos.textContent = `Resolvidos (${dados.resolved})`;
-  for (const b of [abertos, resolvidos]) b.setAttribute("aria-pressed", b.dataset.status === status);
-  const id = selecionar ?? atual;
-  atual = chamados.some(c => c.id === id) ? id : chamados[0]?.id ?? null;
-  mostrarErro("erro", "");
-  desenhar();
+async function load(select) {
+  const number = ++listRequest;
+  const data = await api("tickets?status=" + status);
+  if (number !== listRequest) return;
+  tickets = data.tickets;
+  $("login").hidden = true;
+  $("area").hidden = $("refresh").hidden = $("log-out").hidden = false;
+  const [open, resolved] = document.querySelectorAll("[data-status]");
+  open.textContent = `Open (${data.open})`; resolved.textContent = `Resolved (${data.resolved})`;
+  for (const b of [open, resolved]) b.setAttribute("aria-pressed", b.dataset.status === status);
+  const id = select ?? selected;
+  selected = tickets.some(c => c.id === id) ? id : tickets[0]?.id ?? null;
+  setError("error", "");
+  draw();
 }
 
-function desenhar() {
-  $("lista").replaceChildren(...chamados.map(c => {
-    const b = criar("button"), titulo = criar("strong", `Chamado nº ${c.id}${c.history.length && c.status === "open" ? " · reaberto" : ""}`);
-    b.type = "button"; b.setAttribute("aria-current", c.id === atual);
-    titulo.append(criar("span", quando(c.created_at), "suave"));
-    b.append(titulo, criar("span", c.masked_message ?? "Pergunta não registrada", "resumo"));
-    b.addEventListener("click", () => { atual = c.id; editando = null; desenhar(); });
-    const li = criar("li"); li.append(b); return li;
+function draw() {
+  $("list").replaceChildren(...tickets.map(c => {
+    const b = create("button"), title = create("strong", `Ticket #${c.id}${c.history.length && c.status === "open" ? " · reopened" : ""}`);
+    b.type = "button"; b.setAttribute("aria-current", c.id === selected);
+    title.append(create("span", when(c.created_at), "muted"));
+    b.append(title, create("span", c.masked_message ?? "Question not recorded", "summary"));
+    b.addEventListener("click", () => { selected = c.id; editing = null; draw(); });
+    const li = create("li"); li.append(b); return li;
   }));
   const total = Number(document.querySelector(`[data-status="${status}"]`).textContent.match(/\d+/));
-  $("vazio").textContent = chamados.length
-    ? `Mostrando ${chamados.length} de ${total}.`
-    : status === "open" ? "Nenhum chamado aberto." : "Nenhum chamado resolvido ainda.";
-  $("vazio").hidden = chamados.length > 0 && chamados.length === total;
-  detalhar(chamados.find(c => c.id === atual));
+  $("empty").textContent = tickets.length
+    ? `Showing ${tickets.length} of ${total}.`
+    : status === "open" ? "No open tickets." : "No resolved tickets yet.";
+  $("empty").hidden = tickets.length > 0 && tickets.length === total;
+  showDetail(tickets.find(c => c.id === selected));
 }
 
-function bloco(titulo, texto) {
-  const d = criar("div", null, "bloco"); d.append(criar("h3", titulo), criar("p", texto, "texto")); return d;
+function block(title, text) {
+  const d = create("div", null, "block"); d.append(create("h3", title), create("p", text, "text")); return d;
 }
 
-function detalhar(c) {
-  const area = $("detalhe");
-  if (!c) return area.replaceChildren(criar("p", "Escolha um chamado na lista para ver a pergunta.", "suave"));
-  const topo = criar("div", null, "linha"), resolvido = c.status === "resolved";
-  topo.append(criar("h2", `Chamado nº ${c.id}`), criar("span", resolvido ? "Resolvido" : c.history.length ? "Reaberto" : "Aberto", "situacao " + c.status));
-  area.replaceChildren(topo,
-    criar("p", `${c.customer_id ? "Cliente " + c.customer_id : "Cliente sem login"} · aberto em ${quando(c.created_at)}`, "suave"),
-    criar("p", "Motivo: " + (c.reason === "no_answer" ? "o assistente não encontrou a resposta" : "o cliente pediu uma pessoa"), "suave"),
-    bloco("Pergunta do cliente", c.masked_message ?? "Este chamado foi aberto antes de a pergunta ser guardada."));
+function showDetail(c) {
+  const area = $("detail");
+  if (!c) return area.replaceChildren(create("p", "Choose a ticket in the list to see the question.", "muted"));
+  const top = create("div", null, "row"), resolved = c.status === "resolved";
+  top.append(create("h2", `Ticket #${c.id}`), create("span", resolved ? "Resolved" : c.history.length ? "Reopened" : "Open", "state " + c.status));
+  area.replaceChildren(top,
+    create("p", `${c.customer_id ? "Customer " + c.customer_id : "Customer not logged in"} · opened on ${when(c.created_at)}`, "muted"),
+    create("p", "Reason: " + (c.reason === "no_answer" ? "the assistant did not find the answer" : "the customer asked for a person"), "muted"),
+    create("p", "Customer's language: " + LANGUAGES[c.language], "muted"),
+    block("Customer's question", c.masked_message ?? "This ticket was opened before questions were stored."));
   if (/\[[A-Z_]+_\d+\]/.test(c.masked_message ?? ""))
-    area.append(criar("p", "Marcadores como [CPF_1] escondem dados pessoais.", "suave"));
-  const titulos = { team: "Resposta anterior da equipe", customer: "O cliente reabriu o chamado", edit: "Texto antes da edição (só a equipe vê)" };
-  for (const f of [...c.edits, ...c.history].sort((a, b) => a.created_at.localeCompare(b.created_at)))
-    area.append(bloco(`${titulos[f.author]} · ${quando(f.created_at)}`, f.text));
-  if (resolvido && editando !== c.id) {
-    const linha = criar("div", null, "linha"), editar = criar("button", "Editar resposta");
-    editar.type = "button";
-    editar.addEventListener("click", () => { editando = c.id; desenhar(); $("resposta").focus(); });
-    linha.append(editar, criar("span", `Resolvido em ${quando(c.resolved_at)}` + (c.answer_edited_at ? ` · editado em ${quando(c.answer_edited_at)}` : ""), "suave"));
-    area.append(bloco("Resposta da equipe", c.team_answer ?? ""), linha);
+    area.append(create("p", "Placeholders such as [CPF_1] hide personal data.", "muted"));
+  const titles = { team: "Previous answer from the team", customer: "The customer reopened the ticket", edit: "Text before the edit (only the team sees it)" };
+  for (const m of [...c.edits, ...c.history].sort((a, b) => a.created_at.localeCompare(b.created_at)))
+    area.append(block(`${titles[m.author]} · ${when(m.created_at)}`, m.text));
+  if (resolved && editing !== c.id) {
+    const row = create("div", null, "row"), edit = create("button", "Edit answer");
+    edit.type = "button";
+    edit.addEventListener("click", () => { editing = c.id; draw(); $("answer").focus(); });
+    row.append(edit, create("span", `Resolved on ${when(c.resolved_at)}` + (c.answer_edited_at ? ` · edited on ${when(c.answer_edited_at)}` : ""), "muted"));
+    area.append(block("Team's answer", c.team_answer ?? ""), row);
     return;
   }
-  const form = criar("form", null, "bloco"), rotulo = criar("label", "Resposta da equipe"), texto = criar("textarea");
-  const acoes = criar("div", null, "linha"), botao = criar("button", resolvido ? "Salvar alteração" : "Marcar como resolvido", "principal"), erro = criar("p", null, "erro");
-  rotulo.htmlFor = texto.id = "resposta"; texto.required = true; texto.maxLength = 4000;
-  texto.value = rascunhos.get(c.id) ?? c.team_answer ?? "";
-  texto.addEventListener("input", () => rascunhos.set(c.id, texto.value));
-  erro.setAttribute("role", "alert"); erro.hidden = true;
-  acoes.append(botao);
-  if (resolvido) {
-    const cancelar = criar("button", "Cancelar");
-    cancelar.type = "button";
-    cancelar.addEventListener("click", () => { rascunhos.delete(c.id); editando = null; desenhar(); });
-    acoes.append(cancelar);
+  const form = create("form", null, "block"), label = create("label", `Team's answer, in ${LANGUAGES[c.language]}`), text = create("textarea");
+  const actions = create("div", null, "row"), save = create("button", resolved ? "Save change" : "Mark as resolved", "primary"), error = create("p", null, "error");
+  label.htmlFor = text.id = "answer"; text.required = true; text.maxLength = 4000;
+  text.value = drafts.get(c.id) ?? c.team_answer ?? "";
+  text.addEventListener("input", () => drafts.set(c.id, text.value));
+  error.setAttribute("role", "alert"); error.hidden = true;
+  actions.append(save);
+  if (resolved) {
+    const cancel = create("button", "Cancel");
+    cancel.type = "button";
+    cancel.addEventListener("click", () => { drafts.delete(c.id); editing = null; draw(); });
+    actions.append(cancel);
   }
-  acoes.append(criar("span", c.customer_id
-    ? "O cliente vê a resposta no chat, depois de entrar com o e-mail."
-    : "O cliente ainda não entrou com o e-mail. Ele só vê a resposta no chat se entrar na mesma conversa.", "suave"));
-  form.append(rotulo, texto, acoes, erro);
+  actions.append(create("span", c.customer_id
+    ? "The customer sees the answer in the chat, after logging in with the email. It is not translated."
+    : "The customer has not logged in with the email yet. They only see the answer if they log in from the same conversation. It is not translated.", "muted"));
+  form.append(label, text, actions, error);
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    if (!texto.value.trim()) { erro.textContent = resolvido ? "Escreva a resposta antes de salvar." : "Escreva a resposta antes de resolver."; erro.hidden = false; return; }
-    botao.disabled = true; erro.hidden = true;
+    if (!text.value.trim()) { error.textContent = resolved ? "Write the answer before saving." : "Write the answer before resolving."; error.hidden = false; return; }
+    save.disabled = true; error.hidden = true;
     try {
-      if (resolvido) await api(`tickets/${c.id}/answer`, { answer: texto.value }, "PUT");
-      else await api(`tickets/${c.id}/resolve`, { answer: texto.value });
-      rascunhos.delete(c.id); editando = null; status = "resolved";
-      await carregar(c.id);
-    } catch (falha) {
-      erro.textContent = falha.message + (falha.codigo === 409 ? resolvido ? "" : " Clique em Atualizar para ver a resposta." : "");
-      erro.hidden = false; botao.disabled = false;
+      if (resolved) await api(`tickets/${c.id}/answer`, { answer: text.value }, "PUT");
+      else await api(`tickets/${c.id}/resolve`, { answer: text.value });
+      drafts.delete(c.id); editing = null; status = "resolved";
+      await load(c.id);
+    } catch (failure) {
+      error.textContent = failure.message + (failure.status === 409 && !resolved ? " Click Refresh to see the answer." : "");
+      error.hidden = false; save.disabled = false;
     }
   });
   area.append(form);
 }
 
-const tentar = (...args) => carregar(...args).catch(e => { if (![401, 403].includes(e.codigo)) mostrarErro($("area").hidden ? "erro-entrada" : "erro", e.message); });
-$("form-entrada").addEventListener("submit", e => {
+const tryToLoad = (...args) => load(...args).catch(e => { if (![401, 403].includes(e.status)) setError($("area").hidden ? "login-error" : "error", e.message); });
+$("login-form").addEventListener("submit", e => {
   e.preventDefault();
-  // Cabeçalhos HTTP só aceitam estes caracteres; outros fariam o navegador falhar antes do envio.
-  const valor = $("chave").value.trim();
-  if (!/^[\x21-\x7e]+$/.test(valor)) return mostrarErro("erro-entrada", "Chave incorreta. Confira e tente de novo.");
-  chave = valor; mostrarErro("erro-entrada", "");
-  carregar().then(() => sessionStorage.setItem("chave", chave)).catch(f => { if (![401, 403].includes(f.codigo)) mostrarErro("erro-entrada", f.message); });
+  // HTTP headers only accept these characters; others would make the browser fail before sending.
+  const value = $("key").value.trim();
+  if (!/^[\x21-\x7e]+$/.test(value)) return setError("login-error", "Wrong key. Check it and try again.");
+  key = value; setError("login-error", "");
+  load().then(() => sessionStorage.setItem("key", key)).catch(f => { if (![401, 403].includes(f.status)) setError("login-error", f.message); });
 });
-$("sair").addEventListener("click", sair);
-$("atualizar").addEventListener("click", () => tentar());
-for (const b of document.querySelectorAll("[data-status]")) b.addEventListener("click", () => { status = b.dataset.status; tentar(); });
-if (chave) tentar();
+$("log-out").addEventListener("click", logOut);
+$("refresh").addEventListener("click", () => tryToLoad());
+for (const b of document.querySelectorAll("[data-status]")) b.addEventListener("click", () => { status = b.dataset.status; tryToLoad(); });
+if (key) tryToLoad();
 </script>
 </body>
 </html>

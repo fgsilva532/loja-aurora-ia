@@ -27,7 +27,7 @@ def fingerprint(kind: str, value: str) -> str:
 
 def send_code(customer_id: int, code: str) -> None:
     """Demo: shows the code in the API window. In a real store, replace it with an email."""
-    print(f"\n>>> Código de acesso do cliente {customer_id}: {code} (no lugar do e-mail)\n", flush=True)
+    print(f"\n>>> Access code for customer {customer_id}: {code} (instead of an email)\n", flush=True)
 
 
 def _find_customer(con, email: str) -> int | None:

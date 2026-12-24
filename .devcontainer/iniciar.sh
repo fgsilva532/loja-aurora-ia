@@ -28,6 +28,6 @@ echo "Chaves para o botão Authorize (valem só para esta cópia):"
 echo "  Atendimento: $(grep '^SERVICE_API_KEY=' .env | cut -d= -f2-)"
 echo "  Equipe:      $(grep '^TEAM_API_KEY=' .env | cut -d= -f2-)"
 echo "  Relatórios:  $(grep '^REPORTS_API_KEY=' .env | cut -d= -f2-)"
-echo "O código de login dos clientes aparece com: grep 'Código de acesso' /tmp/loja-aurora.log | tail -n 1"
+echo "O código de login dos clientes aparece com: grep 'Access code' /tmp/loja-aurora.log | tail -n 1"
 echo
 echo "Se precisar ver as chaves ou abrir a API de novo: bash .devcontainer/iniciar.sh"

@@ -42,7 +42,7 @@ Ao terminar, apague o codespace em https://github.com/codespaces para não gasta
 **Consultar um pedido pela API** exige login. Os clientes são fictícios, então o código aparece no registro da API, e não em um e-mail.
 
 1. Em `POST /login/code`, envie `{"email": "cliente4@example.com"}`.
-2. Copie o código de 6 dígitos. No Codespaces, rode `grep 'Código de acesso' /tmp/loja-aurora.log | tail -n 1`; no Windows, ele aparece na janela da API.
+2. Copie o código de 6 dígitos. No Codespaces, rode `grep 'Access code' /tmp/loja-aurora.log | tail -n 1`; no Windows, ele aparece na janela da API.
 3. Em `POST /login`, envie o mesmo e-mail e o código. Copie o `customer_pass` da resposta.
 4. Clique em **Authorize** e cole o passe em **Passe do cliente**.
 5. Em `POST /support`, pergunte `Onde está o pedido 126978?`. Sem o passe, ou com o de outro cliente, o pedido não é mostrado.

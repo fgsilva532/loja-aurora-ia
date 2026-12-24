@@ -27,7 +27,7 @@ def tables():
 def fixed_score(tmp_path, monkeypatch):
     """The tests check the rules, not the calibration, which changes with the evaluation questions."""
     file = tmp_path / "notas.json"
-    file.write_text('{"local": 0.42}', encoding="utf-8")
+    file.write_text('{"local": {"pt": 0.42, "en": 0.5}}', encoding="utf-8")
     monkeypatch.setattr(search, "MIN_SCORES", file)
 
 
