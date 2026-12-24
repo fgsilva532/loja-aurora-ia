@@ -1,8 +1,9 @@
 """Chooses the minimum search score for the active embeddings model. Run: python -m store_ai.calibrate [pt|en]
 
 Uses only the "dev" and "search_dev" groups; the test groups are reserved for measuring the result.
-The score comes from a calculation over the search, without the LLM. The Portuguese one for qwen3-embedding was chosen with
-the LLM included, in evaluate_search, because the LLM also refuses some of the questions that have no answer.
+The score comes from a calculation over the search, without the LLM. The ones for qwen3-embedding (0.387 in both languages)
+were chosen with the LLM included, because it also refuses some of the questions that have no answer. In English, the
+calculation alone gave 0.541, which sent too many questions to the team.
 """
 
 import json
