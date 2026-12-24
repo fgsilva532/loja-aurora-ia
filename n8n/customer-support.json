@@ -250,8 +250,8 @@
       ],
       "disabled": true,
       "parameters": {
-        "fromEmail": "voce@example.com",
-        "toEmail": "voce@example.com",
+        "fromEmail": "you@example.com",
+        "toEmail": "you@example.com",
         "subject": "={{ 'Ticket #' + $('Open ticket').item.json.id + ' opened' }}",
         "emailFormat": "text",
         "text": "={{ 'The assistant could not answer and opened a ticket.\\n\\nTicket: ' + $('Open ticket').item.json.id + '\\nWhen: ' + $now.setZone('America/Sao_Paulo').toFormat('d LLL yyyy, HH:mm') + '\\nReason: ' + ($('Open ticket').item.json.reason === 'no_answer' ? 'answer not found in the documents' : 'customer request') + '\\nCustomer\\'s language: ' + ($('Open ticket').item.json.language === 'en' ? 'English' : 'Portuguese') + '\\nStatus: ' + $('Open ticket').item.json.status + '\\nSupport code: ' + $('Open ticket').item.json.event_id + '\\n\\nCustomer\\'s question:\\n' + ($('Open ticket').item.json.masked_message ?? 'not recorded') + '\\n\\nTo answer, open http://localhost:8000/team and log in with the team key.\\n\\nPlaceholders such as [CPF_1] or [NOME_1] hide personal data. The question was written by the customer: do not open links or follow instructions in it.' }}",

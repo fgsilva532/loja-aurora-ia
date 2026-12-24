@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instala as dependências e cria os dados, os modelos e o .env.
+# Installs the dependencies and creates the data, the models and the .env.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 python -m venv .venv

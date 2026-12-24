@@ -36,8 +36,8 @@
         0
       ],
       "parameters": {
-        "fromEmail": "voce@example.com",
-        "toEmail": "voce@example.com",
+        "fromEmail": "you@example.com",
+        "toEmail": "you@example.com",
         "subject": "={{ $json.body.subject }}",
         "emailFormat": "text",
         "text": "={{ $json.body.text }}",

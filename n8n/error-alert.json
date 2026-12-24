@@ -246,8 +246,8 @@
         -80
       ],
       "parameters": {
-        "fromEmail": "voce@example.com",
-        "toEmail": "voce@example.com",
+        "fromEmail": "you@example.com",
+        "toEmail": "you@example.com",
         "subject": "={{ 'Failure in workflow ' + $('Build alert').item.json.workflow }}",
         "emailFormat": "text",
         "text": "={{ 'n8n recorded a failure.\\n\\nWhen: ' + DateTime.fromISO($('Build alert').item.json.happened_at).setZone('America/Sao_Paulo').toFormat('d LLL yyyy, HH:mm') + '\\nWorkflow: ' + $('Build alert').item.json.workflow + '\\nStep: ' + $('Build alert').item.json.step + '\\nReason: ' + $('Build alert').item.json.message + '\\n\\nNew failures in the next 30 minutes are only recorded in the Alerts table in n8n.' }}",
