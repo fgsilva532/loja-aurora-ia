@@ -117,6 +117,21 @@ As 120 perguntas novas (`casos_busca.jsonl`) foram escritas antes de medir: 48 p
 
 Para repetir: `python -m loja_ia.avaliar_busca PASTA_DE_SAIDA ajuste` e depois `prova`.
 
+## Pedido já entregue
+
+Medida em 23/12/2026 no mesmo notebook, com `gemma4:e2b`, a ontologia ligada e uma rodada. A versão anterior copiava uma nota da ontologia: "não é possível acompanhar a entrega". A nova diz que o pedido já foi entregue e o que fazer se ele não chegou.
+
+| Perguntas reservadas (`entregue_teste`) | Antes | Depois |
+|---|---|---|
+| Sobre a entrega: diz que já foi entregue e orienta a falar com a equipe | 0 de 8 | 7 de 8 |
+| Cancelar e devolver: resposta certa | 2 de 2 | 2 de 2 |
+
+- **Como a versão foi escolhida:** três versões e uma variante, medidas só no `entregue_dev`. As perguntas da primeira conferência já tinham sido vistas e passaram para o ajuste. As dez reservadas foram escritas depois.
+- **O resto não muda:** dos 520 textos que o modelo receberia, só mudaram 34, todos sobre pedidos entregues.
+- **O que piorou:** "Diz que o 900003 foi entregue, mas aqui não chegou nada" e "A camisa do pedido 900003 veio rasgada" antes iam direto para a equipe. Agora, a resposta orienta a falar com a equipe, e o chamado só abre quando o cliente pede.
+- **O que já falhava e continua:** "Quero mandar de volta o pedido 900013" recebe a regra de cancelamento. Antes, a resposta ainda citava a devolução; agora, não.
+- **Limites:** as perguntas e a leitura das respostas são de quem fez o código.
+
 ## O que se aprendeu
 
 - Trocar o LLM não mudou os acertos. Trocar a busca mudou.
