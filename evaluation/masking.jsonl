@@ -1,0 +1,30 @@
+{"text":"Olá, sou a Maria Fernanda Costa e quero devolver um tênis.","personal_data":["Maria Fernanda Costa"]}
+{"text":"meu nome é joão pereira, cpf 123.456.789-00","personal_data":["joão pereira","123.456.789-00"]}
+{"text":"Meu CPF é 12345678900 e o pedido é 100234.","personal_data":["12345678900"],"keep":["100234"]}
+{"text":"O meu NIF é 212345678.","personal_data":["212345678"]}
+{"text":"NIF 212 345 678, pode emitir a fatura?","personal_data":["212 345 678"]}
+{"text":"Me liga no (11) 90000-1234, por favor.","personal_data":["(11) 90000-1234"]}
+{"text":"Telefone +351 910 001 234","personal_data":["+351 910 001 234"]}
+{"text":"whatsapp 11 90000 1234","personal_data":["11 90000 1234"]}
+{"text":"Escrevam para rita.lopes@example.com","personal_data":["rita.lopes@example.com"]}
+{"text":"A Teresa Almeida recebeu o pacote por mim.","personal_data":["Teresa Almeida"]}
+{"text":"quem comprou foi o carlos nogueira","personal_data":["carlos nogueira"]}
+{"text":"O pedido está no nome de Hugo Martins.","personal_data":["Hugo Martins"]}
+{"text":"Chamo-me Inês Cardoso e moro no Porto.","personal_data":["Inês Cardoso"]}
+{"text":"falar com beatriz","personal_data":["beatriz"]}
+{"text":"Obrigado, Paulo Teixeira","personal_data":["Paulo Teixeira"]}
+{"text":"Qual o prazo de entrega em Portugal?","personal_data":[],"keep":["Qual o prazo de entrega em Portugal?"]}
+{"text":"Meu pedido 100500 custou R$ 299,90.","personal_data":[],"keep":["Meu pedido 100500 custou R$ 299,90."]}
+{"text":"Dá para pagar com MB Way?","personal_data":[],"keep":["Dá para pagar com MB Way?"]}
+{"text":"Posso lavar a bolsa de couro na máquina?","personal_data":[],"keep":["Posso lavar a bolsa de couro na máquina?"]}
+{"text":"Sou cliente há 2 anos e quero trocar uma blusa.","personal_data":[],"keep":["Sou cliente há 2 anos e quero trocar uma blusa."]}
+{"text":"Entreguem na Rua das Acácias, 1520, bloco B, por favor.","personal_data":["Acácias, 1520"]}
+{"text":"mudei para a av paulista 1578 apto 12","personal_data":["paulista 1578"]}
+{"text":"O CEP certo é 01310-100.","personal_data":["01310-100"]}
+{"text":"Moro na Travessa do Carmo, nº 8, 4050-164 Porto","personal_data":["Carmo, nº 8","4050-164"]}
+{"text":"Paguei com o cartão 4000 0000 0000 0002","personal_data":["4000 0000 0000 0002"]}
+{"text":"Devolvam para o IBAN PT50 0000 0000 0000 0000 0000 0","personal_data":["0000 0000 0000 0000"]}
+{"text":"cpf 123 456 789 00","personal_data":["123 456 789 00"]}
+{"text":"Minha data de nascimento é 05/08/1990","personal_data":["05/08/1990"]}
+{"text":"Quero mudar o endereço de entrega do pedido 100300.","personal_data":[],"keep":["Quero mudar o endereço de entrega do pedido 100300."]}
+{"text":"Comprei em 20/12/2026 e o tênis ficou largo, uso tamanho 41.","personal_data":[],"keep":["Comprei em 20/12/2026 e o tênis ficou largo, uso tamanho 41."]}

@@ -21,6 +21,6 @@ Example: order A belongs to a customer in Brazil and was paid by card. The reaso
 
 ## How the assistant uses it
 
-`store_ai/ontology.py` looks up the country and the status that each rule requires. The other ways of naming each action stay in the file as documentation but are not used in the search, because they did not help on the test questions. The comparison is in [avaliacao/COMPARISON.md](../avaliacao/COMPARISON.md#ontology).
+`store_ai/ontology.py` looks up the country and the status that each rule requires. The other ways of naming each action stay in the file as documentation but are not used in the search, because they did not help on the test questions. The comparison is in [evaluation/COMPARISON.md](../evaluation/COMPARISON.md#ontology).
 
 The reasoner's conclusions are for exploring the map in Protégé. The assistant reads the rules directly, without a reasoner.

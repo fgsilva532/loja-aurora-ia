@@ -8,12 +8,12 @@ import sys
 
 from store_ai.evaluate import FOLDER, evaluate_support, evaluate_masking
 
-MEDIDAS = ("respostas_com_fonte_certa", "encaminhadas")
+MEDIDAS = ("right_answers", "sent_to_team")
 
 
 def comparar(antes: dict, agora: dict) -> list[str]:
     """Devolve as medidas que pioraram."""
-    pares = [(g, m) for g in ("dev", "teste", "teste_novo") for m in MEDIDAS] + [("mascaramento", "mascarados")]
+    pares = [(g, m) for g in ("dev", "test", "new_test") for m in MEDIDAS] + [("masking", "masked")]
     for grupo, medida in pares:
         print(f"{grupo:13} {medida:26} antes {antes[grupo][medida]:3}  agora {agora[grupo][medida]:3}")
     return [f"{g}: {m}" for g, m in pares if agora[g][m] < antes[g][m]]
@@ -23,9 +23,9 @@ def main() -> int:
     piores = []
     for idioma, pasta in (("pt", FOLDER), ("en", FOLDER / "en")):
         print(f"Idioma: {idioma}")
-        antes = json.loads((pasta / "resultado_atendimento.json").read_text(encoding="utf-8"))
-        agora = {g: evaluate_support(g, idioma) for g in ("dev", "teste", "teste_novo")}
-        piores += [f"{idioma}: {p}" for p in comparar(antes, agora | {"mascaramento": evaluate_masking(idioma)})]
+        antes = json.loads((pasta / "support_results.json").read_text(encoding="utf-8"))
+        agora = {g: evaluate_support(g, idioma) for g in ("dev", "test", "new_test")}
+        piores += [f"{idioma}: {p}" for p in comparar(antes, agora | {"masking": evaluate_masking(idioma)})]
     print("Piorou em: " + ", ".join(piores) if piores else "Nenhuma medida piorou.")
     return 1 if piores else 0
 

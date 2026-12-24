@@ -1,0 +1,30 @@
+{"text": "Hello, I'm Maria Fernanda Costa and I want to return a pair of sneakers.", "personal_data": ["Maria Fernanda Costa"]}
+{"text": "my name is john parker, cpf 123.456.789-00", "personal_data": ["john parker", "123.456.789-00"]}
+{"text": "My CPF is 12345678900 and the order is 100234.", "personal_data": ["12345678900"], "keep": ["100234"]}
+{"text": "My NIF is 212345678.", "personal_data": ["212345678"]}
+{"text": "NIF 212 345 678, can you issue the invoice?", "personal_data": ["212 345 678"]}
+{"text": "Call me at (11) 90000-1234, please.", "personal_data": ["(11) 90000-1234"]}
+{"text": "Phone +351 910 001 234", "personal_data": ["+351 910 001 234"]}
+{"text": "whatsapp 11 90000 1234", "personal_data": ["11 90000 1234"]}
+{"text": "Write to rita.lopes@example.com", "personal_data": ["rita.lopes@example.com"]}
+{"text": "Teresa Almeida received the package for me.", "personal_data": ["Teresa Almeida"]}
+{"text": "the buyer was carlos nogueira", "personal_data": ["carlos nogueira"]}
+{"text": "The order is under the name of Hugo Martins.", "personal_data": ["Hugo Martins"]}
+{"text": "My name is Inês Cardoso and I live in Porto.", "personal_data": ["Inês Cardoso"]}
+{"text": "talk to beatriz", "personal_data": ["beatriz"]}
+{"text": "Thank you, Paulo Teixeira", "personal_data": ["Paulo Teixeira"]}
+{"text": "What is the delivery time in Portugal?", "personal_data": [], "keep": ["What is the delivery time in Portugal?"]}
+{"text": "My order 100500 cost R$ 299.90.", "personal_data": [], "keep": ["My order 100500 cost R$ 299.90."]}
+{"text": "Can I pay with MB Way?", "personal_data": [], "keep": ["Can I pay with MB Way?"]}
+{"text": "Can I wash a leather bag in the washing machine?", "personal_data": [], "keep": ["Can I wash a leather bag in the washing machine?"]}
+{"text": "I've been a customer for 2 years and I want to exchange a blouse.", "personal_data": [], "keep": ["I've been a customer for 2 years and I want to exchange a blouse."]}
+{"text": "Deliver to Rua das Acácias, 1520, block B, please.", "personal_data": ["Acácias, 1520"]}
+{"text": "i moved to 1578 park avenue apt 12", "personal_data": ["1578 park avenue"]}
+{"text": "The right postal code is 01310-100.", "personal_data": ["01310-100"]}
+{"text": "I live at Travessa do Carmo, nº 8, 4050-164 Porto", "personal_data": ["Carmo, nº 8", "4050-164"]}
+{"text": "I paid with card 4000 0000 0000 0002", "personal_data": ["4000 0000 0000 0002"]}
+{"text": "Send the refund to IBAN PT50 0000 0000 0000 0000 0000 0", "personal_data": ["0000 0000 0000 0000"]}
+{"text": "cpf 123 456 789 00", "personal_data": ["123 456 789 00"]}
+{"text": "My date of birth is August 5, 1990", "personal_data": ["August 5, 1990"]}
+{"text": "I want to change the delivery address of order 100300.", "personal_data": [], "keep": ["I want to change the delivery address of order 100300."]}
+{"text": "I bought it on 20/12/2026 and the sneakers are loose, I wear size 41.", "personal_data": [], "keep": ["I bought it on 20/12/2026 and the sneakers are loose, I wear size 41."]}

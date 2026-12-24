@@ -132,15 +132,15 @@ Measured on simulated data. They show that the method works, not how it would pe
 - The forecast was tested on 4 consecutive periods, tuned only on earlier ones. The simulator includes dates such as Black Friday, which the model also knows, and that makes the task easier.
 - The risk model compares each customer's silence with their own buying rhythm. The gain over the simple rule is real but moderate: 0.047, with a 95% interval from 0.014 to 0.078. In the simulator, some purchases are random, which limits any model.
 - The questions and the masking examples were written for this project. They are few, and easier than real messages.
-- The `avaliacao/resultado_*.json` files have the details of the simulated version, without Ollama. The failures with Ollama are in `avaliacao/COMPARISON.md`.
+- The `evaluation/*_results.json` files have the details of the simulated version, without Ollama. The failures with Ollama are in `evaluation/COMPARISON.md`.
 
 ### Support with Ollama
 
-The recommended setup uses the LLM `gemma4:e2b` and the embeddings `qwen3-embedding:0.6b`, free and on your own computer. An answer takes about 5 seconds on a laptop without an NVIDIA card. The gain came from the search, not from the LLM. The full comparison, including the failures, is in [avaliacao/COMPARISON.md](avaliacao/COMPARISON.md).
+The recommended setup uses the LLM `gemma4:e2b` and the embeddings `qwen3-embedding:0.6b`, free and on your own computer. An answer takes about 5 seconds on a laptop without an NVIDIA card. The gain came from the search, not from the LLM. The full comparison, including the failures, is in [evaluation/COMPARISON.md](evaluation/COMPARISON.md).
 
 ## What is simulated
 
-In `simulated` mode, the "LLM" copies the most relevant passage, without writing or interpreting anything. It is there to test the project without installing anything. The OpenAI integration, through LangChain, is tested with a fake server and was run with the real API on 23 December 2026, in the [comparison with Ollama](avaliacao/COMPARISON.md).
+In `simulated` mode, the "LLM" copies the most relevant passage, without writing or interpreting anything. It is there to test the project without installing anything. The OpenAI integration, through LangChain, is tested with a fake server and was run with the real API on 23 December 2026, in the [comparison with Ollama](evaluation/COMPARISON.md).
 
 The local embeddings use spaCy word vectors. They need no extra installation, but get fewer answers right than Ollama's.
 
@@ -156,7 +156,7 @@ The LLM and the embeddings are chosen in `.env`, without changing the code. Only
 | Server compatible with OpenAI | `LLM_MODE=openai`, `LLM_MODEL`, `LLM_BASE_URL` | Tested with a fake server |
 | Others in LangChain, such as `anthropic` and `google_genai` | `LLM_MODE`, `LLM_MODEL`, `LLM_API_KEY` and the package, such as `langchain-anthropic` | Planned for, not tested |
 
-See the guide in [SWITCHING-MODELS.md](SWITCHING-MODELS.md) and the results in [avaliacao/COMPARISON.md](avaliacao/COMPARISON.md).
+See the guide in [SWITCHING-MODELS.md](SWITCHING-MODELS.md) and the results in [evaluation/COMPARISON.md](evaluation/COMPARISON.md).
 
 **Step by step**
 
@@ -212,7 +212,7 @@ The order status can come from [Odoo Community](odoo/README.md), a free ERP that
 
 ## Ontology
 
-The [ontologia/](ontologia/README.md) folder has an OWL map of the store's rules, which can be opened in Protégé. With `ONTOLOGY=on` in `.env`, the assistant uses it for two things:
+The [ontology/](ontology/README.md) folder has an OWL map of the store's rules, which can be opened in Protégé. With `ONTOLOGY=on` in `.env`, the assistant uses it for two things:
 
 - **Customer's country:** it leaves out the other country's rules, unless the question mentions another place.
 - **Order status:** it tells the LLM whether the status allows the action. An order in transit, for example, can no longer be canceled.
@@ -222,7 +222,7 @@ The [ontologia/](ontologia/README.md) folder has an OWL map of the store's rules
 | Answer with only the right country's rule | 5 of 20 | 10 of 20 |
 | Right decision for the order status | 2 of 20 | 16 of 20 |
 
-The ontology was also tested as a source of synonyms for the search. It did not help on the test questions and was left out. The details and limits are in [avaliacao/COMPARISON.md](avaliacao/COMPARISON.md#ontology).
+The ontology was also tested as a source of synonyms for the search. It did not help on the test questions and was left out. The details and limits are in [evaluation/COMPARISON.md](evaluation/COMPARISON.md#ontology).
 
 ## Delivery (CI/CD)
 
@@ -236,6 +236,6 @@ Every change goes through tests, becomes a Docker image and goes to staging. Aft
 - Masking may miss names and addresses written in unusual ways.
 - SQLite is fine for the demo. Use PostgreSQL or similar with many users.
 - HTTPS and a legal review for LGPD and GDPR are still missing.
-- Only open the file `modelos/churn.joblib` if you created it yourself, because this format can run code.
+- Only open the file `models/churn.joblib` if you created it yourself, because this format can run code.
 
 spaCy's `pt_core_news_md` model is licensed under CC BY-SA 4.0, and `en_core_web_md` under MIT.

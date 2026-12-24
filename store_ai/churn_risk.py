@@ -130,11 +130,11 @@ def main() -> None:
         reference.to_sql("reference_features", con, if_exists="replace", index=False)
         current.reset_index().to_sql("current_features", con, if_exists="replace", index=False)
 
-    folder = ROOT / "modelos"
+    folder = ROOT / "models"
     folder.mkdir(exist_ok=True)
     joblib.dump({"model": model, "threshold": threshold, "version": VERSION, "metrics": metrics,
                  "libraries": {b: version(b) for b in ("scikit-learn", "pandas", "numpy")}}, folder / "churn.joblib")
-    destination = ROOT / "avaliacao" / "resultado_clientes.json"
+    destination = ROOT / "evaluation" / "customer_results.json"
     destination.write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(metrics, ensure_ascii=False, indent=2))
     print(f"{risk['high_risk'].sum()} of {len(risk)} active customers at high risk")

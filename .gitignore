@@ -3,7 +3,7 @@
 __pycache__/
 .pytest_cache/
 /dados/
-/modelos/
+/models/
 powerbi/dados/
 # Estado do Terraform: contém as chaves dos ambientes.
 .terraform/

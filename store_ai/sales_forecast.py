@@ -102,7 +102,7 @@ def main() -> None:
     forecasts, metrics = run(orders)
     with connect(db) as con:
         forecasts.to_sql("sales_forecasts", con, if_exists="replace", index=False)
-    destination = ROOT / "avaliacao" / "resultado_vendas.json"
+    destination = ROOT / "evaluation" / "sales_results.json"
     destination.write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     for c, m in metrics.items():
         print(f"{c}: Prophet error {m['wape_prophet']:.1%} | baseline {m['wape_baseline']:.1%} | "

@@ -16,7 +16,7 @@ from .masking import language_model
 from .models import create_embeddings
 
 EMBEDDINGS_WEIGHT = 0.5
-MIN_SCORES = ROOT / "avaliacao" / "notas_minimas.json"
+MIN_SCORES = ROOT / "evaluation" / "min_scores.json"
 DOCUMENTS = ROOT / "documents"  # one folder per language, with the same rules
 
 

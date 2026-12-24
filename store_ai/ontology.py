@@ -14,7 +14,7 @@ from .search import Passage
 from .config import ROOT
 from .languages import PACKS
 
-FILE = ROOT / "ontologia" / "loja-aurora.ttl"
+FILE = ROOT / "ontology" / "loja-aurora.ttl"
 STORE = Namespace("https://example.org/loja-aurora#")
 
 

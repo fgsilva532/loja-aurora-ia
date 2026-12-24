@@ -40,8 +40,8 @@ def test_short_message_follows_the_conversation():
 
 @pytest.mark.parametrize("language", PACKS)
 def test_every_evaluation_question_is_recognized(language):
-    questions = [c["mensagem"] for name in ("casos.jsonl", "casos_busca.jsonl", "casos_ontologia.jsonl")
-                 for c in read(name, language)] + [c[language] for c in read("casos_idiomas.jsonl")]
+    questions = [c["message"] for name in ("questions.jsonl", "search_questions.jsonl", "ontology_questions.jsonl")
+                 for c in read(name, language)] + [c[language] for c in read("language_questions.jsonl")]
     assert not [q for q in questions if choose(q, language) != language]
 
 

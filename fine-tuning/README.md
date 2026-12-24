@@ -12,18 +12,18 @@ Measured on 23 December 2026, with the same instructions and the same passages b
 
 | All correct | Before | After |
 |---|---|---|
-| teste + teste_novo | 22 of 44 | 41 of 44 |
+| test + new_test | 22 of 44 | 41 of 44 |
 | of these, topic seen in training | 8 of 21 | 20 of 21 |
 | of these, topic not seen in training | 4 of 11 | 9 of 11 |
 | of these, should go to the team | 10 of 12 | 12 of 12 |
 | Amounts changed in the passage | 4 of 11 | 11 of 11 |
 | dev | 18 of 42 | 38 of 42 |
 
-All the answers are in [resultado.json](resultado.json).
+All the answers are in Portuguese in [resultado.json](resultado.json).
 
 ## Limits
 
-- **The rules are checked by code, which does not notice a sentence that makes no sense.** Reading the 41 answers that passed in teste and teste_novo, two are wrong. Asked "Can my leather jacket stay in the sun?", the model starts with "Yes" and then says to keep it out of the sun. For a late order, it says "we get the shipping cost back", when it is the customer who gets it. In dev, it once said that installments are not available in Brazil.
-- **The model is always given the right passage.** This measures the model, not the search. These numbers cannot be compared with those in [COMPARISON.md](../avaliacao/COMPARISON.md).
+- **The rules are checked by code, which does not notice a sentence that makes no sense.** Reading the 41 answers that passed in test and new_test, two are wrong. Asked "Can my leather jacket stay in the sun?", the model starts with "Yes" and then says to keep it out of the sun. For a late order, it says "we get the shipping cost back", when it is the customer who gets it. In dev, it once said that installments are not available in Brazil.
+- **The model is always given the right passage.** This measures the model, not the search. These numbers cannot be compared with those in [COMPARISON.md](../evaluation/COMPARISON.md).
 - **The validation loss went up from the first to the second pass** (0.216 to 0.230), a sign that the model was starting to memorize.
-- **It is a single run, with few questions.** The author of the examples already knew the teste group. No question was copied, and those that were too similar were replaced.
+- **It is a single run, with few questions.** The author of the examples already knew the test group. No question was copied, and those that were too similar were replaced.

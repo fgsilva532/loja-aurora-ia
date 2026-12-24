@@ -33,7 +33,7 @@ wsl -d Ubuntu-24.04 --cd /mnt/c/loja-ia -- bash -lc "~/venvs/loja-ia/bin/python 
 wsl -d Ubuntu-24.04 --cd /mnt/c/loja-ia -- bash -lc "~/venvs/loja-ia/bin/python -m store_ai.evaluate en"
 ```
 
-The first command measures Portuguese and the second, English. Each ends with a table of all the models already evaluated. Choose by the `dev` group and use the `teste` group only to confirm. Read the answers too, in `avaliacao/modelos` and `avaliacao/en/modelos`, because the table does not measure how well they are written.
+The first command measures Portuguese and the second, English. Each ends with a table of all the models already evaluated. Choose by the `dev` group and use the `test` group only to confirm. Read the answers too, in `evaluation/models` and `evaluation/en/models`, because the table does not measure how well they are written.
 
 ## Options
 
@@ -43,7 +43,7 @@ The first command measures Portuguese and the second, English. Each ends with a 
 | Simulated | `LLM_MODE=simulated` | Free |
 | OpenAI | `LLM_MODE=openai`, `LLM_MODEL=` the chosen model, `OPENAI_API_KEY=` your key | Paid per use, including the evaluation |
 
-OpenAI was tested on 23 December 2026 with `gpt-6-luna`: almost 6 times faster, with results very close to Ollama's. See [avaliacao/COMPARISON.md](avaliacao/COMPARISON.md). Messages are masked before they are sent.
+OpenAI was tested on 23 December 2026 with `gpt-6-luna`: almost 6 times faster, with results very close to Ollama's. See [evaluation/COMPARISON.md](evaluation/COMPARISON.md). Messages are masked before they are sent.
 
 ## Switching the embeddings
 

@@ -138,8 +138,8 @@ def test_min_score_separates_right_from_wrong():
         def search_for(self, message, k):
             return [search.Passage("a", "", "", float(message))]
 
-    cases = [{"mensagem": "0.9", "fonte": "a"}, {"mensagem": "0.7", "fonte": "a"},
-             {"mensagem": "0.5", "fonte": "b"}, {"mensagem": "0.3"}]
+    cases = [{"message": "0.9", "source": "a"}, {"message": "0.7", "source": "a"},
+             {"message": "0.5", "source": "b"}, {"message": "0.3"}]
     assert choose_score(FakeModule(), cases) == 0.6
 
 

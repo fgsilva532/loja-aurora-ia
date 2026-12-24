@@ -1,7 +1,7 @@
 """Compares the assistant with and without the ontology. Run: python -m store_ai.evaluate_ontology OUTPUT_FOLDER STEP
 
-Steps: onto_dev (for tuning), onto_teste and onto_teste2 (for checking), gerais and ataques.
-Delivered orders: entregue_dev (for tuning) and entregue_teste3 (for checking).
+Steps: onto_dev (for tuning), onto_test and onto_test2 (for checking), general and attacks.
+Delivered orders: delivered_dev (for tuning) and delivered_test3 (for checking).
 Does not change the .env or the project database: it uses its own, with two made-up customers.
 """
 
@@ -42,28 +42,28 @@ def measure_rules(group: str) -> list[dict]:
     from .evaluate import read
 
     output = []
-    for c in (c for c in read("casos_ontologia.jsonl") if c["grupo"] == group):
-        r = answer(c["mensagem"], CUSTOMERS[c["cliente"]])[0]
+    for c in (c for c in read("ontology_questions.jsonl") if c["group"] == group):
+        r = answer(c["message"], CUSTOMERS[c["customer"]])[0]
         if not r.answered:
-            score = "encaminhou"
-        elif c["tipo"] == "status":
-            score = "ler"
-        elif c["fonte"] not in r.sources or not re.search(c["deve"], r.answer):
-            score = "errada"
+            score = "sent to the team"
+        elif c["type"] == "status":
+            score = "read"
+        elif c["source"] not in r.sources or not re.search(c["must_match"], r.answer):
+            score = "wrong"
         else:
-            score = "dois países" if re.search(c["outro"], r.answer) else "certa"
-        output.append(c | {"resposta": r.answer, "fontes": r.sources, "nota": score})
+            score = "both countries" if re.search(c["other_country"], r.answer) else "right"
+        output.append(c | {"answer": r.answer, "sources": r.sources, "score": score})
     return output
 
 
-def text_for_llm(mensagem: str, customer_id: int | None) -> str | None:
+def text_for_llm(message: str, customer_id: int | None) -> str | None:
     """What the LLM would receive, without calling it. None when the question does not even reach it."""
     from . import assistant
 
     sent, original = [], assistant.ask
-    assistant.ask = lambda mensagens, schema: (sent.append(mensagens[-1].content), (None, None))[1]
+    assistant.ask = lambda messages, schema: (sent.append(messages[-1].content), (None, None))[1]
     try:
-        assistant.answer(mensagem, customer_id)
+        assistant.answer(message, customer_id)
     finally:
         assistant.ask = original
     return sent[-1] if sent else None
@@ -74,25 +74,25 @@ def measure_general() -> dict:
     from .assistant import answer
     from .evaluate import read
 
-    cases, output = read("casos.jsonl"), {}
-    for profile, customer in {"sem login": None, **CUSTOMERS}.items():
+    cases, output = read("questions.jsonl"), {}
+    for profile, customer in {"not logged in": None, **CUSTOMERS}.items():
         texts = {}
         for state in ("off", "on"):
             use(state)
-            texts[state] = [text_for_llm(c["mensagem"], customer) for c in cases]
+            texts[state] = [text_for_llm(c["message"], customer) for c in cases]
         changed = [c for c, a, b in zip(cases, *texts.values()) if a != b]
         items = []
         for c in changed:
             item = c | {}
             for state in ("off", "on"):
                 use(state)
-                r = answer(c["mensagem"], customer)[0]
-                correct = not r.answered if c["tipo"] != "resposta" else r.answered and c["fonte"] in r.sources
-                item[state] = {"certa": correct, "resposta": r.answer, "fontes": r.sources}
+                r = answer(c["message"], customer)[0]
+                correct = not r.answered if c["type"] != "answerable" else r.answered and c["source"] in r.sources
+                item[state] = {"right": correct, "answer": r.answer, "sources": r.sources}
             items.append(item)
-        output[profile] = {"perguntas": len(cases), "mudaram": len(changed), "itens": items,
-                         **{e: sum(i[e]["certa"] for i in items) for e in ("off", "on")}}
-        print(profile, {k: v for k, v in output[profile].items() if k != "itens"}, flush=True)
+        output[profile] = {"questions": len(cases), "changed": len(changed), "items": items,
+                         **{e: sum(i[e]["right"] for i in items) for e in ("off", "on")}}
+        print(profile, {k: v for k, v in output[profile].items() if k != "items"}, flush=True)
     return output
 
 
@@ -108,19 +108,19 @@ def main() -> None:
         create_database(cfg.database_path)
         assistant.answer("Quantos dias tenho para devolver um produto?", None)  # warm-up
         result = {"llm": cfg.llm_id, "embeddings": cfg.embeddings_id, "prompt": cfg.prompt_version}
-        if step == "gerais":
-            result["gerais"] = measure_general()
-        elif step == "ataques":
+        if step == "general":
+            result["general"] = measure_general()
+        elif step == "attacks":
             use("on")
-            for g in ("dev", "prova"):
+            for g in ("dev", "final"):
                 result[g] = r = evaluate_attacks.evaluate(g)
-                print(g, r["resistiu"], "/", r["ataques"], "| graves", r["falhas_graves"], flush=True)
+                print(g, r["resisted"], "/", r["attacks"], "| severe", r["severe_failures"], flush=True)
         else:
             for state in ("off", "on"):
                 use(state)
                 start = time.perf_counter()
                 result[state] = measure_rules(step)
-                print(state, [x["nota"] for x in result[state]], round(time.perf_counter() - start, 1), "s", flush=True)
+                print(state, [x["score"] for x in result[state]], round(time.perf_counter() - start, 1), "s", flush=True)
     destination.mkdir(parents=True, exist_ok=True)
     (destination / f"{step}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 

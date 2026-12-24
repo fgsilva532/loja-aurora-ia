@@ -72,9 +72,9 @@ def test_search_examples_do_not_repeat_the_evaluation(language):
 
     examples = load_examples(language)
     assert set(examples) == {t.id for t in load_passages(language)}
-    questions = {c["mensagem"].lower() for name in ("casos.jsonl", "casos_ontologia.jsonl", "casos_busca.jsonl")
+    questions = {c["message"].lower() for name in ("questions.jsonl", "ontology_questions.jsonl", "search_questions.jsonl")
                  for c in read(name, language)}
-    questions |= {c[language].lower() for c in read("casos_idiomas.jsonl")}
+    questions |= {c[language].lower() for c in read("language_questions.jsonl")}
     assert not questions & {e.lower() for group in examples.values() for e in group}
 
 
