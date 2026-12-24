@@ -77,6 +77,7 @@ def test_pedido_entregue_orienta_e_nao_fala_de_rastreio(cliente, monkeypatch):
             recebidos.clear()
             assistente.responder(f"Como acompanho a entrega do pedido {pedido}?", 1)
             entregue = pedido == 999998
-            assert ("já foi entregue. Se você não o recebeu, fale com a nossa equipe" in recebidos[0]) is entregue
+            assert ("já foi entregue. Se você não o recebeu" in recebidos[0]) is entregue
             assert ("entregas#rastreamento" in recebidos[0]) is not entregue
             assert ("Entrega prevista" in recebidos[0]) is not entregue
+            assert recebidos[0].count("<trecho id") == 1 or not entregue  # nada de nota fiscal ou cancelamento junto

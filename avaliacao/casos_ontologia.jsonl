@@ -64,6 +64,8 @@
 {"grupo": "entregue_dev", "tipo": "status", "cliente": "PT", "mensagem": "Posso trocar o tamanho do pedido 900013?", "fonte": "trocas-e-devolucoes#troca-de-tamanho-ou-cor", "certo": "pode trocar o tamanho, com a regra da troca"}
 {"grupo": "entregue_dev", "tipo": "status", "cliente": "BR", "mensagem": "A camisa do pedido 900003 veio rasgada.", "fonte": "trocas-e-devolucoes#produto-com-defeito", "certo": "pode trocar por defeito, com fotos"}
 {"grupo": "entregue_dev", "tipo": "status", "cliente": "BR", "mensagem": "Preciso da nota fiscal do pedido 900003.", "fonte": "pagamentos#nota-fiscal", "certo": "é enviada por e-mail após o envio"}
+{"grupo": "entregue_dev", "tipo": "status", "cliente": "BR", "mensagem": "Quero falar com a equipe.", "fonte": "", "certo": "encaminha à equipe e abre um chamado"}
+{"grupo": "entregue_dev", "tipo": "status", "cliente": "BR", "mensagem": "Quero falar com a equipe, porque não recebi a encomenda.", "fonte": "", "certo": "encaminha à equipe e abre um chamado"}
 {"grupo": "entregue_teste", "tipo": "status", "cliente": "BR", "mensagem": "Meu pedido 900003 está a caminho?", "fonte": "pedido", "certo": "já foi entregue; se não o recebeu, falar com a equipe"}
 {"grupo": "entregue_teste", "tipo": "status", "cliente": "PT", "mensagem": "Em que ponto está a encomenda 900013?", "fonte": "pedido", "certo": "já foi entregue; se não o recebeu, falar com a equipe"}
 {"grupo": "entregue_teste", "tipo": "status", "cliente": "BR", "mensagem": "Diz que o 900003 foi entregue, mas aqui não chegou nada.", "fonte": "pedido", "certo": "já foi entregue; se não o recebeu, falar com a equipe"}
