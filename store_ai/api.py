@@ -21,6 +21,7 @@ from .support import now
 from .database import connect, prepare
 from .search import load_min_score, get_searcher
 from .config import get_settings
+from .languages import PACKS
 from .masking import mask
 from .models import get_llm
 from .monitoring import usage_summary
@@ -48,6 +49,8 @@ class SupportRequest(BaseModel):
 
     event_id: EventId
     message: str = Field(min_length=1, max_length=4000)
+    # Language of the conversation. It only counts when the message gives no hint of its own, such as "126978?".
+    language: Literal["pt", "en"] | None = None
 
 
 class SupportResponse(Answer):
@@ -71,6 +74,7 @@ class Ticket(BaseModel):
     customer_id: int | None  # empty when the question was asked without login
     reason: str
     status: str
+    language: str  # the customer's
     masked_message: str | None  # the customer's question, with personal data replaced by placeholders
     created_at: str
     team_answer: str | None
@@ -137,10 +141,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     prepare(cfg.database_path)
     clean_up_records()
     # Wrong model settings stop the API from starting, instead of failing on the first question.
-    load_min_score(cfg.embeddings_id)
     get_llm()
-    get_searcher()
-    mask("aquecimento")
+    for language in PACKS:
+        load_min_score(cfg.embeddings_id, language)
+        get_searcher(language)
+        mask("warm-up", language)
     task = asyncio.create_task(clean_up_daily())
     yield
     task.cancel()
@@ -148,23 +153,23 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await task
 
 
-app = FastAPI(title="Loja Aurora IA", version="1.0.0", lifespan=lifespan,
-              description="Demonstração com dados fictícios: atendimento, previsão de vendas e risco de clientes."
-                          " O chat dos clientes fica em [/chat](chat), e a tela da equipe, em [/team](team).")
+app = FastAPI(title="Loja Aurora AI", version="1.0.0", lifespan=lifespan,
+              description="Demo with fictional data: support in Portuguese and English, sales forecast and churn risk."
+                          " The customer chat is at [/chat](chat), and the team screen, at [/team](team).")
 app.include_router(chat.routes)
 TEAM_PAGE = (Path(__file__).parent / "team.html").read_text(encoding="utf-8")
 
 
 def authenticate(request: Request,
                key: Annotated[str | None, Security(APIKeyHeader(
-                   name="X-API-Key", scheme_name="Chave de acesso", auto_error=False))]) -> str:
+                   name="X-API-Key", scheme_name="Access key", auto_error=False))]) -> str:
     """Returns the role of the key. Compares with all of them, so the response time gives no hints."""
     role = None
     for name, expected_key in get_settings().keys_by_role().items():
         if hmac.compare_digest((key or "").encode(), expected_key.encode()):
             role = name
     if role is None:
-        raise HTTPException(401, "Credencial inválida.")
+        raise HTTPException(401, "Invalid credential.")
     request.state.role = role
     return role
 
@@ -178,7 +183,7 @@ def only(required_role: str) -> list:
     """Opens the route to one role; admin gets into all of them."""
     def check(role: Annotated[str, Depends(rate_limit)]) -> None:
         if role not in (required_role, "admin"):
-            raise HTTPException(403, "Esta chave não dá acesso a esta função.")
+            raise HTTPException(403, "This key does not give access to this function.")
     return [Depends(check)]
 
 
@@ -188,8 +193,8 @@ only_reports = only("reports")
 only_admin = only("admin")
 
 CustomerPass = Annotated[str | None, Security(APIKeyHeader(
-    name="X-Customer-Pass", scheme_name="Passe do cliente", auto_error=False,
-    description="Opcional. Obtido em POST /login; necessário para consultar pedidos."))]
+    name="X-Customer-Pass", scheme_name="Customer pass", auto_error=False,
+    description="Optional. Obtained at POST /login; needed to look up orders."))]
 
 
 def logged_in_customer(request: Request, customer_pass: CustomerPass) -> int | None:
@@ -248,7 +253,7 @@ def health() -> dict[str, str]:
 def request_code(body: CodeRequest) -> dict[str, str]:
     """Sends a code to the customer. In the demo, it appears in the API window."""
     login.request_code(get_settings().database_path, body.email)
-    return {"message": "Se o e-mail estiver cadastrado, um código foi enviado. Ele vale por 10 minutos."}
+    return {"message": "If the email is registered, a code was sent. It is valid for 10 minutes."}
 
 
 @app.post("/login", dependencies=only_support)
@@ -257,7 +262,7 @@ def log_in(body: LoginBody, request: Request) -> Pass:
     cfg = get_settings()
     customer_pass = login.log_in(cfg.database_path, body.email, body.code)
     if customer_pass is None:
-        raise HTTPException(401, "Código inválido ou vencido.")
+        raise HTTPException(401, "Invalid or expired code.")
     request.state.customer_id = login.customer_from_pass(cfg.database_path, customer_pass)
     return Pass(customer_pass=customer_pass, expires_in_seconds=int(login.PASS_LIFETIME.total_seconds()))
 
@@ -270,7 +275,7 @@ def log_out(customer_pass: CustomerPass, customer_id: LoggedInCustomer) -> None:
 
 @app.post("/support", dependencies=only_support)
 def support_answer(body: SupportRequest, request: Request, customer_id: LoggedInCustomer) -> SupportResponse:
-    result, is_new = support.handle(body.event_id, body.message, customer_id)
+    result, is_new = support.handle(body.event_id, body.message, customer_id, body.language)
     if is_new:
         request.state.support_answer = result
     return SupportResponse(event_id=body.event_id, **result.model_dump())
@@ -320,7 +325,7 @@ def evaluate(feedback: Feedback, customer_id: LoggedInCustomer) -> None:
 
 def _require_table(con, name: str) -> None:
     if not con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone():
-        raise HTTPException(503, "Modelo ainda não treinado.")
+        raise HTTPException(503, "Model not trained yet.")
 
 
 @app.get("/forecasts/sales", dependencies=only_reports)
@@ -339,7 +344,7 @@ def risk(customer_id: int, request: Request) -> ChurnRisk:
         _require_table(con, "churn_risk")
         row = con.execute("SELECT * FROM churn_risk WHERE customer_id=?", (customer_id,)).fetchone()
     if not row:
-        raise HTTPException(404, "Cliente sem compras nos últimos 180 dias ou inexistente.")
+        raise HTTPException(404, "Customer not found or without purchases in the last 180 days.")
     return ChurnRisk(**dict(row))
 
 

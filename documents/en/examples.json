@@ -1,0 +1,213 @@
+{
+ "account-and-privacy#reset-password": [
+  "I can't get into my account, I need help resetting my password.",
+  "How do I get access to my account back?",
+  "Where do I find the option for a forgotten password?",
+  "I need guidance on the password recovery process.",
+  "What should I do if I forgot my password?",
+  "How does recovering access to the account work?",
+  "Show me how to reset my password."
+ ],
+ "account-and-privacy#change-address": [
+  "How do I change the delivery location of my order?",
+  "Can I update the address before the product is sent?",
+  "Is it possible to change the delivery address now?",
+  "Where can I edit the address on file?",
+  "If the order has already been dispatched, can I still change the address?",
+  "What's the procedure to change the delivery location?",
+  "If I've already placed the order, can I still fix the address?",
+  "Is there any rule about changing the address after shipping?"
+ ],
+ "account-and-privacy#delete-account-and-data": [
+  "How do I delete my account and information?",
+  "I want to delete everything. What's the procedure?",
+  "How long does it take for the account to be deleted?",
+  "Is there an option to remove my personal data?",
+  "Can I request the deletion of my account?",
+  "Is the deletion process quick?",
+  "Where do I find the privacy option for deletion?",
+  "How does the removal of my data work?"
+ ],
+ "shipping#delivery-time-in-brazil": [
+  "How long does it take to arrive here in the country?",
+  "How long will it take to get the product in Brazil?",
+  "What are the estimated days for delivery?",
+  "If I pay now, when do I get it?",
+  "How long does the parcel take to arrive?",
+  "What is the waiting time for domestic delivery?",
+  "How many business days are needed for delivery?"
+ ],
+ "shipping#delivery-time-in-portugal": [
+  "How long does delivery take in Portugal?",
+  "How many business days does the parcel take to get there?",
+  "If I pay now, when do I get the product in Portugal?",
+  "What is the estimated delivery time for Portugal?",
+  "What are the days for delivery in Portugal?",
+  "How many days do I need to receive my purchase there?"
+ ],
+ "shipping#free-shipping": [
+  "How does free shipping work?",
+  "Is shipping really free on all purchases?",
+  "If I buy an item for R$ 250, is there a shipping cost?",
+  "What are the limits for shipping at no cost?",
+  "Is shipping free in Portugal too?",
+  "If I spend a little less than the limit, is shipping expensive?",
+  "Is there any condition for shipping to be free?"
+ ],
+ "shipping#tracking": [
+  "How do I follow my package?",
+  "Where is the tracking information for my order?",
+  "How long does it take for the tracking to be updated?",
+  "Do I get the tracking code by email?",
+  "Does the tracking take long to show up?",
+  "Do I need to wait a while to see the delivery status?",
+  "How does following the shipment work?",
+  "Does the tracking code arrive when the product is dispatched?"
+ ],
+ "shipping#late-order": [
+  "My order took too long to arrive, what happens now?",
+  "The delivery is late, I need to know what's going on.",
+  "The delivery deadline has passed, how does the shipping compensation work?",
+  "It's been more than three business days and the product still hasn't arrived.",
+  "What do you do if the delivery goes over the limit of days?",
+  "Shipping will be refunded if the deadline is exceeded, right?"
+ ],
+ "payments#payment-methods": [
+  "Which payment methods do you take?",
+  "Do you take credit cards?",
+  "How can I make a payment?",
+  "Are there payment options in Portugal?",
+  "Is Pix accepted?",
+  "How does paying by boleto work?",
+  "What are the available ways to pay?",
+  "Do you accept MB Way?"
+ ],
+ "payments#installments": [
+  "How do installments on the card work?",
+  "Do you offer the option to pay for purchases in installments?",
+  "Is there any condition for paying in installments on the card?",
+  "How many installments can I split my purchases into?",
+  "Is there a fee for installments?",
+  "What about installments in Portugal?",
+  "What is the minimum amount for installments?"
+ ],
+ "payments#declined-payment": [
+  "My payment was denied, what should I do now?",
+  "The card wasn't accepted, what happens to my order?",
+  "I got a message saying the payment failed.",
+  "If the card is refused, what do I need to check?",
+  "What happens if the payment is rejected?",
+  "I need to try to pay again, is there a deadline?",
+  "What should I do if my card is declined?",
+  "What does declined payment mean?"
+ ],
+ "payments#invoice": [
+  "Where can I find my purchase invoice?",
+  "How do I see the invoice for the order?",
+  "Do you send the invoice by email?",
+  "Does the bill show up in my order?",
+  "I need the invoice for my product.",
+  "How do I access the invoice?",
+  "Does the invoice arrive after I buy?"
+ ],
+ "products-and-loyalty#size-guide": [
+  "How do I know the right size for this item?",
+  "Do you have a size guide for the clothes?",
+  "What should I do if my foot is between two sizes?",
+  "Is there a chart with the measurements of all items?",
+  "What's the sizing tip for shoes?",
+  "I need help choosing the right size.",
+  "How does the size recommendation for footwear work?",
+  "Where do I find the detailed measurements of the products?"
+ ],
+ "products-and-loyalty#leather-care": [
+  "How should I take care of my leather items?",
+  "What do I do to keep leather in good condition?",
+  "Is it OK to wash leather products in the machine?",
+  "I need tips on leather maintenance.",
+  "Where should I store my leather items so they don't get ruined?",
+  "What's the best way to clean leather?",
+  "Is the sun an enemy of leather? How do I avoid that?",
+  "What are the rules for preserving leather?"
+ ],
+ "products-and-loyalty#warranty": [
+  "What warranty period do you offer?",
+  "Do your items have a warranty?",
+  "How long does the product warranty last?",
+  "If something I bought breaks, is it covered?",
+  "I want to know about the warranty on your items.",
+  "How many months is the warranty?",
+  "Is there any protection against manufacturing faults?",
+  "How does the warranty on your products work?"
+ ],
+ "products-and-loyalty#points-program": [
+  "How does this points system work?",
+  "I want to know more about the loyalty program.",
+  "What do I get with these points?",
+  "Is there any way to trade the points for something?",
+  "Is the loyalty program valid for all purchases?"
+ ],
+ "products-and-loyalty#cancel-order": [
+  "How do I cancel a purchase I've already made?",
+  "Can I cancel an order that has already been shipped?",
+  "Is there any way to give up on a product before it's sent?",
+  "If the order is already out for delivery, what should I do?",
+  "Is it possible to undo a purchase that has already been dispatched?",
+  "Is cancelling free if I do it before shipping?",
+  "Do I need to wait for the delivery to ask for the cancellation?",
+  "What's the procedure to cancel an order that's already on its way?"
+ ],
+ "refunds#refund-time": [
+  "How long does it take for the money to come back?",
+  "What is the deadline for me to get the amount back?",
+  "How long does the refund take to be processed?",
+  "If I return the item, when do I get the money?",
+  "What is the estimated time for the refund?",
+  "How many days do I need to wait for the refund to be completed?",
+  "How does the timing of getting the money back work?",
+  "How long does it take for the refund to be made?"
+ ],
+ "refunds#refund-method": [
+  "Does the amount really go back to my card?",
+  "How long does the credit take to show up on the statement?",
+  "If I paid by card, where does the money go back to?",
+  "Do I need to wait several cycles to see the credit?",
+  "Is the money returned by the same payment method?",
+  "How is the refund done when the purchase was made by card?"
+ ],
+ "refunds#store-credit": [
+  "I want to know more about store credit.",
+  "How long is this store credit valid for?",
+  "Is there any condition for getting the refund as store credit?",
+  "Is the 5% bonus guaranteed?"
+ ],
+ "exchanges-and-returns#return-deadline": [
+  "What is the maximum deadline for a return?",
+  "What is needed to return a product?",
+  "Can I return something I've already used?"
+ ],
+ "exchanges-and-returns#how-to-request-a-return": [
+  "How do I return something I bought?",
+  "Where do I request the return?",
+  "Do I get the shipping label by email?",
+  "Do I need to do anything specific to return?",
+  "How long does it take to get the label?",
+  "Where do I find the return option?"
+ ],
+ "exchanges-and-returns#exchange-size-or-color": [
+  "How do I exchange an item that didn't fit?",
+  "Can I change the color of my product?",
+  "If I need to change the size, is it free?",
+  "If I've already exchanged once, is shipping paid?",
+  "Is there a cost for the second exchange?"
+ ],
+ "exchanges-and-returns#defective-product": [
+  "How do I exchange something that came with a problem?",
+  "I got a defective item, what should I do now?",
+  "How long does it take to review a defective item?",
+  "Do I need to send photos to exchange a damaged product?",
+  "If an item is defective, can I exchange it?",
+  "What's the procedure to complain about a damaged product?",
+  "Is the deadline to exchange something defective ninety days?"
+ ]
+}

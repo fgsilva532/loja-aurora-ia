@@ -1,7 +1,8 @@
 """Asks the LLM for example questions for each passage. Run: python -m store_ai.generate_examples FILE
 
 The LLM only sees the passages, never the evaluation questions. Read the file before copying it to
-documentos/exemplos.json: a question the passage does not answer makes the search go wrong.
+documents/pt/examples.json: a question the passage does not answer makes the search go wrong.
+The English examples are a translation of the Portuguese ones.
 """
 
 import json
@@ -28,7 +29,7 @@ class Examples(BaseModel):
 
 def main() -> None:
     output = {}
-    for t in load_passages():
+    for t in load_passages("pt"):
         exemplos, _ = ask([SystemMessage(RULES), HumanMessage(f"{t.title}. {t.text}")], Examples)
         output[t.id] = list(dict.fromkeys(m.strip() for m in exemplos.mensagens if m.strip())) if exemplos else []
         print(t.id, len(output[t.id]), flush=True)

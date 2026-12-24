@@ -4,6 +4,7 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
+from store_ai.languages import PACKS
 from store_ai import assistant, chat, keys, odoo
 from store_ai.database import connect
 from store_ai.config import Settings, get_settings
@@ -49,7 +50,7 @@ def test_without_login_odoo_is_not_queried(fake_odoo):
 def test_another_customers_order(fake_odoo):
     fake_odoo["saida"] = httpx.Response(200, json=[])
     r, _ = assistant.answer("Onde está o pedido 126978?", 5)
-    assert r.needs_human and r.answer == assistant.FORWARD_TO_TEAM
+    assert r.needs_human and r.answer == PACKS["pt"].FORWARD_TO_TEAM
 
 
 @pytest.mark.parametrize("output", [
@@ -58,7 +59,7 @@ def test_another_customers_order(fake_odoo):
 def test_failing_odoo_forwards_without_showing_data(fake_odoo, output):
     fake_odoo["saida"] = output
     r, _ = assistant.answer("Onde está o pedido 126978?", 4)
-    assert r.needs_human and not r.answered and r.answer == assistant.ORDERS_DOWN
+    assert r.needs_human and not r.answered and r.answer == PACKS["pt"].ORDERS_DOWN
 
 
 def test_general_questions_do_not_depend_on_odoo(fake_odoo):
@@ -75,7 +76,7 @@ def test_chat_says_orders_are_down(customer, fake_odoo):
                          json={"event_id": "chat-" + "a" * 32, "message": "Onde está o pedido 126978?"}).json()
     finally:
         customer.app.dependency_overrides.clear()
-    assert r["answer"] == assistant.ORDERS_DOWN and r["ticket"]
+    assert r["answer"] == PACKS["pt"].ORDERS_DOWN and r["ticket"]
 
 
 def test_settings_require_the_key():

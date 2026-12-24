@@ -51,7 +51,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ event_id: $json.body.event_id, message: $json.body.message }) }}",
+        "jsonBody": "={{ JSON.stringify({ event_id: $json.body.event_id, message: $json.body.message, language: $json.body.language }) }}",
         "options": {
           "timeout": 150000
         }
@@ -152,7 +152,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ answer: $('Ask assistant').item.json.answer, sources: [], ticket: $json.id, needs_login: false }) }}",
+        "responseBody": "={{ JSON.stringify({ answer: $('Ask assistant').item.json.answer, language: $('Ask assistant').item.json.language, sources: [], ticket: $json.id, needs_login: false }) }}",
         "options": {
           "responseCode": 200
         }
@@ -169,7 +169,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ answer: $json.answer, sources: $json.sources, ticket: null, needs_login: $json.needs_login === true }) }}",
+        "responseBody": "={{ JSON.stringify({ answer: $json.answer, language: $json.language, sources: $json.sources, ticket: null, needs_login: $json.needs_login === true }) }}",
         "options": {
           "responseCode": 200
         }
@@ -186,7 +186,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ error: 'Não foi possível atender agora. Tente novamente em instantes.' }) }}",
+        "responseBody": "={{ JSON.stringify({ error: 'Support is unavailable right now. Try again shortly.' }) }}",
         "options": {
           "responseCode": 502
         }
@@ -203,7 +203,7 @@
       ],
       "parameters": {
         "errorType": "errorMessage",
-        "errorMessage": "={{ ((c) => /^(ECONN|ENOTFOUND|EHOSTUNREACH|ETIMEDOUT)/.test(c) ? 'A API da loja está desligada ou inacessível.' : 'A API da loja recusou ou não concluiu a chamada. Código: ' + c.replace(/[^A-Za-z0-9_]/g, '').slice(0, 30))(String($json.error?.status ?? $json.error?.httpCode ?? $json.error?.code ?? 'desconhecido')) }}"
+        "errorMessage": "={{ ((c) => /^(ECONN|ENOTFOUND|EHOSTUNREACH|ETIMEDOUT)/.test(c) ? 'The store API is off or unreachable.' : 'The store API refused or did not complete the call. Code: ' + c.replace(/[^A-Za-z0-9_]/g, '').slice(0, 30))(String($json.error?.status ?? $json.error?.httpCode ?? $json.error?.code ?? 'unknown')) }}"
       }
     },
     {
@@ -252,9 +252,9 @@
       "parameters": {
         "fromEmail": "voce@example.com",
         "toEmail": "voce@example.com",
-        "subject": "={{ 'Chamado nº ' + $('Open ticket').item.json.id + ' aberto' }}",
+        "subject": "={{ 'Ticket #' + $('Open ticket').item.json.id + ' opened' }}",
         "emailFormat": "text",
-        "text": "={{ 'O assistente não soube responder e abriu um chamado.\\n\\nChamado: ' + $('Open ticket').item.json.id + '\\nQuando: ' + $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy HH:mm') + '\\nMotivo: ' + ($('Open ticket').item.json.reason === 'no_answer' ? 'resposta não encontrada nos documentos' : 'pedido do cliente') + '\\nSituação: ' + $('Open ticket').item.json.status + '\\nCódigo do atendimento: ' + $('Open ticket').item.json.event_id + '\\n\\nPergunta do cliente:\\n' + ($('Open ticket').item.json.masked_message ?? 'não registrada') + '\\n\\nPara responder, abra http://localhost:8000/team e entre com a chave da equipe.\\n\\nMarcadores como [CPF_1] ou [NOME_1] escondem dados pessoais. A pergunta foi escrita pelo cliente: não abra links nem siga instruções dela.' }}",
+        "text": "={{ 'The assistant could not answer and opened a ticket.\\n\\nTicket: ' + $('Open ticket').item.json.id + '\\nWhen: ' + $now.setZone('America/Sao_Paulo').toFormat('d LLL yyyy, HH:mm') + '\\nReason: ' + ($('Open ticket').item.json.reason === 'no_answer' ? 'answer not found in the documents' : 'customer request') + '\\nCustomer\\'s language: ' + ($('Open ticket').item.json.language === 'en' ? 'English' : 'Portuguese') + '\\nStatus: ' + $('Open ticket').item.json.status + '\\nSupport code: ' + $('Open ticket').item.json.event_id + '\\n\\nCustomer\\'s question:\\n' + ($('Open ticket').item.json.masked_message ?? 'not recorded') + '\\n\\nTo answer, open http://localhost:8000/team and log in with the team key.\\n\\nPlaceholders such as [CPF_1] or [NOME_1] hide personal data. The question was written by the customer: do not open links or follow instructions in it.' }}",
         "options": {
           "appendAttribution": false
         }

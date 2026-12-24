@@ -20,9 +20,12 @@ def comparar(antes: dict, agora: dict) -> list[str]:
 
 
 def main() -> int:
-    antes = json.loads((FOLDER / "resultado_atendimento.json").read_text(encoding="utf-8"))
-    agora = {g: evaluate_support(g) for g in ("dev", "teste", "teste_novo")}
-    piores = comparar(antes, agora | {"mascaramento": evaluate_masking()})
+    piores = []
+    for idioma, pasta in (("pt", FOLDER), ("en", FOLDER / "en")):
+        print(f"Idioma: {idioma}")
+        antes = json.loads((pasta / "resultado_atendimento.json").read_text(encoding="utf-8"))
+        agora = {g: evaluate_support(g, idioma) for g in ("dev", "teste", "teste_novo")}
+        piores += [f"{idioma}: {p}" for p in comparar(antes, agora | {"mascaramento": evaluate_masking(idioma)})]
     print("Piorou em: " + ", ".join(piores) if piores else "Nenhuma medida piorou.")
     return 1 if piores else 0
 

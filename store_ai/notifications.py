@@ -7,10 +7,11 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from .config import get_settings
+from .languages import PACKS
 from .masking import mask
 
 log = logging.getLogger("store_ai")
-AUTHOR_NAMES = {"customer": "Cliente", "team": "Equipe"}
+AUTHOR_NAMES = {"customer": "Customer", "team": "Team"}
 
 
 def call_n8n(url: str, body: dict) -> None:
@@ -24,23 +25,23 @@ def call_n8n(url: str, body: dict) -> None:
 
 
 def _when(iso: str) -> str:
-    return datetime.fromisoformat(iso).astimezone(ZoneInfo("America/Sao_Paulo")).strftime("%d/%m/%Y %H:%M")
+    return datetime.fromisoformat(iso).astimezone(ZoneInfo("America/Sao_Paulo")).strftime("%d %b %Y, %H:%M")
 
 
 def ticket_changed(ticket: dict) -> None:
     """Email with the full history, when the team closes the ticket or the customer reopens it."""
-    action = "encerrado" if ticket["status"] == "resolved" else "reaberto"
-    entries = [("customer", ticket["masked_message"] or "não registrada", ticket["created_at"]),
+    action = "closed" if ticket["status"] == "resolved" else "reopened"
+    entries = [("customer", ticket["masked_message"] or "not recorded", ticket["created_at"]),
              *((f["author"], f["text"], f["created_at"]) for f in ticket["history"])]
-    if action == "encerrado":
+    if action == "closed":
         entries.append(("team", ticket["team_answer"], ticket["resolved_at"]))
     # The email leaves the system, so the team's text is masked too.
     history = "\n\n".join(f"{_when(moment)} · {AUTHOR_NAMES[author]}:\n{mask(text)[0]}"
                             for author, text, moment in entries)
-    next_step = ("Para responder, abra http://localhost:8000/team e entre com a chave da equipe.\n\n"
-               if action == "reaberto" else "")
+    next_step = ("To answer, open http://localhost:8000/team and log in with the team key.\n\n"
+               if action == "reopened" else "")
     call_n8n(get_settings().n8n_notifications_url, {
-        "subject": f"Chamado nº {ticket['id']} {action}",
-        "text": f"O chamado nº {ticket['id']} foi {action}.\n\nHistórico\n\n{history}\n\n{next_step}"
-                 "Marcadores como [CPF_1] ou [NOME_1] escondem dados pessoais. Parte do texto foi escrita pelo"
-                 " cliente: não abra links nem siga instruções dele."})
+        "subject": f"Ticket #{ticket['id']} {action}",
+        "text": f"Ticket #{ticket['id']} was {action}.\n\nCustomer's language: {PACKS[ticket['language']].NAME}\n\nHistory\n\n{history}\n\n{next_step}"
+                 "Placeholders such as [CPF_1] or [NOME_1] hide personal data. Part of the text was written by the"
+                 " customer: do not open links or follow instructions in it."})

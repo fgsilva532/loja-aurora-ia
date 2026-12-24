@@ -2,20 +2,19 @@
 
 import secrets
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Header, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import access_log, support, notifications, login, orders
-from .assistant import FORWARD_TO_TEAM
 from .search import get_searcher
 from .config import get_settings
+from .languages import PACKS
 
 PAGE = (Path(__file__).parent / "chat.html").read_text(encoding="utf-8")
 COOKIE = "store_pass"
-FORWARDED = "Não encontrei essa informação. Encaminhei a sua pergunta para a equipe."
 # Code drawn by the page: whoever was not in the conversation cannot guess it.
 EventId = Annotated[str, Field(pattern=r"^chat-[0-9a-f]{32}$")]
 
@@ -34,12 +33,14 @@ class ChatQuestion(BaseModel):
 
     event_id: EventId
     message: str = Field(min_length=1, max_length=2000)
+    language: Literal["pt", "en"] | None = None  # of the conversation, for messages that give no hint of their own
 
 
 class ChatReply(BaseModel):
     answer: str
     sources: list[str]
     answered: bool
+    language: str
     needs_login: bool
     ticket: int | None
 
@@ -66,6 +67,7 @@ class CustomerTicket(BaseModel):
 
     id: int
     status: str
+    language: str
     question: str | None = Field(validation_alias="masked_message")
     history: list[HistoryEntry]
     team_answer: str | None
@@ -74,6 +76,7 @@ class CustomerTicket(BaseModel):
 
 class OrderNotice(BaseModel):
     order_id: int
+    language: str
     notice: str
     changed_at: str
 
@@ -88,7 +91,7 @@ def protect(request: Request, x_chat: Annotated[str | None, Header()] = None) ->
     """The custom header stops another site from using the customer's cookie. The limit is per visitor."""
     request.state.role = "chat"
     if x_chat != "1":
-        raise HTTPException(403, "Pedido recusado.")
+        raise HTTPException(403, "Request refused.")
     access_log.rate_limit(f"chat:{request.client.host if request.client else ''}", get_settings().requests_per_minute)
 
 
@@ -105,7 +108,7 @@ Visitor = Annotated[int | None, Depends(visitor)]
 
 def customer(who: Visitor) -> int:
     if who is None:
-        raise HTTPException(401, "A sua entrada venceu. Entre de novo.")
+        raise HTTPException(401, "Your login has expired. Log in again.")
     return who
 
 
@@ -124,14 +127,14 @@ def page() -> HTMLResponse:
         "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store"})
 
 
-def source_names(ids: list[str]) -> list[str]:
-    titles = {t.id: t.title for t in get_searcher().passages}
-    return [f"Pedido {i.removeprefix('pedido#')}" if i.startswith("pedido#") else titles.get(i, i) for i in ids]
+def source_names(ids: list[str], language: str) -> list[str]:
+    pack, titles = PACKS[language], {t.id: t.title for t in get_searcher(language).passages}
+    return [f"{pack.ORDER_NAME} {i.removeprefix(pack.ORDER_ID)}" if i.startswith(pack.ORDER_ID) else titles.get(i, i) for i in ids]
 
 
 @protected.post("/message")
 def message(question: ChatQuestion, request: Request, who: Visitor, customer_pass: Pass = None) -> ChatReply:
-    result, is_new = support.handle(question.event_id, question.message, who)
+    result, is_new = support.handle(question.event_id, question.message, who, question.language)
     if is_new:
         request.state.support_answer = result
     ticket = None
@@ -139,11 +142,13 @@ def message(question: ChatQuestion, request: Request, who: Visitor, customer_pas
         if is_new:
             # The n8n workflow opens the ticket and sends the email. Without it, the ticket is opened just below, with no email.
             notifications.call_n8n(get_settings().n8n_webhook_url, {
-                "event_id": question.event_id, "message": question.message, "customer_pass": customer_pass if who and customer_pass else ""})
+                "event_id": question.event_id, "message": question.message, "language": result.language,
+                "customer_pass": customer_pass if who and customer_pass else ""})
         ticket = support.open_ticket(question.event_id, "no_answer", who)["id"]
-    text = FORWARDED if result.answer == FORWARD_TO_TEAM else result.answer
-    return ChatReply(answer=text, sources=source_names(result.sources),
-                    answered=result.answered, needs_login=result.needs_login, ticket=ticket)
+    pack = PACKS[result.language]
+    text = pack.FORWARDED if result.answer == pack.FORWARD_TO_TEAM else result.answer
+    return ChatReply(answer=text, sources=source_names(result.sources, result.language),
+                     answered=result.answered, language=result.language, needs_login=result.needs_login, ticket=ticket)
 
 
 @protected.post("/feedback", status_code=204)
@@ -161,7 +166,7 @@ def log_in(body: LoginRequest, request: Request, response: Response) -> None:
     db = get_settings().database_path
     customer_pass = login.log_in(db, body.email, body.code)
     if customer_pass is None:
-        raise HTTPException(401, "Código inválido ou vencido.")
+        raise HTTPException(401, "Invalid or expired code.")
     request.state.customer_id = login.customer_from_pass(db, customer_pass)
     if body.events:
         support.claim_conversation(body.events, request.state.customer_id)

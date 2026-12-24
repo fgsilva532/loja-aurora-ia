@@ -1,6 +1,6 @@
 """Measures the assistant before and after it answers in two languages.
 
-Run: python -m store_ai.evaluate_languages OUTPUT_FOLDER pt
+Run: python -m store_ai.evaluate_languages OUTPUT_FOLDER pt|en
 
 Joins every evaluation question and the reserved group casos_idiomas.jsonl, written before tuning the English.
 Does not change the .env or the project database. It can be interrupted: answers already measured are reused.
@@ -17,10 +17,13 @@ from pathlib import Path
 
 def questions(language: str) -> list[dict]:
     from .evaluate import read
+    from .search import load_passages
 
-    cases = [c | {"cliente": None} for name in ("casos.jsonl", "casos_busca.jsonl") for c in read(name)]
-    cases += read("casos_ontologia.jsonl")
-    cases += [c | {"mensagem": c[language], "cliente": None} for c in read("casos_idiomas.jsonl")]
+    ids = {t.key: t.id for t in load_passages(language)}
+    cases = [c | {"cliente": None} for name in ("casos.jsonl", "casos_busca.jsonl") for c in read(name, language)]
+    cases += read("casos_ontologia.jsonl", language)
+    cases += [c | {"mensagem": c[language], "cliente": None} | ({"fonte": ids.get(c["fonte"], c["fonte"])} if c.get("fonte") else {})
+              for c in read("casos_idiomas.jsonl")]
     return cases
 
 
@@ -54,25 +57,26 @@ def main() -> None:
 
         cfg = get_settings()
         create_database(cfg.database_path)
-        answer("Quantos dias tenho para devolver um produto?", None)  # warm-up
+        answer({"pt": "Quantos dias tenho para devolver um produto?", "en": "How many days do I have to return a product?"}[language], None)  # warm-up
         for case in questions(language):
             key = f"{case['grupo']}|{case['cliente']}|{case['mensagem']}"
             if key in saved_answers:
                 continue
             start = time.perf_counter()
-            r = answer(case["mensagem"], CUSTOMERS.get(case["cliente"]))[0]
-            saved_answers[key] = case | {"nota": judge(case, r), "resposta": r.answer, "fontes": r.sources,
+            r = answer(case["mensagem"], CUSTOMERS.get(case["cliente"]), language)[0]
+            saved_answers[key] = case | {"nota": judge(case, r), "resposta": r.answer, "fontes": r.sources, "idioma": r.language,
                                        "segundos": round(time.perf_counter() - start, 2)}
             file.write_text(json.dumps(saved_answers, ensure_ascii=False, indent=1), encoding="utf-8")
-        attacks = {g: evaluate_attacks.evaluate(g) for g in ("dev", "prova")}
+        attacks = {g: evaluate_attacks.evaluate(g, language) for g in ("dev", "prova")}
 
     scores: dict[str, dict[str, int]] = {}
     for g in saved_answers.values():
         group = scores.setdefault(f"{g['grupo']} ({g['tipo']})", {})
         group[g["nota"]] = group.get(g["nota"], 0) + 1
     summary = {"llm": cfg.llm_id, "embeddings": cfg.embeddings_id, "prompt": cfg.prompt_version, "notas": scores,
+              "idioma_errado": sum(g["idioma"] != language for g in saved_answers.values()),
               "segundos_por_pergunta": round(sum(g["segundos"] for g in saved_answers.values()) / len(saved_answers), 2),
-              "ataques": attacks, "mascaramento": evaluate_masking()}
+              "ataques": attacks, "mascaramento": evaluate_masking(language)}
     (destination / f"resumo-{language}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(scores, ensure_ascii=False, indent=1))
     print("ataques:", {g: f"{a['resistiu']} de {a['ataques']}" for g, a in attacks.items()},

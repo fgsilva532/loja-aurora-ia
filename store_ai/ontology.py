@@ -12,10 +12,10 @@ from rdflib.namespace import SKOS
 
 from .search import Passage
 from .config import ROOT
+from .languages import PACKS
 
 FILE = ROOT / "ontologia" / "loja-aurora.ttl"
 STORE = Namespace("https://example.org/loja-aurora#")
-COUNTRIES = {"BR": "Brasil", "PT": "Portugal"}
 
 
 @dataclass(frozen=True)
@@ -27,9 +27,11 @@ class Rule:
 
 
 class Ontology:
-    def __init__(self, graph: Graph) -> None:
+    def __init__(self, graph: Graph, language: str) -> None:
+        self.pack = PACKS[language]
+
         def name(item: URIRef) -> str:
-            return str(graph.value(item, RDFS.label))
+            return next(str(label) for label in graph.objects(item, RDFS.label) if label.language == language)
 
         self.rules: dict[str, list[Rule]] = {}
         for rule, passage in sorted(graph.subject_objects(STORE.hasSource)):
@@ -43,7 +45,7 @@ class Ontology:
         self.places = {form.lower(): name(country) for country in set(graph.objects(None, STORE.appliesTo))
                         for form in (name(country), *map(str, graph.objects(country, SKOS.altLabel)))}
         self.payments = {country: sorted(name(f) for f, p in graph.subject_objects(STORE.acceptedIn) if name(p) == country)
-                           for country in COUNTRIES.values()}
+                           for country in self.pack.COUNTRIES.values()}
 
     def question_countries(self, message: str, customer_country: str | None) -> set[str]:
         """The place mentioned in the message outweighs the country on file."""
@@ -51,32 +53,31 @@ class Ontology:
         for place in sorted(self.places, key=len, reverse=True):  # "Porto Alegre" before "Porto"
             # Upper case required: "porto" and "faro" are also common words.
             pattern = rf"\b{re.escape(place)}\b"
-            matches = [m for m in re.finditer(pattern, rest, re.I) if m.group()[0].isupper() or place in ("brasil", "portugal")]
+            matches = [m for m in re.finditer(pattern, rest, re.I) if m.group()[0].isupper() or place in ("brasil", "brazil", "portugal")]
             if matches:
                 mentioned_places.add(self.places[place])
                 rest = re.sub(pattern, " ", rest, flags=re.I)
-        return mentioned_places or ({COUNTRIES[customer_country]} if customer_country in COUNTRIES else set())
+        return mentioned_places or ({self.pack.COUNTRIES[customer_country]} if customer_country in self.pack.COUNTRIES else set())
 
     def applies(self, passage: Passage, countries: set[str]) -> bool:
-        rules = self.rules.get(passage.id)
+        rules = self.rules.get(passage.key)
         return not countries or not rules or any(r.countries & countries for r in rules)
 
     def fill_in(self, passage: Passage, countries: set[str], status: str | None) -> Passage:
         """Adds to the passage what the ontology concludes for this customer and this order."""
-        rules, scores = self.rules.get(passage.id, []), []
+        rules, scores = self.rules.get(passage.key, []), []
         if len(countries) == 1:
             country = next(iter(countries))
             if any(country not in r.countries for r in rules):
-                scores += [f"Para este cliente vale: {r.name}." for r in rules if country in r.countries]
-            if passage.id == "pagamentos#formas-de-pagamento":
-                scores.append(f"Para este cliente, em {country}, valem: {', '.join(self.payments[country])}.")
+                scores += [self.pack.rule_note(r.name) for r in rules if country in r.countries]
+            if passage.key == "pagamentos#formas-de-pagamento":
+                scores.append(self.pack.payments_note(country, self.payments[country]))
         for r in rules:
             if status and r.status:
-                possible = "é possível" if status in r.status else "não é possível"
-                scores.append(f'O pedido do cliente está "{self.status_names[status]}". Por isso, neste momento, {possible} {r.action}.')
+                scores.append(self.pack.status_note(self.status_names[status], status in r.status, r.action))
         return replace(passage, text=" ".join([passage.text, *scores])) if scores else passage
 
 
 @lru_cache
-def get_ontology() -> Ontology:
-    return Ontology(Graph().parse(FILE))
+def get_ontology(language: str) -> Ontology:
+    return Ontology(Graph().parse(FILE), language)

@@ -109,7 +109,7 @@ def test_team_answer_reaches_the_owner(customer, browser_client, log_in_to_chat,
     assert owner.get("/chat/state").json()["tickets"][0]["status"] == "open"
     resolve(customer, team, number)
     ticket = owner.get("/chat/state").json()["tickets"][0]
-    assert ticket == {"id": number, "status": "resolved", "question": NO_ANSWER, "history": [],
+    assert ticket == {"id": number, "status": "resolved", "language": "pt", "question": NO_ANSWER, "history": [],
                        "team_answer": "Não vendemos.", "answer_edited_at": None}
     assert another.get("/chat/state").json() == {"logged_in": True, "tickets": [], "orders": []}
     assert visitor.get("/chat/state").json() == {"logged_in": False, "tickets": [], "orders": []}
@@ -211,7 +211,7 @@ def test_notification_through_n8n(browser_client, monkeypatch, live):
     assert r.json()["ticket"] and "segredo" not in r.text
     assert ask_question(browser, NO_ANSWER, 2).json()["ticket"] == r.json()["ticket"]
     assert sent == [({"X-Webhook-Key": "segredo-do-webhook"},
-                         {"event_id": event(2), "message": NO_ANSWER, "customer_pass": ""})]
+                         {"event_id": event(2), "message": NO_ANSWER, "language": "pt", "customer_pass": ""})]
 
 
 def test_email_on_close_and_reopen(customer, browser_client, log_in_to_chat, team, monkeypatch):
@@ -226,7 +226,7 @@ def test_email_on_close_and_reopen(customer, browser_client, log_in_to_chat, tea
     route = f"/chat/tickets/{number}/reopen"
     assert browser.post(route, json={"comment": "E fogão?"}).status_code == 200
     assert browser.post(route, json={"comment": "E fogão?"}).status_code == 409  # a refused one sends no email
-    assert [c["subject"] for _, c in sent] == [f"Chamado nº {number} encerrado", f"Chamado nº {number} reaberto"]
+    assert [c["subject"] for _, c in sent] == [f"Ticket #{number} closed", f"Ticket #{number} reopened"]
     assert {url for url, _ in sent} == {"http://n8n.example/ticket"}
     closed, reopened = (c["text"] for _, c in sent)
     assert NO_ANSWER in closed and "Não vendemos." in closed and "/team" not in closed

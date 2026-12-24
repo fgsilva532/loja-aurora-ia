@@ -1,15 +1,17 @@
-"""Chooses the minimum search score for the active embeddings model. Run: python -m store_ai.calibrate
+"""Chooses the minimum search score for the active embeddings model. Run: python -m store_ai.calibrate [pt|en]
 
 Uses only the "dev" and "busca_dev" groups; the test groups are reserved for measuring the result.
-The score comes from a calculation over the search, without the LLM. The one for qwen3-embedding was chosen with
+The score comes from a calculation over the search, without the LLM. The Portuguese one for qwen3-embedding was chosen with
 the LLM included, in evaluate_search, because the LLM also refuses some of the questions that have no answer.
 """
 
 import json
+import sys
 
 from .evaluate import read
 from .search import MIN_SCORES, Searcher, get_searcher
 from .config import get_settings
+from .languages import PACKS
 
 
 def choose_score(searcher: Searcher, cases: list[dict]) -> float:
@@ -29,14 +31,14 @@ def choose_score(searcher: Searcher, cases: list[dict]) -> float:
 
 
 def main() -> None:
-    modelo = get_settings().embeddings_id
-    score = choose_score(get_searcher(), [
-        c for name in ("casos.jsonl", "casos_busca.jsonl") for c in read(name) if c["grupo"] in ("dev", "busca_dev")])
-    scores = json.loads(MIN_SCORES.read_text(encoding="utf-8"))
-    previous = scores.get(modelo)
-    scores[modelo] = score
+    model, scores = get_settings().embeddings_id, json.loads(MIN_SCORES.read_text(encoding="utf-8"))
+    for language in sys.argv[1:] or PACKS:
+        score = choose_score(get_searcher(language), [
+            c for name in ("casos.jsonl", "casos_busca.jsonl") for c in read(name, language) if c["grupo"] in ("dev", "busca_dev")])
+        previous = scores.setdefault(model, {}).get(language)
+        scores[model][language] = score
+        print(f"{model} ({language}): minimum score {score} (before: {previous})")
     MIN_SCORES.write_text(json.dumps(scores, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"{modelo}: minimum score {score} (before: {previous})")
 
 
 if __name__ == "__main__":

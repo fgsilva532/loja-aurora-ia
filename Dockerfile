@@ -10,7 +10,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --root-user-action=ignore -r requirements.txt
 
 COPY store_ai store_ai
-COPY documentos documentos
+COPY documents documents
 COPY ontologia ontologia
 COPY prompts prompts
 COPY avaliacao avaliacao

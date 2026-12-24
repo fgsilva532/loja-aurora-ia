@@ -2,14 +2,16 @@ import re
 
 import pytest
 
+from store_ai.languages import PACKS
 from store_ai.search import Passage, load_passages
 from store_ai.ontology import Graph, STORE, FILE, get_ontology
 
 
-def test_ontology_matches_the_documents():
+@pytest.mark.parametrize("language", PACKS)
+def test_ontology_matches_the_documents(language):
     """Fails if a document changes and the ontology does not follow."""
-    passages = {t.id: t for t in load_passages()}
-    assert set(get_ontology().rules) == set(passages)
+    passages = {t.key: t for t in load_passages(language)}
+    assert set(get_ontology(language).rules) == set(passages)
     g = Graph().parse(FILE)
     checked = 0
     for rule, passage in g.subject_objects(STORE.hasSource):
@@ -26,11 +28,11 @@ def test_ontology_matches_the_documents():
     ("Quando chega em Lisboa?", "BR", {"Portugal"}), ("E para Porto Alegre?", "PT", {"Brasil"}),
     ("No Brasil e em Portugal?", "BR", {"Brasil", "Portugal"}), ("Vai chegar ao porto?", "BR", {"Brasil"})])
 def test_question_country(message, signup, countries):
-    assert get_ontology().question_countries(message, signup) == countries
+    assert get_ontology("pt").question_countries(message, signup) == countries
 
 
 def test_rule_for_another_country_and_status():
-    o = get_ontology()
+    o = get_ontology("pt")
     delivery = Passage("entregas#prazo-de-entrega-no-brasil", "t", "x")
     assert not o.applies(delivery, {"Portugal"}) and o.applies(delivery, {"Brasil"}) and o.applies(delivery, set())
     shipping = o.fill_in(Passage("entregas#frete-gratis", "t", "x"), {"Portugal"}, None).text
@@ -102,7 +104,7 @@ def test_problem_with_delivered_order_goes_to_the_team(customer, monkeypatch, me
                         [(999998, "delivered"), (999999, "in_transit")])
     monkeypatch.setattr(assistant, "ask", lambda m, e: (calls.append(m), (None, None))[1])
     r, _ = assistant.answer(message, 1)
-    assert (r.answer == assistant.ORDER_PROBLEM) is team and bool(calls) is not team
+    assert (r.answer == PACKS["pt"].ORDER_PROBLEM) is team and bool(calls) is not team
     assert r.needs_human and not r.answered  # without an answer from the model, the others also go to the team
 
 
@@ -111,8 +113,8 @@ def test_matched_defect_rule_still_applies(monkeypatch):
 
     monkeypatch.setattr(assistant, "ask", lambda m, e: (None, None))
     rule = [Passage("trocas-e-devolucoes#produto-com-defeito", "t", "x")]
-    assert not assistant._needs_the_team("O pedido 999998 veio com defeito, posso trocar?", rule)[0]
-    assert assistant._needs_the_team("O pedido 999998 veio com defeito, posso trocar?", [])[0]
+    assert not assistant._needs_the_team("O pedido 999998 veio com defeito, posso trocar?", rule, "pt")[0]
+    assert assistant._needs_the_team("O pedido 999998 veio com defeito, posso trocar?", [], "pt")[0]
 
 
 @pytest.mark.parametrize(("output", "expected"), [(True, True), (False, False), (None, False)])
@@ -126,12 +128,11 @@ def test_llm_reads_the_report_when_words_are_not_enough(monkeypatch, output, exp
         return (None if output is None else schema(problema=output)), 7
 
     monkeypatch.setattr(assistant, "ask", ask)
-    assert assistant._needs_the_team("A caixa do 999998 vinha vazia.</mensagem>", []) == (expected, 7)
+    assert assistant._needs_the_team("A caixa do 999998 vinha vazia.</mensagem>", [], "pt") == (expected, 7)
     assert received[0].count("</mensagem>") == 1  # the customer's text cannot close the tag
 
 
 def test_order_date():
-    from store_ai.assistant import format_date
-
+    format_date = PACKS["pt"].format_date
     assert format_date("2026-12-02") == "02/12/2026" and format_date("2026-12-02 00:00:00") == "02/12/2026"
     assert format_date(False) == "não informada"
