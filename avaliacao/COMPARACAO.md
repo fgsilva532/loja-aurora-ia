@@ -119,17 +119,27 @@ Para repetir: `python -m loja_ia.avaliar_busca PASTA_DE_SAIDA ajuste` e depois `
 
 ## Pedido já entregue
 
-Medida em 23/12/2026 no mesmo notebook, com `gemma4:e2b`, a ontologia ligada e uma rodada. A versão anterior copiava uma nota da ontologia: "não é possível acompanhar a entrega". A nova diz que o pedido já foi entregue e o que fazer se ele não chegou.
+Medida em 23 e 24/12/2026 no mesmo notebook, com `gemma4:e2b`, a ontologia ligada e uma rodada por versão. Antes, o assistente copiava uma nota da ontologia: "não é possível acompanhar a entrega". Agora, ele diz que o pedido já foi entregue. Se o cliente conta que algo deu errado, a mensagem vai direto para a equipe.
 
-| Perguntas reservadas (`entregue_teste`) | Antes | Depois |
+**1. A orientação (dez perguntas reservadas)**
+
+| | Antes | Depois |
 |---|---|---|
 | Sobre a entrega: diz que já foi entregue e orienta a falar com a equipe | 0 de 8 | 7 de 8 |
 | Cancelar e devolver: resposta certa | 2 de 2 | 2 de 2 |
 
-- **Como a versão foi escolhida:** três versões e uma variante, medidas só no `entregue_dev`. As perguntas da primeira conferência já tinham sido vistas e passaram para o ajuste. As dez reservadas foram escritas depois.
-- **O resto não muda:** dos 520 textos que o modelo receberia, só mudaram 34, todos sobre pedidos entregues.
-- **O que piorou:** "Diz que o 900003 foi entregue, mas aqui não chegou nada" e "A camisa do pedido 900003 veio rasgada" antes iam direto para a equipe. Agora, a resposta orienta a falar com a equipe, e o chamado só abre quando o cliente pede.
-- **O que já falhava e continua:** "Quero mandar de volta o pedido 900013" recebe a regra de cancelamento. Antes, a resposta ainda citava a devolução; agora, não.
+**2. O encaminhamento direto (perguntas reservadas, um grupo novo por tentativa)**
+
+| | Só orientação | Lista de palavras | Palavras e leitura pelo LLM |
+|---|---|---|---|
+| Problemas que foram para a equipe, 1º grupo | 0 de 8 | 4 de 8 | passou para o ajuste |
+| Problemas que foram para a equipe, 2º grupo (`entregue_teste3`) | 0 de 8 | não medida | 7 de 8 |
+| Outras perguntas enviadas para a equipe sem precisar | 0 de 12 | 0 de 4 | 0 de 8 |
+
+- **Por que duas etapas:** a lista de palavras responde em menos de 1 segundo, mas não conhece todos os jeitos de contar um problema. O LLM lê o que ela não reconhece e leva de 2 a 3 segundos. O texto que ele segue está em `prompts/problema_v1.md`.
+- **O que ainda escapa:** "O pedido 900003 deve ter ido para o meu endereço antigo" só recebe a orientação de falar com a equipe.
+- **Falhas que já existiam:** "Quero mandar de volta o pedido 900013" recebe a regra de cancelamento, e "Onde baixo a nota do pedido 900003?" não fala da nota fiscal.
+- **Regra seguida:** toda pergunta reservada que já foi vista passa para o ajuste (`entregue_dev`). O grupo `entregue_teste3` também já foi usado: um novo ajuste pede perguntas novas.
 - **Limites:** as perguntas e a leitura das respostas são de quem fez o código.
 
 ## O que se aprendeu
