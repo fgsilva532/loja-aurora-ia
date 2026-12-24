@@ -81,3 +81,33 @@ def test_pedido_entregue_orienta_e_nao_fala_de_rastreio(cliente, monkeypatch):
             assert ("entregas#rastreamento" in recebidos[0]) is not entregue
             assert ("Entrega prevista" in recebidos[0]) is not entregue
             assert recebidos[0].count("<trecho id") == 1 or not entregue  # nada de nota fiscal ou cancelamento junto
+
+
+@pytest.mark.parametrize(("mensagem", "equipe"), [
+    ("Consta como entregue, mas não recebi o pedido 999998.", True),
+    ("Diz que o 999998 foi entregue, mas aqui não chegou nada.", True),
+    ("A camisa do pedido 999998 veio rasgada.", True), ("A encomenda 999998 perdeu-se?", True),
+    ("Onde está o pedido 999998?", False), ("Não recebi a nota fiscal do pedido 999998.", False),
+    ("Quero cancelar o pedido 999998.", False), ("Não recebi o pedido 999999.", False)])
+def test_problema_com_pedido_entregue_vai_para_a_equipe(cliente, monkeypatch, mensagem, equipe):
+    from loja_ia import assistente
+    from loja_ia.banco import conectar
+    from loja_ia.config import obter_config
+
+    chamadas = []
+    with conectar(obter_config().banco) as con:
+        con.executemany("INSERT INTO pedidos (pedido_id, cliente_id, data, categoria, valor, status, entrega_prevista)"
+                        " VALUES (?, 1, '2026-11-20', 'Roupas', 10, ?, '2026-11-27')",
+                        [(999998, "entregue"), (999999, "em transporte")])
+    monkeypatch.setattr(assistente, "consultar", lambda m, e: (chamadas.append(m), (None, None))[1])
+    r, _ = assistente.responder(mensagem, 1)
+    assert (r.resposta == assistente.PEDIDO_COM_PROBLEMA) is equipe and bool(chamadas) is not equipe
+    assert r.precisa_humano and not r.respondida  # sem resposta do modelo, os outros também vão para a equipe
+
+
+def test_regra_de_defeito_encontrada_continua_valendo():
+    from loja_ia.assistente import _precisa_da_equipe
+
+    regra = [Trecho("trocas-e-devolucoes#produto-com-defeito", "t", "x")]
+    assert not _precisa_da_equipe("O pedido 999998 veio com defeito, posso trocar?", regra)
+    assert _precisa_da_equipe("O pedido 999998 veio com defeito, posso trocar?", [])
