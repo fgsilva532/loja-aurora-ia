@@ -70,7 +70,7 @@ SO_ANTES_DA_ENTREGA = {"entregas#rastreamento", "entregas#prazo-de-entrega-no-br
 
 def _data(iso: str) -> str:
     """2026-12-02 vira 02/12/2026, porque o modelo copia a data como a recebe."""
-    return f"{date.fromisoformat(str(iso)[:10]):%d/%m/%Y}"
+    return f"{date.fromisoformat(str(iso)[:10]):%d/%m/%Y}" if iso else "não informada"  # o Odoo aceita data vazia
 
 
 def _trecho_do_pedido(p: dict) -> Trecho:
