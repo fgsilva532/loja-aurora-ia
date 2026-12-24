@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 PYTHON=${PYTHON:-.venv/bin/python}
 umask 077  # os arquivos criados aqui têm senhas
 
-[ -f dados/loja.db ] || { echo "Faltam os dados. Rode antes: $PYTHON -m loja_ia.preparar"; exit 1; }
+[ -f dados/loja.db ] || { echo "Faltam os dados. Rode antes: $PYTHON -m store_ai.setup"; exit 1; }
 if [ ! -f odoo/.env ]; then
   { echo "ODOO_BANCO_SENHA=$(openssl rand -hex 24)"; echo "ODOO_ADMIN_SENHA=$(openssl rand -hex 8)"; } > odoo/.env
 fi
@@ -16,7 +16,7 @@ compor() { docker compose --env-file odoo/.env -f odoo/compose.yaml "$@"; }
 
 pasta=$(mktemp -d)
 trap 'rm -rf "$pasta"' EXIT
-"$PYTHON" -m loja_ia.odoo exportar "$pasta"
+"$PYTHON" -m store_ai.odoo exportar "$pasta"
 criar=nao
 if [ "${1:-}" = "--nova-chave" ] || ! grep -qE '^ODOO_API_KEY=.+' .env; then criar=sim; fi
 
@@ -35,7 +35,7 @@ docker exec -u root "$trabalho" chown -R odoo /tmp/loja
 docker exec -i -e CRIAR_CHAVE="$criar" --env-file odoo/.env "$trabalho" \
   /entrypoint.sh odoo shell -d loja_aurora --no-http --log-level=warn < odoo/preparar.py
 if [ "$criar" = sim ]; then
-  docker exec "$trabalho" cat /tmp/loja/chave | "$PYTHON" -m loja_ia.odoo guardar-chave
+  docker exec "$trabalho" cat /tmp/loja/chave | "$PYTHON" -m store_ai.odoo guardar-chave
 fi
 docker rm -f "$trabalho" >/dev/null
 

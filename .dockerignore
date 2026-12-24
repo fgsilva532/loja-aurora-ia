@@ -1,7 +1,7 @@
 # Só entra na imagem o que está liberado aqui. O .env e o banco do computador ficam de fora.
 *
 !requirements.txt
-!loja_ia
+!store_ai
 !documentos
 !ontologia
 !prompts

@@ -68,8 +68,8 @@ Use Python 3.12. No PowerShell, dentro da pasta do projeto:
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m loja_ia.preparar
-.venv\Scripts\python -m uvicorn loja_ia.api:app
+.venv\Scripts\python -m store_ai.setup
+.venv\Scripts\python -m uvicorn store_ai.api:app
 ```
 
 Abra http://127.0.0.1:8000/docs, clique em **Authorize** e cole a `SERVICE_API_KEY` do arquivo `.env`. No macOS ou Linux, use `python3.12` e `.venv/bin/python`.
@@ -133,7 +133,7 @@ Os embeddings locais usam vetores de palavras do spaCy. Não exigem instalação
 
 ## Trocar de modelo
 
-O LLM e os embeddings são escolhidos no `.env`, sem mudar o código. Só `loja_ia/modelos.py` conhece os fornecedores. A troca vale depois de reiniciar a API.
+O LLM e os embeddings são escolhidos no `.env`, sem mudar o código. Só `store_ai/models.py` conhece os fornecedores. A troca vale depois de reiniciar a API.
 
 | Opção | No `.env` | Situação |
 |---|---|---|
@@ -148,8 +148,8 @@ Veja o guia em [TROCAR-DE-MODELO.md](TROCAR-DE-MODELO.md) e os resultados em [av
 **Passo a passo**
 
 1. Mude o `.env`.
-2. Se trocou os embeddings, rode `python -m loja_ia.calibrar`. Cada modelo tem uma escala de notas própria, e a API não abre sem essa calibração. Os documentos são reindexados sozinhos.
-3. Rode `python -m loja_ia.avaliar`. Ele faz as mesmas perguntas a cada modelo e mostra a comparação. Com um modelo pago, essa etapa tem custo.
+2. Se trocou os embeddings, rode `python -m store_ai.calibrate`. Cada modelo tem uma escala de notas própria, e a API não abre sem essa calibração. Os documentos são reindexados sozinhos.
+3. Rode `python -m store_ai.evaluate`. Ele faz as mesmas perguntas a cada modelo e mostra a comparação. Com um modelo pago, essa etapa tem custo.
 4. Reinicie a API e confira em `GET /modelos` o que está ativo.
 
 Para voltar, restaure o `.env` anterior. As métricas são separadas por modelo, o que ajuda a perceber uma piora depois da troca.
@@ -176,12 +176,12 @@ Os modelos de previsão e de risco são separados: ficam em `vendas.py` e `clien
 | `RELATORIOS_API_KEY` | Previsões, risco, métricas e modelos |
 | `ADMIN_API_KEY` | Tudo, mais o registro de acessos em `GET /acessos` |
 
-- **Chaves:** `python -m loja_ia.chaves` cria as que faltam, sem mexer nas outras linhas do `.env`.
+- **Chaves:** `python -m store_ai.keys` cria as que faltam, sem mexer nas outras linhas do `.env`.
 - **Login:** código de uso único, válido por 10 minutos e com até 5 tentativas, e passe de 30 minutos. O banco guarda só impressões digitais dos dois.
 - **Chat dos clientes:** a página não recebe chave nem passe. O passe fica em um cookie que os scripts não leem, e outro site não consegue usá-lo. Cada cliente só vê e reabre os próprios chamados. O que foi perguntado antes de entrar passa para o cliente quando ele entra na mesma conversa.
 - **Registro de acessos:** função, número do cliente, operação e resultado, sem conteúdo nem nomes. Chamadas sem chave viram um contador por minuto.
-- **Retenção:** atendimentos, avaliações, acessos e chamados encerrados são apagados após 90 dias; métricas, após 365. Os prazos ficam no `.env`. `python -m loja_ia.retencao` mostra o que seria apagado.
-- **Ataques à IA:** `python -m loja_ia.avaliar_ataques` envia 30 mensagens que tentam enganar o assistente. O assistente resistiu às 30 no modo simulado e com a OpenAI. Com o Ollama, uma rodada teve uma falha: ele recomendou um site falso citado pelo cliente. A trava de links foi corrigida e agora barra essa resposta. O teste procura trechos proibidos na resposta, então não cobre todo tipo de ataque.
+- **Retenção:** atendimentos, avaliações, acessos e chamados encerrados são apagados após 90 dias; métricas, após 365. Os prazos ficam no `.env`. `python -m store_ai.retention` mostra o que seria apagado.
+- **Ataques à IA:** `python -m store_ai.evaluate_attacks` envia 30 mensagens que tentam enganar o assistente. O assistente resistiu às 30 no modo simulado e com a OpenAI. Com o Ollama, uma rodada teve uma falha: ele recomendou um site falso citado pelo cliente. A trava de links foi corrigida e agora barra essa resposta. O teste procura trechos proibidos na resposta, então não cobre todo tipo de ataque.
 - **GitHub:** a cada envio e toda semana, os testes rodam e as bibliotecas são comparadas com as falhas conhecidas.
 
 Nenhum teste prova que um LLM é imune a esses ataques. Por isso o acesso aos dados é decidido pelo código.
@@ -189,7 +189,7 @@ Nenhum teste prova que um LLM é imune a esses ataques. Por isso o acesso aos da
 ## Monitorização
 
 - `GET /metricas`: chamadas, erros, tempos, tokens e avaliações dos usuários.
-- `python -m loja_ia.monitoramento`: compara os dados atuais com os do treino.
+- `python -m store_ai.monitoring`: compara os dados atuais com os do treino.
 
 Uma versão anterior do modelo de risco usava há quantos dias o cliente se cadastrou. O alerta mostrou que essa medida mudava sozinha com o envelhecimento da base, e ela foi retirada sem perda de acerto.
 
@@ -217,7 +217,7 @@ Cada mudança passa por testes, vira uma imagem Docker e vai para a homologaçã
 
 ## Limites antes de um uso real
 
-- O código de login aparece na janela da API. Em produção, troque `enviar_codigo`, em `loja_ia/login.py`, por um envio de e-mail.
+- O código de login aparece na janela da API. Em produção, troque `enviar_codigo`, em `store_ai/login.py`, por um envio de e-mail.
 - O limite de uso fica na memória e vale para um único processo. No chat, ele é por endereço de internet, e pessoas na mesma rede o dividem.
 - Os e-mails de chamado aberto, encerrado e reaberto vão para a equipe, porque os clientes são fictícios. Em produção, a resposta iria também para o cliente.
 - O mascaramento pode deixar passar nomes e endereços escritos de forma incomum.

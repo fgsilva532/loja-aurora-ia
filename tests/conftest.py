@@ -11,61 +11,61 @@ os.environ.update(SERVICE_API_KEY="chave-de-teste-1234567890", EQUIPE_API_KEY="c
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from loja_ia import acessos, api, busca, dados, login  # noqa: E402
-from loja_ia.banco import conectar  # noqa: E402
-from loja_ia.config import obter_config  # noqa: E402
+from store_ai import access_log, api, search, sample_data, login  # noqa: E402
+from store_ai.database import connect  # noqa: E402
+from store_ai.config import get_settings  # noqa: E402
 
-CABECALHO = {"X-API-Key": "chave-de-teste-1234567890"}
+HEADERS = {"X-API-Key": "chave-de-teste-1234567890"}
 
 
 @pytest.fixture(scope="session")
-def tabelas():
-    return dados.gerar(n_clientes=600)
+def tables():
+    return sample_data.generate(n_customers=600)
 
 
 @pytest.fixture(autouse=True)
-def nota_fixa(tmp_path, monkeypatch):
-    """Os testes conferem as regras, e não a calibração, que muda com as perguntas de avaliação."""
-    arquivo = tmp_path / "notas.json"
-    arquivo.write_text('{"local": 0.42}', encoding="utf-8")
-    monkeypatch.setattr(busca, "NOTAS_MINIMAS", arquivo)
+def fixed_score(tmp_path, monkeypatch):
+    """The tests check the rules, not the calibration, which changes with the evaluation questions."""
+    file = tmp_path / "notas.json"
+    file.write_text('{"local": 0.42}', encoding="utf-8")
+    monkeypatch.setattr(search, "MIN_SCORES", file)
 
 
 @pytest.fixture
-def cliente(tabelas, tmp_path, monkeypatch):
-    monkeypatch.setattr(obter_config(), "banco", tmp_path / "loja.db")
-    with conectar(tmp_path / "loja.db") as con:
-        for nome, tabela in zip(("clientes", "pedidos"), tabelas):
-            tabela.to_sql(nome, con, index=False)
-    acessos.chamadas.clear()
-    with TestClient(api.app, headers=CABECALHO) as c:
+def customer(tables, tmp_path, monkeypatch):
+    monkeypatch.setattr(get_settings(), "banco", tmp_path / "loja.db")
+    with connect(tmp_path / "loja.db") as con:
+        for name, table in zip(("clientes", "pedidos"), tables):
+            table.to_sql(name, con, index=False)
+    access_log.calls.clear()
+    with TestClient(api.app, headers=HEADERS) as c:
         yield c
 
 
 @pytest.fixture
-def relatorios(cliente):
+def reports(customer):
     return {"X-API-Key": "chave-de-relatorios-1234567890"}
 
 
 @pytest.fixture
-def equipe(cliente):
+def team(customer):
     return {"X-API-Key": "chave-da-equipe-1234567890"}
 
 
 @pytest.fixture
-def admin(cliente):
+def admin(customer):
     return {"X-API-Key": "chave-de-admin-1234567890"}
 
 
 @pytest.fixture
-def entrar(cliente, monkeypatch):
-    """Faz o login completo de um cliente e devolve o cabeçalho com o passe."""
-    codigos = {}
-    monkeypatch.setattr(login, "enviar_codigo", codigos.__setitem__)
+def log_in(customer, monkeypatch):
+    """Goes through a customer's full login and returns the header with the pass."""
+    codes = {}
+    monkeypatch.setattr(login, "send_code", codes.__setitem__)
 
-    def _entrar(cliente_id: int) -> dict[str, str]:
+    def _login(cliente_id: int) -> dict[str, str]:
         email = f"cliente{cliente_id}@example.com"
-        assert cliente.post("/login/codigo", json={"email": email}).status_code == 202
-        r = cliente.post("/login", json={"email": email, "codigo": codigos[cliente_id]})
+        assert customer.post("/login/codigo", json={"email": email}).status_code == 202
+        r = customer.post("/login", json={"email": email, "codigo": codes[cliente_id]})
         return {"X-Cliente-Passe": r.json()["passe"]}
-    return _entrar
+    return _login

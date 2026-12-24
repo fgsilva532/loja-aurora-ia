@@ -84,7 +84,7 @@ O salto no dev era enganoso: parte dos sinônimos veio daquelas mesmas perguntas
 - **Limites:** são 40 perguntas, escritas pelo autor do código e pensadas para o que a ontologia faz. O grupo onto_teste já era conhecido quando a versão atual foi escolhida; onto_teste2 é a conferência independente, medida em duas rodadas com as mesmas notas de país.
 - **Status:** as respostas foram lidas e julgadas por quem fez o código, sabendo quais usavam a ontologia. "Certa" significa dizer se a ação vale para aquele pedido. Uma resposta que só repete a regra geral não conta. Mesmo entre as certas, a resposta às vezes omite o passo seguinte, como pedir a devolução.
 
-Para repetir: `python -m loja_ia.avaliar_ontologia PASTA_DE_SAIDA onto_teste2`.
+Para repetir: `python -m store_ai.evaluate_ontology PASTA_DE_SAIDA onto_teste2`.
 
 ## Perguntas de exemplo e conferência pelo LLM
 
@@ -115,7 +115,7 @@ As 120 perguntas novas (`casos_busca.jsonl`) foram escritas antes de medir: 48 p
 - **Limites:** o autor das perguntas também fez o código. As tabelas anteriores desta página usam a busca sem exemplos.
 - **Modo simulado:** sem um LLM para recusar, ele agora responde a 2 das 6 perguntas sem resposta do teste_novo.
 
-Para repetir: `python -m loja_ia.avaliar_busca PASTA_DE_SAIDA ajuste` e depois `prova`.
+Para repetir: `python -m store_ai.evaluate_search PASTA_DE_SAIDA ajuste` e depois `prova`.
 
 ## Pedido já entregue
 

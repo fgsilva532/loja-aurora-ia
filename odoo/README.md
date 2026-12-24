@@ -11,7 +11,7 @@ Equipe da loja > telas do Odoo > muda o status
 
 ## Instalar
 
-É preciso ter o Docker e já ter rodado `python -m loja_ia.preparar`. No Ubuntu (WSL), dentro da pasta do projeto:
+É preciso ter o Docker e já ter rodado `python -m store_ai.setup`. No Ubuntu (WSL), dentro da pasta do projeto:
 
 ```bash
 bash odoo/instalar.sh
@@ -45,7 +45,7 @@ O aviso vale para os 5 últimos pedidos pelos quais o cliente perguntou, enquant
 | `preparar.py` | Roda dentro do Odoo e cria clientes, pedidos e a chave |
 | `addons/loja_aurora/` | Módulo do Odoo: o campo de status, as telas e a consulta que o assistente pode ler |
 
-Do lado do assistente, a consulta fica em `loja_ia/odoo.py` e usa a [API JSON-2](https://www.odoo.com/documentation/19.0/developer/reference/external_api.html) do Odoo.
+Do lado do assistente, a consulta fica em `store_ai/odoo.py` e usa a [API JSON-2](https://www.odoo.com/documentation/19.0/developer/reference/external_api.html) do Odoo.
 
 ## Segurança
 

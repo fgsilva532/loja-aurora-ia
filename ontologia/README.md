@@ -21,6 +21,6 @@ Exemplo: o pedido A é de um cliente do Brasil e foi pago com cartão. O racioci
 
 ## Como o assistente a usa
 
-`loja_ia/ontologia.py` consulta o país e o status exigidos por cada regra. As outras formas de dizer das ações ficam no arquivo como documentação, mas não entram na busca, porque não ajudaram nas perguntas de teste. A comparação está em [avaliacao/COMPARACAO.md](../avaliacao/COMPARACAO.md#ontologia).
+`store_ai/ontology.py` consulta o país e o status exigidos por cada regra. As outras formas de dizer das ações ficam no arquivo como documentação, mas não entram na busca, porque não ajudaram nas perguntas de teste. A comparação está em [avaliacao/COMPARACAO.md](../avaliacao/COMPARACAO.md#ontologia).
 
 As conclusões do raciocinador servem para explorar o mapa no Protégé. O assistente lê as regras diretamente, sem raciocinador.
