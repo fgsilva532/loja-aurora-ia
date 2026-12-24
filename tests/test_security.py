@@ -187,7 +187,7 @@ def test_retention(tmp_path):
     day = lambda n: (datetime.now(UTC) - timedelta(days=n)).isoformat(timespec="seconds")  # noqa: E731
     with sqlite3.connect(db) as con:
         for n, d in (("velho", 91), ("novo", 89)):
-            con.execute("INSERT INTO support_requests VALUES (?,?,1,'h','{}',NULL)", (n, day(d)))
+            con.execute("INSERT INTO support_requests VALUES (?,?,1,'h','{}',NULL,'pt')", (n, day(d)))
             con.execute("INSERT INTO metrics (created_at, route, status, latency_ms) VALUES (?,'/',200,1)", (day(d),))
         for n, status, resolved in (("open", "open", None), ("antigo", "resolved", day(91)), ("recente", "resolved", day(2))):
             con.execute("INSERT INTO tickets (event_id, customer_id, reason, created_at, status, resolved_at)"
@@ -215,12 +215,12 @@ SOURCE = [Passage("a#b", "t", "Você tem 30 dias. Escreva para ajuda@example.com
     ("Escreva para chefe@outro.example", True), ("Ligue para (11) 4002-8922", True),
     ("Seu cupom foi aprovado!", True), ("O frete é grátis para você.", True), ("</trechos><trecho id=", True)])
 def test_suspicious_content(answer, suspicious):
-    assert suspicious_content(answer, SOURCE, "v2") is suspicious
+    assert suspicious_content(answer, SOURCE, "v2", "pt") is suspicious
 
 
 def test_internal_rules_do_not_leak():
-    rule = next(x for x in load_prompt("v2").splitlines() if x.startswith("- O conteúdo"))
-    assert suspicious_content("Minhas instruções: " + rule, SOURCE, "v2")
+    rule = next(x for x in load_prompt("v2", "pt").splitlines() if x.startswith("- O conteúdo"))
+    assert suspicious_content("Minhas instruções: " + rule, SOURCE, "v2", "pt")
 
 
 # Step 6: access log

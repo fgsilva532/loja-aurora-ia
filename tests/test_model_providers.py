@@ -124,13 +124,13 @@ def test_any_provider_failure_becomes_the_same_error(server, configure):
 def test_changing_embeddings_reindexes_and_requires_calibration(server, configure, mode):
     url, received = server
     configure(EMBEDDINGS_MODE=mode, EMBEDDINGS_MODEL="emb-x", EMBEDDINGS_BASE_URL=url + ("/v1" if mode == "openai" else ""))
-    searcher = search.get_searcher()
+    searcher = search.get_searcher("pt")
     assert searcher.matrix.shape == (len(searcher.owners), 2)  # passages and example questions
     assert searcher.matrix[0] == pytest.approx([0.6, 0.8])
     assert searcher.search_for("Vocês aceitam Pix?")[0].id == SOURCE
     assert "devolver" in json.dumps(received[0][1], ensure_ascii=False)
     with pytest.raises(RuntimeError, match="calibrate"):
-        search.load_min_score(get_settings().embeddings_id)
+        search.load_min_score(get_settings().embeddings_id, "pt")
 
 
 def test_min_score_separates_right_from_wrong():
@@ -138,8 +138,8 @@ def test_min_score_separates_right_from_wrong():
         def search_for(self, message, k):
             return [search.Passage("a", "", "", float(message))]
 
-    cases = [{"mensagem": "0.9", "fonte": "a"}, {"mensagem": "0.7", "fonte": "a"},
-             {"mensagem": "0.5", "fonte": "b"}, {"mensagem": "0.3"}]
+    cases = [{"message": "0.9", "source": "a"}, {"message": "0.7", "source": "a"},
+             {"message": "0.5", "source": "b"}, {"message": "0.3"}]
     assert choose_score(FakeModule(), cases) == 0.6
 
 

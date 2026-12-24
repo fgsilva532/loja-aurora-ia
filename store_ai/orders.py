@@ -7,8 +7,9 @@ import logging
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from .assistant import STATUS_NAMES, format_date, get_order
+from .assistant import get_order
 from .database import connect
+from .languages import DEFAULT, PACKS
 from .odoo import OrdersUnavailable
 
 log = logging.getLogger("store_ai")
@@ -22,25 +23,17 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="milliseconds")
 
 
-def track(db: Path, customer_id: int, order: dict) -> None:
-    """Stores the status the customer has just received. The previous notice loses its meaning."""
+def track(db: Path, customer_id: int, order: dict, language: str) -> None:
+    """Stores the status the customer has just received and the language. The previous notice loses its meaning."""
     with connect(db) as con:
-        con.execute("INSERT OR REPLACE INTO tracked_orders (customer_id, order_id, status, created_at)"
-                    " VALUES (?,?,?,?)", (customer_id, order["order_id"], order["status"], _now()))
-
-
-def _notice(order: dict) -> str:
-    if order["status"] == "delivered":
-        return (f"O pedido {order['order_id']} foi entregue."
-                " Se você não o recebeu ou se ele veio com problema, fale com a nossa equipe.")
-    return (f"O pedido {order['order_id']} agora está com status \"{STATUS_NAMES.get(order['status'], order['status'])}\"."
-            f" Entrega prevista para {format_date(order['expected_delivery'])}.")
+        con.execute("INSERT OR REPLACE INTO tracked_orders (customer_id, order_id, status, created_at, language)"
+                    " VALUES (?,?,?,?,?)", (customer_id, order["order_id"], order["status"], _now(), language))
 
 
 def changes(db: Path, customer_id: int) -> list[dict]:
     """Checks the tracked orders and returns the notices, oldest first."""
     with connect(db) as con:
-        rows = con.execute("SELECT order_id, status FROM tracked_orders WHERE customer_id = ?"
+        rows = con.execute("SELECT order_id, status, language FROM tracked_orders WHERE customer_id = ?"
                              " ORDER BY created_at DESC LIMIT ?", (customer_id, MAX_ORDERS)).fetchall()
     for row in rows:
         try:
@@ -54,9 +47,9 @@ def changes(db: Path, customer_id: int) -> list[dict]:
                 # The condition stops two open tabs from recording the same change twice.
                 con.execute("UPDATE tracked_orders SET status = ?, notice = ?, changed_at = ?"
                             " WHERE customer_id = ? AND order_id = ? AND status = ?",
-                            (order["status"], _notice(order), _now(), customer_id, row["order_id"], row["status"]))
+                            (order["status"], PACKS[row["language"] or DEFAULT].status_notice(order), _now(), customer_id, row["order_id"], row["status"]))
     limit = (datetime.now(UTC) - NOTICE_LIFETIME).isoformat(timespec="milliseconds")
     with connect(db) as con:
         return [dict(x) for x in con.execute(
-            "SELECT order_id, notice, changed_at FROM tracked_orders"
+            "SELECT order_id, notice, changed_at, language FROM tracked_orders"
             " WHERE customer_id = ? AND changed_at > ? ORDER BY changed_at", (customer_id, limit))]

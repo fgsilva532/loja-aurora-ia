@@ -145,7 +145,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ error: String($json.error?.status ?? $json.error?.httpCode) === '401' ? 'Código inválido ou vencido.' : 'Não foi possível entrar agora. Confira os dados e tente novamente.' }) }}",
+        "responseBody": "={{ JSON.stringify({ error: String($json.error?.status ?? $json.error?.httpCode) === '401' ? 'Invalid or expired code.' : 'Login is unavailable right now. Check the data and try again.' }) }}",
         "options": {
           "responseCode": "={{ String($json.error?.status ?? $json.error?.httpCode) === '401' ? 401 : 502 }}"
         }

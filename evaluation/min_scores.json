@@ -1,0 +1,14 @@
+{
+  "local": {
+    "pt": 0.479,
+    "en": 0.602
+  },
+  "ollama:bge-m3": {
+    "pt": 0.524,
+    "en": 0.524
+  },
+  "ollama:qwen3-embedding:0.6b": {
+    "pt": 0.387,
+    "en": 0.387
+  }
+}

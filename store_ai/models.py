@@ -31,14 +31,14 @@ class SimulatedModel(BaseChatModel):
         return "simulated"
 
     def _generate(self, messages: list, stop: Any = None, run_manager: Any = None, **kwargs: Any) -> ChatResult:
-        found = re.search(r'<trecho id="([^"]+)">(.*?)</trecho>', messages[-1].content, re.S)
-        output = {"resposta": unescape(found[2]).strip() if found else "",
-                 "fontes": [found[1]] if found else [], "respondida": bool(found)}
+        found = re.search(r'<(?:trecho|passage) id="([^"]+)">(.*?)</(?:trecho|passage)>', messages[-1].content, re.S)
+        output = (unescape(found[2]).strip() if found else "", [found[1]] if found else [], bool(found))
         return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(output)))])
 
     def with_structured_output(self, schema: Any, *, include_raw: bool = False, **kwargs: Any) -> Any:
         def convert(msg: AIMessage) -> Any:
-            value = schema.model_validate_json(msg.content)
+            # The fields come in the same order in every language: answer, sources, answered.
+            value = schema.model_validate(dict(zip(schema.model_fields, json.loads(msg.content))))
             return {"raw": msg, "parsed": value, "parsing_error": None} if include_raw else value
 
         return self | convert
@@ -74,11 +74,11 @@ def create_llm(cfg: Settings) -> BaseChatModel:
         raise RuntimeError(f"Install the package for provider '{cfg.llm_mode}'. Detail: {error}") from error
 
 
-def create_embeddings(cfg: Settings, corpus: list[str]) -> Embeddings:
+def create_embeddings(cfg: Settings, corpus: list[str], language: str) -> Embeddings:
     if cfg.embeddings_mode == "local":
         from .search import LocalEmbeddings
 
-        return LocalEmbeddings(corpus)
+        return LocalEmbeddings(corpus, language)
     from langchain.embeddings import init_embeddings
 
     options: dict[str, Any] = {}

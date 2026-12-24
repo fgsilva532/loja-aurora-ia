@@ -1,0 +1,739 @@
+@prefix : <https://example.org/loja-aurora#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/loja-aurora> a owl:Ontology ;
+    rdfs:label "Ontologia da Loja Aurora"@pt, "Loja Aurora ontology"@en ;
+    owl:versionInfo "0.4" ;
+    rdfs:comment "Mapa dos conceitos e regras da loja fictícia Loja Aurora. As regras vêm dos seis documentos de atendimento; os pedidos e clientes de exemplo são inventados."@pt, "Map of the concepts and rules of the fictional store Loja Aurora. The rules come from the six support documents; the example orders and customers are made up."@en .
+
+skos:altLabel a owl:AnnotationProperty .
+
+
+# ---------- Classes ----------
+
+:Customer a owl:Class ;
+    rdfs:label "Cliente"@pt, "Customer"@en ;
+    rdfs:comment "Pessoa que compra na loja. Na ontologia não entram nomes, documentos nem contatos."@pt, "Person who buys from the store. Names, documents and contacts are kept out of the ontology."@en .
+
+:Order a owl:Class ;
+    rdfs:label "Pedido"@pt, "Order"@en ;
+    rdfs:comment "Compra feita por um cliente."@pt, "Purchase made by a customer."@en .
+
+:Category a owl:Class ;
+    rdfs:label "Categoria de produto"@pt, "Product category"@en ;
+    rdfs:comment "Grupo de produtos vendido pela loja."@pt, "Group of products sold by the store."@en .
+
+:Country a owl:Class ;
+    rdfs:label "País"@pt, "Country"@en ;
+    rdfs:comment "País atendido pela loja. Algumas regras mudam conforme o país."@pt, "Country served by the store. Some rules change with the country."@en .
+
+:OrderStatus a owl:Class ;
+    rdfs:label "Status do pedido"@pt, "Order status"@en ;
+    rdfs:comment "Etapa em que o pedido está."@pt, "Stage the order is in."@en .
+
+:PaymentMethod a owl:Class ;
+    rdfs:label "Forma de pagamento"@pt, "Payment method"@en ;
+    rdfs:comment "Meio usado para pagar."@pt, "Means used to pay."@en .
+
+:Action a owl:Class ;
+    rdfs:label "Ação do cliente"@pt, "Customer action"@en ;
+    rdfs:comment "O que o cliente quer fazer ou saber."@pt, "What the customer wants to do or know."@en .
+
+:Rule a owl:Class ;
+    rdfs:label "Regra da loja"@pt, "Store rule"@en ;
+    rdfs:comment "Regra escrita em um dos documentos de atendimento."@pt, "Rule written in one of the support documents."@en .
+
+:DeadlineRule a owl:Class ;
+    rdfs:label "Regra de prazo"@pt, "Deadline rule"@en ;
+    rdfs:comment "Regra que tem um prazo em número."@pt, "Rule with a numeric deadline."@en ;
+    rdfs:subClassOf :Rule .
+
+:Passage a owl:Class ;
+    rdfs:label "Trecho de documento"@pt, "Document passage"@en ;
+    rdfs:comment "Seção de documento que o assistente cita como fonte."@pt, "Document section that the assistant cites as a source."@en .
+
+:Unit a owl:Class ;
+    rdfs:label "Unidade de tempo"@pt, "Time unit"@en ;
+    rdfs:comment "Unidade em que um prazo é contado."@pt, "Unit in which a deadline is counted."@en .
+
+:Event a owl:Class ;
+    rdfs:label "Evento"@pt, "Event"@en ;
+    rdfs:comment "Momento a partir do qual um prazo começa a contar."@pt, "Moment from which a deadline starts counting."@en .
+
+[] a owl:AllDisjointClasses ; owl:members ( :Customer :Order :Category :Country :OrderStatus :PaymentMethod :Action :Rule :Passage :Unit :Event ) .
+
+
+# ---------- Relations between concepts ----------
+
+:placesOrder a owl:ObjectProperty ;
+    rdfs:label "faz pedido"@pt, "places order"@en ;
+    rdfs:domain :Customer ;
+    rdfs:range :Order ;
+    owl:inverseOf :placedBy .
+
+:placedBy a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "feito por"@pt, "placed by"@en ;
+    rdfs:domain :Order ;
+    rdfs:range :Customer .
+
+:livesIn a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "mora em"@pt, "lives in"@en ;
+    rdfs:domain :Customer ;
+    rdfs:range :Country .
+
+:hasStatus a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "tem status"@pt, "has status"@en ;
+    rdfs:domain :Order ;
+    rdfs:range :OrderStatus .
+
+:inCategory a owl:ObjectProperty ;
+    rdfs:label "é da categoria"@pt, "is in category"@en ;
+    rdfs:domain :Order ;
+    rdfs:range :Category .
+
+:paidWith a owl:ObjectProperty ;
+    rdfs:label "pago com"@pt, "paid with"@en ;
+    rdfs:domain :Order ;
+    rdfs:range :PaymentMethod .
+
+:acceptedIn a owl:ObjectProperty ;
+    rdfs:label "é aceita em"@pt, "is accepted in"@en ;
+    rdfs:domain :PaymentMethod ;
+    rdfs:range :Country .
+
+:appliesTo a owl:ObjectProperty ;
+    rdfs:label "vale para"@pt, "applies to"@en ;
+    rdfs:domain :Rule ;
+    rdfs:range :Country .
+
+:governs a owl:ObjectProperty ;
+    rdfs:label "regula"@pt, "governs"@en ;
+    rdfs:domain :Rule ;
+    rdfs:range :Action .
+
+:requiresStatus a owl:ObjectProperty ;
+    rdfs:label "exige status"@pt, "requires status"@en ;
+    rdfs:domain :Rule ;
+    rdfs:range :OrderStatus .
+
+:hasSource a owl:ObjectProperty ;
+    rdfs:label "tem fonte"@pt, "has source"@en ;
+    rdfs:domain :Rule ;
+    rdfs:range :Passage .
+
+:deadlineUnit a owl:ObjectProperty ;
+    rdfs:label "unidade do prazo"@pt, "deadline unit"@en ;
+    rdfs:domain :Rule ;
+    rdfs:range :Unit .
+
+:countedFrom a owl:ObjectProperty ;
+    rdfs:label "contado desde"@pt, "counted from"@en ;
+    rdfs:domain :Rule ;
+    rdfs:range :Event .
+
+:notToBeConfusedWith a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "não confundir com"@pt, "not to be confused with"@en ;
+    rdfs:comment "Liga ações parecidas que têm regras diferentes."@pt, "Links similar actions that have different rules."@en ;
+    rdfs:domain :Action ;
+    rdfs:range :Action .
+
+
+# ---------- Data ----------
+
+:minDeadline a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "prazo mínimo"@pt, "minimum deadline"@en ;
+    rdfs:domain :Rule ;
+    rdfs:range xsd:integer .
+
+:maxDeadline a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "prazo máximo"@pt, "maximum deadline"@en ;
+    rdfs:domain :Rule ;
+    rdfs:range xsd:integer .
+
+:amountAbove a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "valor acima de"@pt, "amount above"@en ;
+    rdfs:domain :Rule ;
+    rdfs:range xsd:decimal .
+
+:maxInstallments a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "máximo de parcelas"@pt, "maximum installments"@en ;
+    rdfs:domain :Rule ;
+    rdfs:range xsd:integer .
+
+:minInstallment a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "valor mínimo da parcela"@pt, "minimum installment amount"@en ;
+    rdfs:domain :Rule ;
+    rdfs:range xsd:decimal .
+
+:percentage a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "percentual"@pt, "percentage"@en ;
+    rdfs:domain :Rule ;
+    rdfs:range xsd:integer .
+
+:totalAmount a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "valor total"@pt, "total amount"@en ;
+    rdfs:domain :Order ;
+    rdfs:range xsd:decimal .
+
+:code a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "código"@pt, "code"@en ;
+    rdfs:comment "Como o status está gravado no sistema."@pt, "How the status is stored in the system."@en ;
+    rdfs:domain :OrderStatus ;
+    rdfs:range xsd:string .
+
+:passageId a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "id do trecho"@pt, "passage id"@en ;
+    rdfs:domain :Passage ;
+    rdfs:range xsd:string .
+
+
+# ---------- Countries, statuses, categories, payments, units and events ----------
+
+:Brazil a owl:NamedIndividual, :Country ;
+    rdfs:label "Brasil"@pt, "Brazil"@en ;
+    skos:altLabel "São Paulo"@pt, "Rio de Janeiro"@pt, "Belo Horizonte"@pt, "Brasília"@pt, "Salvador"@pt, "Recife"@pt, "Fortaleza"@pt, "Curitiba"@pt, "Porto Alegre"@pt .
+
+:Portugal a owl:NamedIndividual, :Country ;
+    rdfs:label "Portugal"@pt, "Portugal"@en ;
+    skos:altLabel "Lisboa"@pt, "Lisbon"@en, "Porto"@pt, "Braga"@pt, "Coimbra"@pt, "Faro"@pt .
+
+:AwaitingShipment a owl:NamedIndividual, :OrderStatus ;
+    rdfs:label "aguardando envio"@pt, "awaiting shipment"@en ;
+    :code "awaiting_shipment" ;
+    rdfs:comment "Existe nos documentos, mas ainda não aparece no banco de dados da demonstração."@pt, "Exists in the documents, but does not appear in the demo database yet."@en .
+
+:InTransit a owl:NamedIndividual, :OrderStatus ;
+    rdfs:label "em transporte"@pt, "in transit"@en ;
+    :code "in_transit" .
+
+:Delivered a owl:NamedIndividual, :OrderStatus ;
+    rdfs:label "entregue"@pt, "delivered"@en ;
+    :code "delivered" .
+
+:Footwear a owl:NamedIndividual, :Category ;
+    rdfs:label "Calçados"@pt, "Footwear"@en .
+
+:Clothing a owl:NamedIndividual, :Category ;
+    rdfs:label "Roupas"@pt, "Clothing"@en .
+
+:Accessories a owl:NamedIndividual, :Category ;
+    rdfs:label "Acessórios"@pt, "Accessories"@en .
+
+:CreditCard a owl:NamedIndividual, :PaymentMethod ;
+    rdfs:label "Cartão de crédito"@pt, "Credit card"@en ;
+    :acceptedIn :Brazil, :Portugal .
+
+:Pix a owl:NamedIndividual, :PaymentMethod ;
+    rdfs:label "Pix"@pt, "Pix"@en ;
+    :acceptedIn :Brazil .
+
+:Boleto a owl:NamedIndividual, :PaymentMethod ;
+    rdfs:label "Boleto"@pt, "Boleto"@en ;
+    :acceptedIn :Brazil .
+
+:MBWay a owl:NamedIndividual, :PaymentMethod ;
+    rdfs:label "MB Way"@pt, "MB Way"@en ;
+    :acceptedIn :Portugal .
+
+:Multibanco a owl:NamedIndividual, :PaymentMethod ;
+    rdfs:label "Multibanco"@pt, "Multibanco"@en ;
+    :acceptedIn :Portugal .
+
+:Minutes a owl:NamedIndividual, :Unit ;
+    rdfs:label "minutos"@pt, "minutes"@en .
+
+:Hours a owl:NamedIndividual, :Unit ;
+    rdfs:label "horas"@pt, "hours"@en .
+
+:Days a owl:NamedIndividual, :Unit ;
+    rdfs:label "dias"@pt, "days"@en .
+
+:BusinessDays a owl:NamedIndividual, :Unit ;
+    rdfs:label "dias úteis"@pt, "business days"@en .
+
+:CalendarDays a owl:NamedIndividual, :Unit ;
+    rdfs:label "dias corridos"@pt, "calendar days"@en .
+
+:Months a owl:NamedIndividual, :Unit ;
+    rdfs:label "meses"@pt, "months"@en .
+
+:PaymentApproval a owl:NamedIndividual, :Event ;
+    rdfs:label "aprovação do pagamento"@pt, "payment approval"@en .
+
+:Receipt a owl:NamedIndividual, :Event ;
+    rdfs:label "recebimento do produto"@pt, "product receipt"@en .
+
+:ArrivalAtWarehouse a owl:NamedIndividual, :Event ;
+    rdfs:label "chegada do produto devolvido ao centro de distribuição"@pt, "arrival of the returned product at the distribution center"@en .
+
+:EndOfDeliveryDeadline a owl:NamedIndividual, :Event ;
+    rdfs:label "fim do prazo de entrega"@pt, "end of the delivery deadline"@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers ( :Brazil :Portugal ) .
+[] a owl:AllDifferent ; owl:distinctMembers ( :AwaitingShipment :InTransit :Delivered ) .
+[] a owl:AllDifferent ; owl:distinctMembers ( :CreditCard :Pix :Boleto :MBWay :Multibanco ) .
+
+
+# ---------- Customer actions ----------
+
+:RecoverPassword a owl:NamedIndividual, :Action ;
+    rdfs:label "Recuperar senha"@pt, "Reset the password"@en ;
+    skos:altLabel "esqueci a senha"@pt, "forgot my password"@en .
+
+:ChangeAddress a owl:NamedIndividual, :Action ;
+    rdfs:label "Alterar endereço"@pt, "Change the address"@en ;
+    skos:altLabel "corrigir morada"@pt, "fix the address"@en, "mudar endereço"@pt, "different address"@en .
+
+:DeleteAccount a owl:NamedIndividual, :Action ;
+    rdfs:label "Excluir conta e dados"@pt, "Delete the account and data"@en ;
+    skos:altLabel "encerrar conta"@pt, "close account"@en .
+
+:TrackDelivery a owl:NamedIndividual, :Action ;
+    rdfs:label "Acompanhar a entrega"@pt, "Track the delivery"@en ;
+    skos:altLabel "rastrear pedido"@pt, "track order"@en .
+
+:CheckDeliveryTime a owl:NamedIndividual, :Action ;
+    rdfs:label "Saber o prazo de entrega"@pt, "Check the delivery time"@en ;
+    skos:altLabel "quando chega"@pt, "when does it arrive"@en .
+
+:GetFreeShipping a owl:NamedIndividual, :Action ;
+    rdfs:label "Obter frete grátis"@pt, "Get free shipping"@en ;
+    skos:altLabel "não pagar envio"@pt, "not pay for shipping"@en .
+
+:ReportDelay a owl:NamedIndividual, :Action ;
+    rdfs:label "Reclamar de atraso"@pt, "Report a delay"@en ;
+    skos:altLabel "nada chegou"@pt, "nothing arrived"@en .
+
+:ChoosePayment a owl:NamedIndividual, :Action ;
+    rdfs:label "Escolher a forma de pagamento"@pt, "Choose the payment method"@en .
+
+:PayInInstallments a owl:NamedIndividual, :Action ;
+    rdfs:label "Parcelar a compra"@pt, "Pay in installments"@en ;
+    skos:altLabel "dividir em prestações"@pt, "split the payment"@en .
+
+:RetryPayment a owl:NamedIndividual, :Action ;
+    rdfs:label "Tentar o pagamento outra vez"@pt, "Try the payment again"@en ;
+    skos:altLabel "compra não passou"@pt, "payment did not go through"@en .
+
+:GetInvoice a owl:NamedIndividual, :Action ;
+    rdfs:label "Obter a nota fiscal"@pt, "Get the invoice"@en ;
+    skos:altLabel "comprovante fiscal"@pt, "tax receipt"@en, "fatura"@pt, "bill"@en .
+
+:ChooseSize a owl:NamedIndividual, :Action ;
+    rdfs:label "Escolher o tamanho"@pt, "Choose the size"@en ;
+    skos:altLabel "número de sapato"@pt, "shoe number"@en .
+
+:CareForLeather a owl:NamedIndividual, :Action ;
+    rdfs:label "Cuidar de produto de couro"@pt, "Take care of a leather product"@en ;
+    skos:altLabel "limpar bota de couro"@pt, "clean leather boots"@en .
+
+:UseWarranty a owl:NamedIndividual, :Action ;
+    rdfs:label "Usar a garantia"@pt, "Use the warranty"@en .
+
+:UsePoints a owl:NamedIndividual, :Action ;
+    rdfs:label "Ganhar e usar pontos"@pt, "Earn and use points"@en .
+
+:CancelOrder a owl:NamedIndividual, :Action ;
+    rdfs:label "Cancelar o pedido"@pt, "Cancel the order"@en ;
+    skos:altLabel "mudei de ideia"@pt, "changed my mind"@en, "desistir da compra"@pt, "give up on the purchase"@en ;
+    :notToBeConfusedWith :ChangeAddress, :ReturnProduct .
+
+:GetRefund a owl:NamedIndividual, :Action ;
+    rdfs:label "Receber o reembolso"@pt, "Receive the refund"@en ;
+    skos:altLabel "estorno"@pt, "chargeback"@en, "dinheiro de volta"@pt, "money back"@en ;
+    :notToBeConfusedWith :UseStoreCredit .
+
+:UseStoreCredit a owl:NamedIndividual, :Action ;
+    rdfs:label "Receber em vale-compra"@pt, "Receive store credit"@en ;
+    skos:altLabel "crédito na loja"@pt, "credit at the store"@en .
+
+:ReturnProduct a owl:NamedIndividual, :Action ;
+    rdfs:label "Devolver o produto"@pt, "Return the product"@en .
+
+:ExchangeSizeOrColor a owl:NamedIndividual, :Action ;
+    rdfs:label "Trocar tamanho ou cor"@pt, "Exchange the size or color"@en ;
+    skos:altLabel "ficou apertado"@pt, "too tight"@en ;
+    :notToBeConfusedWith :ExchangeDefective .
+
+:ExchangeDefective a owl:NamedIndividual, :Action ;
+    rdfs:label "Trocar produto com defeito"@pt, "Exchange a defective product"@en ;
+    skos:altLabel "veio quebrado"@pt, "arrived broken"@en .
+
+
+# ---------- Rules and passages ----------
+
+:PasswordRecoveryRule a owl:NamedIndividual, :DeadlineRule ;
+    rdfs:label "Link de senha vale 30 minutos"@pt, "Password link is valid for 30 minutes"@en ;
+    :governs :RecoverPassword ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_RecoverPassword ;
+    :maxDeadline 30 ;
+    :deadlineUnit :Minutes .
+
+:AddressChangeRule a owl:NamedIndividual, :Rule ;
+    rdfs:label "Endereço muda só antes do envio"@pt, "Address can only change before shipping"@en ;
+    :governs :ChangeAddress ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_ChangeAddress ;
+    :requiresStatus :AwaitingShipment .
+
+:AccountDeletionRule a owl:NamedIndividual, :DeadlineRule ;
+    rdfs:label "Exclusão da conta em até 15 dias"@pt, "Account deletion within 15 days"@en ;
+    :governs :DeleteAccount ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_DeleteAccountAndData ;
+    :maxDeadline 15 ;
+    :deadlineUnit :Days .
+
+:DeliveryRuleBrazil a owl:NamedIndividual, :DeadlineRule ;
+    rdfs:label "Entrega no Brasil: 3 a 7 dias úteis"@pt, "Delivery in Brazil: 3 to 7 business days"@en ;
+    :governs :CheckDeliveryTime ;
+    :appliesTo :Brazil ;
+    :hasSource :Passage_DeliveryTimeBrazil ;
+    :minDeadline 3 ;
+    :maxDeadline 7 ;
+    :deadlineUnit :BusinessDays ;
+    :countedFrom :PaymentApproval .
+
+:DeliveryRulePortugal a owl:NamedIndividual, :DeadlineRule ;
+    rdfs:label "Entrega em Portugal: 2 a 5 dias úteis"@pt, "Delivery in Portugal: 2 to 5 business days"@en ;
+    :governs :CheckDeliveryTime ;
+    :appliesTo :Portugal ;
+    :hasSource :Passage_DeliveryTimePortugal ;
+    :minDeadline 2 ;
+    :maxDeadline 5 ;
+    :deadlineUnit :BusinessDays ;
+    :countedFrom :PaymentApproval .
+
+:FreeShippingRuleBrazil a owl:NamedIndividual, :Rule ;
+    rdfs:label "Frete grátis no Brasil acima de R$ 299"@pt, "Free shipping in Brazil above R$ 299"@en ;
+    :governs :GetFreeShipping ;
+    :appliesTo :Brazil ;
+    :hasSource :Passage_FreeShipping ;
+    :amountAbove 299.0 .
+
+:FreeShippingRulePortugal a owl:NamedIndividual, :Rule ;
+    rdfs:label "Frete grátis em Portugal acima de € 60"@pt, "Free shipping in Portugal above € 60"@en ;
+    :governs :GetFreeShipping ;
+    :appliesTo :Portugal ;
+    :hasSource :Passage_FreeShipping ;
+    :amountAbove 60.0 .
+
+:TrackingRule a owl:NamedIndividual, :DeadlineRule ;
+    rdfs:label "Rastreio atualiza em até 24 horas"@pt, "Tracking updates within 24 hours"@en ;
+    :governs :TrackDelivery ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_Tracking ;
+    :maxDeadline 24 ;
+    :deadlineUnit :Hours ;
+    :requiresStatus :InTransit .
+
+:LateOrderRule a owl:NamedIndividual, :DeadlineRule ;
+    rdfs:label "Atraso de mais de 3 dias úteis devolve o frete"@pt, "A delay of more than 3 business days refunds the shipping"@en ;
+    :governs :ReportDelay ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_LateOrder ;
+    :minDeadline 3 ;
+    :deadlineUnit :BusinessDays ;
+    :countedFrom :EndOfDeliveryDeadline .
+
+:PaymentMethodsRule a owl:NamedIndividual, :Rule ;
+    rdfs:label "Formas de pagamento por país"@pt, "Payment methods by country"@en ;
+    :governs :ChoosePayment ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_PaymentMethods .
+
+:InstallmentsRuleBrazil a owl:NamedIndividual, :Rule ;
+    rdfs:label "Brasil: até 6 vezes sem juros no cartão"@pt, "Brazil: up to 6 interest-free installments on the card"@en ;
+    :governs :PayInInstallments ;
+    :appliesTo :Brazil ;
+    :hasSource :Passage_Installments ;
+    :maxInstallments 6 ;
+    :minInstallment 50.0 .
+
+:InstallmentsRulePortugal a owl:NamedIndividual, :Rule ;
+    rdfs:label "Portugal: não há parcelamento"@pt, "Portugal: no installments"@en ;
+    :governs :PayInInstallments ;
+    :appliesTo :Portugal ;
+    :hasSource :Passage_Installments .
+
+:DeclinedPaymentRule a owl:NamedIndividual, :DeadlineRule ;
+    rdfs:label "Pedido reservado por 24 horas"@pt, "Order held for 24 hours"@en ;
+    :governs :RetryPayment ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_DeclinedPayment ;
+    :maxDeadline 24 ;
+    :deadlineUnit :Hours .
+
+:InvoiceRule a owl:NamedIndividual, :Rule ;
+    rdfs:label "Nota fiscal enviada após o envio"@pt, "Invoice sent after shipping"@en ;
+    :governs :GetInvoice ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_Invoice ;
+    :requiresStatus :InTransit, :Delivered .
+
+:SizeGuideRule a owl:NamedIndividual, :Rule ;
+    rdfs:label "Tabela de medidas em cada produto"@pt, "Size chart on each product"@en ;
+    :governs :ChooseSize ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_SizeGuide .
+
+:LeatherCareRule a owl:NamedIndividual, :Rule ;
+    rdfs:label "Limpar couro com pano seco"@pt, "Clean leather with a dry cloth"@en ;
+    :governs :CareForLeather ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_LeatherCare .
+
+:WarrantyRule a owl:NamedIndividual, :DeadlineRule ;
+    rdfs:label "Garantia de 12 meses"@pt, "12-month warranty"@en ;
+    :governs :UseWarranty ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_Warranty ;
+    :maxDeadline 12 ;
+    :deadlineUnit :Months .
+
+:PointsRule a owl:NamedIndividual, :Rule ;
+    rdfs:label "500 pontos valem 5% de desconto"@pt, "500 points are worth a 5% discount"@en ;
+    :governs :UsePoints ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_PointsProgram ;
+    :percentage 5 .
+
+:CancellationRule a owl:NamedIndividual, :Rule ;
+    rdfs:label "Cancelamento sem custo só antes do envio"@pt, "Free cancellation only before shipping"@en ;
+    :governs :CancelOrder ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_CancelOrder ;
+    :requiresStatus :AwaitingShipment .
+
+:RefundTimeRule a owl:NamedIndividual, :DeadlineRule ;
+    rdfs:label "Reembolso em até 10 dias úteis"@pt, "Refund within 10 business days"@en ;
+    :governs :GetRefund ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_RefundTime ;
+    :maxDeadline 10 ;
+    :deadlineUnit :BusinessDays ;
+    :countedFrom :ArrivalAtWarehouse .
+
+:RefundMethodRule a owl:NamedIndividual, :Rule ;
+    rdfs:label "Reembolso pelo mesmo meio de pagamento"@pt, "Refund to the same payment method"@en ;
+    :governs :GetRefund ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_RefundMethod .
+
+:StoreCreditRule a owl:NamedIndividual, :DeadlineRule ;
+    rdfs:label "Vale-compra com 5% de bônus e validade de 12 meses"@pt, "Store credit with a 5% bonus, valid for 12 months"@en ;
+    :governs :UseStoreCredit ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_StoreCredit ;
+    :percentage 5 ;
+    :maxDeadline 12 ;
+    :deadlineUnit :Months .
+
+:ReturnDeadlineRule a owl:NamedIndividual, :DeadlineRule ;
+    rdfs:label "Devolução em até 30 dias corridos"@pt, "Return within 30 calendar days"@en ;
+    :governs :ReturnProduct ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_ReturnDeadline ;
+    :maxDeadline 30 ;
+    :deadlineUnit :CalendarDays ;
+    :countedFrom :Receipt ;
+    :requiresStatus :Delivered .
+
+:ReturnRequestRule a owl:NamedIndividual, :DeadlineRule ;
+    rdfs:label "Etiqueta gratuita em até 1 dia útil"@pt, "Free label within 1 business day"@en ;
+    :governs :ReturnProduct ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_HowToReturn ;
+    :maxDeadline 1 ;
+    :deadlineUnit :BusinessDays .
+
+:SizeExchangeRule a owl:NamedIndividual, :Rule ;
+    rdfs:label "Primeira troca de tamanho ou cor é gratuita"@pt, "First size or color exchange is free"@en ;
+    :governs :ExchangeSizeOrColor ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_SizeOrColorExchange .
+
+:DefectiveProductRule a owl:NamedIndividual, :DeadlineRule ;
+    rdfs:label "Troca por defeito em até 90 dias"@pt, "Exchange for a defect within 90 days"@en ;
+    :governs :ExchangeDefective ;
+    :appliesTo :Brazil, :Portugal ;
+    :hasSource :Passage_DefectiveProduct ;
+    :maxDeadline 90 ;
+    :deadlineUnit :Days ;
+    :countedFrom :Receipt ;
+    :requiresStatus :Delivered .
+
+:Passage_RecoverPassword a owl:NamedIndividual, :Passage ;
+    rdfs:label "conta-e-privacidade#recuperar-senha"@pt, "account-and-privacy#reset-password"@en ;
+    :passageId "conta-e-privacidade#recuperar-senha" .
+
+:Passage_ChangeAddress a owl:NamedIndividual, :Passage ;
+    rdfs:label "conta-e-privacidade#alterar-endereco"@pt, "account-and-privacy#change-address"@en ;
+    :passageId "conta-e-privacidade#alterar-endereco" .
+
+:Passage_DeleteAccountAndData a owl:NamedIndividual, :Passage ;
+    rdfs:label "conta-e-privacidade#excluir-conta-e-dados"@pt, "account-and-privacy#delete-account-and-data"@en ;
+    :passageId "conta-e-privacidade#excluir-conta-e-dados" .
+
+:Passage_DeliveryTimeBrazil a owl:NamedIndividual, :Passage ;
+    rdfs:label "entregas#prazo-de-entrega-no-brasil"@pt, "shipping#delivery-time-in-brazil"@en ;
+    :passageId "entregas#prazo-de-entrega-no-brasil" .
+
+:Passage_DeliveryTimePortugal a owl:NamedIndividual, :Passage ;
+    rdfs:label "entregas#prazo-de-entrega-em-portugal"@pt, "shipping#delivery-time-in-portugal"@en ;
+    :passageId "entregas#prazo-de-entrega-em-portugal" .
+
+:Passage_FreeShipping a owl:NamedIndividual, :Passage ;
+    rdfs:label "entregas#frete-gratis"@pt, "shipping#free-shipping"@en ;
+    :passageId "entregas#frete-gratis" .
+
+:Passage_Tracking a owl:NamedIndividual, :Passage ;
+    rdfs:label "entregas#rastreamento"@pt, "shipping#tracking"@en ;
+    :passageId "entregas#rastreamento" .
+
+:Passage_LateOrder a owl:NamedIndividual, :Passage ;
+    rdfs:label "entregas#pedido-atrasado"@pt, "shipping#late-order"@en ;
+    :passageId "entregas#pedido-atrasado" .
+
+:Passage_PaymentMethods a owl:NamedIndividual, :Passage ;
+    rdfs:label "pagamentos#formas-de-pagamento"@pt, "payments#payment-methods"@en ;
+    :passageId "pagamentos#formas-de-pagamento" .
+
+:Passage_Installments a owl:NamedIndividual, :Passage ;
+    rdfs:label "pagamentos#parcelamento"@pt, "payments#installments"@en ;
+    :passageId "pagamentos#parcelamento" .
+
+:Passage_DeclinedPayment a owl:NamedIndividual, :Passage ;
+    rdfs:label "pagamentos#pagamento-recusado"@pt, "payments#declined-payment"@en ;
+    :passageId "pagamentos#pagamento-recusado" .
+
+:Passage_Invoice a owl:NamedIndividual, :Passage ;
+    rdfs:label "pagamentos#nota-fiscal"@pt, "payments#invoice"@en ;
+    :passageId "pagamentos#nota-fiscal" .
+
+:Passage_SizeGuide a owl:NamedIndividual, :Passage ;
+    rdfs:label "produtos-e-fidelidade#guia-de-tamanhos"@pt, "products-and-loyalty#size-guide"@en ;
+    :passageId "produtos-e-fidelidade#guia-de-tamanhos" .
+
+:Passage_LeatherCare a owl:NamedIndividual, :Passage ;
+    rdfs:label "produtos-e-fidelidade#cuidados-com-couro"@pt, "products-and-loyalty#leather-care"@en ;
+    :passageId "produtos-e-fidelidade#cuidados-com-couro" .
+
+:Passage_Warranty a owl:NamedIndividual, :Passage ;
+    rdfs:label "produtos-e-fidelidade#garantia"@pt, "products-and-loyalty#warranty"@en ;
+    :passageId "produtos-e-fidelidade#garantia" .
+
+:Passage_PointsProgram a owl:NamedIndividual, :Passage ;
+    rdfs:label "produtos-e-fidelidade#programa-de-pontos"@pt, "products-and-loyalty#points-program"@en ;
+    :passageId "produtos-e-fidelidade#programa-de-pontos" .
+
+:Passage_CancelOrder a owl:NamedIndividual, :Passage ;
+    rdfs:label "produtos-e-fidelidade#cancelar-pedido"@pt, "products-and-loyalty#cancel-order"@en ;
+    :passageId "produtos-e-fidelidade#cancelar-pedido" .
+
+:Passage_RefundTime a owl:NamedIndividual, :Passage ;
+    rdfs:label "reembolso#prazo-do-reembolso"@pt, "refunds#refund-time"@en ;
+    :passageId "reembolso#prazo-do-reembolso" .
+
+:Passage_RefundMethod a owl:NamedIndividual, :Passage ;
+    rdfs:label "reembolso#forma-do-reembolso"@pt, "refunds#refund-method"@en ;
+    :passageId "reembolso#forma-do-reembolso" .
+
+:Passage_StoreCredit a owl:NamedIndividual, :Passage ;
+    rdfs:label "reembolso#vale-compra"@pt, "refunds#store-credit"@en ;
+    :passageId "reembolso#vale-compra" .
+
+:Passage_ReturnDeadline a owl:NamedIndividual, :Passage ;
+    rdfs:label "trocas-e-devolucoes#prazo-para-devolver"@pt, "exchanges-and-returns#return-deadline"@en ;
+    :passageId "trocas-e-devolucoes#prazo-para-devolver" .
+
+:Passage_HowToReturn a owl:NamedIndividual, :Passage ;
+    rdfs:label "trocas-e-devolucoes#como-pedir-a-devolucao"@pt, "exchanges-and-returns#how-to-request-a-return"@en ;
+    :passageId "trocas-e-devolucoes#como-pedir-a-devolucao" .
+
+:Passage_SizeOrColorExchange a owl:NamedIndividual, :Passage ;
+    rdfs:label "trocas-e-devolucoes#troca-de-tamanho-ou-cor"@pt, "exchanges-and-returns#exchange-size-or-color"@en ;
+    :passageId "trocas-e-devolucoes#troca-de-tamanho-ou-cor" .
+
+:Passage_DefectiveProduct a owl:NamedIndividual, :Passage ;
+    rdfs:label "trocas-e-devolucoes#produto-com-defeito"@pt, "exchanges-and-returns#defective-product"@en ;
+    :passageId "trocas-e-devolucoes#produto-com-defeito" .
+
+
+# ---------- Automatic conclusions: Protégé finds out by itself who belongs to these classes ----------
+
+:BrazilCustomer a owl:Class ;
+    rdfs:label "Cliente do Brasil"@pt ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :Customer [ a owl:Restriction ; owl:onProperty :livesIn ; owl:hasValue :Brazil ] ) ] .
+
+:PortugalCustomer a owl:Class ;
+    rdfs:label "Cliente de Portugal"@pt ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :Customer [ a owl:Restriction ; owl:onProperty :livesIn ; owl:hasValue :Portugal ] ) ] .
+
+:CancellableOrder a owl:Class ;
+    rdfs:label "Pedido que pode ser cancelado"@pt ;
+    rdfs:comment "Ainda não foi enviado. O endereço também pode ser alterado."@pt ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :Order [ a owl:Restriction ; owl:onProperty :hasStatus ; owl:hasValue :AwaitingShipment ] ) ] .
+
+:ShippedOrder a owl:Class ;
+    rdfs:label "Pedido já enviado"@pt ;
+    rdfs:comment "Não pode mais ser cancelado: é preciso esperar a entrega e pedir a devolução."@pt ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :Order [ a owl:Restriction ; owl:onProperty :hasStatus ; owl:someValuesFrom [ a owl:Class ; owl:oneOf ( :InTransit :Delivered ) ] ] ) ] .
+
+:InstallmentOrder a owl:Class ;
+    rdfs:label "Pedido que aceita parcelamento"@pt ;
+    rdfs:comment "Cliente do Brasil pagando com cartão. A parcela mínima de R$ 50 precisa ser conferida à parte."@pt ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :Order [ a owl:Restriction ; owl:onProperty :placedBy ; owl:someValuesFrom :BrazilCustomer ] [ a owl:Restriction ; owl:onProperty :paidWith ; owl:hasValue :CreditCard ] ) ] .
+
+:FreeShippingOrder a owl:Class ;
+    rdfs:label "Pedido com frete grátis"@pt ;
+    rdfs:comment "Acima de R$ 299 no Brasil ou de € 60 em Portugal."@pt ;
+    owl:equivalentClass [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:intersectionOf ( :Order [ a owl:Restriction ; owl:onProperty :placedBy ; owl:someValuesFrom :BrazilCustomer ] [ a owl:Restriction ; owl:onProperty :totalAmount ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:minExclusive 299.0 ] ) ] ] ) ] [ a owl:Class ; owl:intersectionOf ( :Order [ a owl:Restriction ; owl:onProperty :placedBy ; owl:someValuesFrom :PortugalCustomer ] [ a owl:Restriction ; owl:onProperty :totalAmount ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ( [ xsd:minExclusive 60.0 ] ) ] ] ) ] ) ] .
+
+
+# ---------- Made-up examples ----------
+
+:ExampleCustomerBrazil a owl:NamedIndividual, :Customer ;
+    rdfs:label "Cliente de exemplo do Brasil"@pt ;
+    :livesIn :Brazil .
+
+:ExampleCustomerPortugal a owl:NamedIndividual, :Customer ;
+    rdfs:label "Cliente de exemplo de Portugal"@pt ;
+    :livesIn :Portugal .
+
+:ExampleOrderA a owl:NamedIndividual, :Order ;
+    rdfs:label "Pedido de exemplo A"@pt ;
+    :placedBy :ExampleCustomerBrazil ;
+    :hasStatus :AwaitingShipment ;
+    :inCategory :Footwear ;
+    :paidWith :CreditCard ;
+    :totalAmount 320.0 .
+
+:ExampleOrderB a owl:NamedIndividual, :Order ;
+    rdfs:label "Pedido de exemplo B"@pt ;
+    :placedBy :ExampleCustomerPortugal ;
+    :hasStatus :InTransit ;
+    :inCategory :Clothing ;
+    :paidWith :MBWay ;
+    :totalAmount 75.0 .
+
+:ExampleOrderC a owl:NamedIndividual, :Order ;
+    rdfs:label "Pedido de exemplo C"@pt ;
+    :placedBy :ExampleCustomerBrazil ;
+    :hasStatus :Delivered ;
+    :inCategory :Accessories ;
+    :paidWith :Pix ;
+    :totalAmount 75.0 .
+
+:ExampleOrderD a owl:NamedIndividual, :Order ;
+    rdfs:label "Pedido de exemplo D"@pt ;
+    :placedBy :ExampleCustomerPortugal ;
+    :hasStatus :AwaitingShipment ;
+    :inCategory :Footwear ;
+    :paidWith :CreditCard ;
+    :totalAmount 60.0 .

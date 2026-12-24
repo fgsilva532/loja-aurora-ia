@@ -2,8 +2,8 @@
 *
 !requirements.txt
 !store_ai
-!documentos
-!ontologia
+!documents
+!ontology
 !prompts
-!avaliacao
+!evaluation
 **/__pycache__

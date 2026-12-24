@@ -3,326 +3,420 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atendimento · Loja Aurora</title>
+<title>Loja Aurora</title>
 <style nonce="__NONCE__">
 :root {
   color-scheme: light dark;
-  --fundo: light-dark(#f3f5f4, #101816); --painel: light-dark(#ffffff, #18221f);
-  --texto: light-dark(#16231f, #e6eeea); --suave: light-dark(#55665f, #9db0a8);
-  --linha: light-dark(#d5ddd9, #2c3a35); --marca: light-dark(#0b6b57, #5fd0b1);
-  --sobre-marca: light-dark(#ffffff, #0c1a16); --realce: light-dark(#e3f0ec, #20332d);
-  --erro: light-dark(#a32a1c, #ff9c8c);
+  --background: light-dark(#f3f5f4, #101816); --panel: light-dark(#ffffff, #18221f);
+  --text: light-dark(#16231f, #e6eeea); --muted: light-dark(#55665f, #9db0a8);
+  --border: light-dark(#d5ddd9, #2c3a35); --brand: light-dark(#0b6b57, #5fd0b1);
+  --on-brand: light-dark(#ffffff, #0c1a16); --highlight: light-dark(#e3f0ec, #20332d);
+  --errorr: light-dark(#a32a1c, #ff9c8c);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; height: 100dvh; display: grid; place-items: center; background: var(--fundo); color: var(--texto); font: 16px/1.5 system-ui, sans-serif; }
-#janela { width: min(440px, 100%); height: min(720px, 100dvh); display: flex; flex-direction: column; background: var(--painel); border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; }
-header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--linha); }
-header div { margin-right: auto; min-width: 0; }
+body { margin: 0; height: 100dvh; display: grid; place-items: center; background: var(--background); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+#window { width: min(440px, 100%); height: min(720px, 100dvh); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.languages { display: flex; }
+.languages button { min-height: 34px; padding: 3px 9px; font-size: .85rem; }
+.languages button:first-child { border-radius: 8px 0 0 8px; }
+.languages button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+.languages button[aria-pressed="true"] { background: var(--highlight); font-weight: 700; }
+.languages { display: flex; }
+.languages button { min-height: 34px; padding: 3px 9px; font-size: .85rem; }
+.languages button:first-child { border-radius: 8px 0 0 8px; }
+.languages button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+.languages button[aria-pressed="true"] { background: var(--highlight); font-weight: 700; }
+header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+header > div:first-child { margin-right: auto; min-width: 0; }
 h1 { font-size: 1.05rem; line-height: 1.3; margin: 0; }
 h2 { font-size: 1.1rem; margin: 0; }
 p { margin: 0; }
-.suave { color: var(--suave); font-size: .88rem; overflow-wrap: anywhere; }
-.erro { color: var(--erro); font-weight: 600; }
+.muted { color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+.error { color: var(--errorr); font-weight: 600; }
 input, textarea, button { font: inherit; color: inherit; }
-input, textarea { width: 100%; padding: 10px 12px; background: var(--fundo); border: 1px solid var(--suave); border-radius: 8px; }
+input, textarea { width: 100%; padding: 10px 12px; background: var(--background); border: 1px solid var(--muted); border-radius: 8px; }
 textarea { resize: none; }
-button { min-height: 42px; padding: 8px 14px; border: 1px solid var(--suave); border-radius: 8px; background: transparent; cursor: pointer; }
-button.principal { background: var(--marca); border-color: var(--marca); color: var(--sobre-marca); font-weight: 600; }
+button { min-height: 42px; padding: 8px 14px; border: 1px solid var(--muted); border-radius: 8px; background: transparent; cursor: pointer; }
+button.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); font-weight: 600; }
 button:disabled { opacity: .55; cursor: default; }
-:focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; }
-#conversa { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-.fala { max-width: 88%; align-self: flex-start; display: grid; gap: 6px; justify-items: start; }
-.fala.cliente { align-self: flex-end; justify-items: end; }
-.balao { padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: var(--fundo); white-space: pre-wrap; overflow-wrap: anywhere; }
-.cliente .balao { border-radius: 14px 14px 4px 14px; background: var(--marca); color: var(--sobre-marca); }
-.equipe .balao { background: var(--realce); }
-.fala form { width: 100%; display: grid; gap: 8px; }
-.linha { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.linha button { min-height: 34px; padding: 3px 12px; font-size: .92rem; }
-#escrever { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--linha); }
-dialog { width: min(400px, calc(100% - 32px)); padding: 20px; background: var(--painel); color: var(--texto); border: 1px solid var(--linha); border-radius: 14px; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+#conversation { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.message { max-width: 88%; align-self: flex-start; display: grid; gap: 6px; justify-items: start; }
+.message.customer { align-self: flex-end; justify-items: end; }
+.bubble { padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: var(--background); white-space: pre-wrap; overflow-wrap: anywhere; }
+.customer .bubble { border-radius: 14px 14px 4px 14px; background: var(--brand); color: var(--on-brand); }
+.team .bubble { background: var(--highlight); }
+.message form { width: 100%; display: grid; gap: 8px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.row button { min-height: 34px; padding: 3px 12px; font-size: .92rem; }
+#write { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); }
+dialog { width: min(400px, calc(100% - 32px)); padding: 20px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 14px; }
 dialog::backdrop { background: rgb(0 0 0 / .45); }
-dialog .erro { margin-top: 12px; }
+dialog .error { margin-top: 12px; }
 dialog form { display: grid; gap: 12px; }
 label { font-weight: 600; }
-.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (max-width: 480px) { #janela { height: 100dvh; border: 0; border-radius: 0; } }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 480px) { #window { height: 100dvh; border: 0; border-radius: 0; } }
 </style>
 </head>
 <body>
-<main id="janela">
+<main id="window">
   <header>
     <div>
       <h1>Loja Aurora</h1>
-      <p class="suave" id="quem">Assistente virtual</p>
+      <p class="muted" id="who"></p>
     </div>
-    <button id="abrir-entrada" type="button">Entrar</button>
-    <button id="sair" type="button" hidden>Sair</button>
+    <div class="languages" role="group" aria-label="Idioma / Language">
+      <button type="button" data-language="pt" lang="pt-BR" aria-label="Português">PT</button>
+      <button type="button" data-language="en" lang="en" aria-label="English">EN</button>
+    </div>
+    <button id="open-login" type="button" data-text="logIn"></button>
+    <button id="log-out" type="button" data-text="logOut" hidden></button>
   </header>
-  <div id="conversa" role="log" aria-label="Conversa" tabindex="0"></div>
-  <form id="escrever">
-    <label for="texto" class="oculto">Escreva a sua pergunta</label>
-    <input id="texto" placeholder="Escreva a sua pergunta" maxlength="2000" autocomplete="off" required>
-    <button id="enviar" class="principal">Enviar</button>
+  <div id="conversation" role="log" tabindex="0"></div>
+  <form id="write">
+    <label for="question" class="visually-hidden" data-text="writeQuestion"></label>
+    <input id="question" maxlength="2000" autocomplete="off" required>
+    <button id="send" class="primary" data-text="send"></button>
   </form>
 </main>
 
-<dialog id="entrada" aria-labelledby="titulo-entrada">
-  <form id="form-email">
-    <h2 id="titulo-entrada">Entrar</h2>
-    <p>Informe o e-mail da sua conta para ver os seus pedidos e as respostas da equipe.</p>
-    <label for="email">E-mail</label>
+<dialog id="login" aria-labelledby="login-title">
+  <form id="email-form">
+    <h2 id="login-title" data-text="logIn"></h2>
+    <p data-text="emailHelp"></p>
+    <label for="email" data-text="email"></label>
     <input id="email" type="email" autocomplete="email" maxlength="254" required>
-    <p class="suave">Demonstração: os clientes são fictícios. Use, por exemplo, cliente4@example.com.</p>
-    <div class="linha"><button class="principal">Receber código</button><button type="button" class="fechar">Cancelar</button></div>
+    <p class="muted" data-text="emailDemo"></p>
+    <div class="row"><button class="primary" data-text="getCode"></button><button type="button" class="close" data-text="cancel"></button></div>
   </form>
-  <form id="form-codigo" hidden>
-    <h2>Digite o código</h2>
-    <p>Se o e-mail estiver cadastrado, enviamos um código de 6 números. Ele vale por 10 minutos.</p>
-    <label for="codigo">Código</label>
-    <input id="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" title="6 números" required>
-    <p class="suave">Demonstração: nenhum e-mail é enviado. O código aparece na janela da API.</p>
-    <div class="linha"><button class="principal">Entrar</button><button type="button" id="outro-email">Usar outro e-mail</button><button type="button" class="fechar">Cancelar</button></div>
+  <form id="code-form" hidden>
+    <h2 data-text="enterCode"></h2>
+    <p data-text="codeHelp"></p>
+    <label for="code" data-text="code"></label>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <p class="muted" data-text="codeDemo"></p>
+    <div class="row"><button class="primary" data-text="logIn"></button><button type="button" id="other-email" data-text="otherEmail"></button><button type="button" class="close" data-text="cancel"></button></div>
   </form>
-  <p id="erro-entrada" class="erro" role="alert" hidden></p>
+  <p id="login-error" class="error" role="alert" hidden></p>
 </dialog>
 
 <script nonce="__NONCE__">
 "use strict";
+const TEXTS = {
+  pt: {
+    title: "Atendimento · Loja Aurora", assistant: "Assistente virtual", loggedIn: " · você entrou",
+    logIn: "Entrar", logOut: "Sair", conversation: "Conversa", writeQuestion: "Escreva a sua pergunta", send: "Enviar", cancel: "Cancelar",
+    greeting: "Olá! Sou o assistente virtual da Loja Aurora. Pergunte sobre entregas, trocas, pagamentos ou um pedido.",
+    emailHelp: "Informe o e-mail da sua conta para ver os seus pedidos e as respostas da equipe.", email: "E-mail",
+    emailDemo: "Demonstração: os clientes são fictícios. Use, por exemplo, cliente4@example.com.", getCode: "Receber código",
+    enterCode: "Digite o código", code: "Código", codeFormat: "6 números", otherEmail: "Usar outro e-mail",
+    codeHelp: "Se o e-mail estiver cadastrado, enviamos um código de 6 números. Ele vale por 10 minutos.",
+    codeDemo: "Demonstração: nenhum e-mail é enviado. O código aparece na janela da API.",
+    welcome: "Pronto, você entrou.", expired: "A sua entrada venceu. Entre de novo para ver os pedidos e as respostas da equipe.",
+    logOutFailed: "Não consegui sair. ",
+    searching: "Procurando a resposta…", source: "Fonte · ", helpful: "Ajudou?", yes: "Sim", no: "Não",
+    thanks: "Obrigado pela avaliação.", feedbackFailed: "Não consegui registrar a avaliação.",
+    ticket: n => `Chamado nº ${n}`, answerHere: ". A resposta vai aparecer aqui.", answerAfterLogin: ". Para ver a resposta aqui, entre com o seu e-mail.",
+    answered: "respondido pela equipe", updated: "resposta atualizada pela equipe", waiting: "aguardando a equipe", reopened: "reaberto, aguardando a equipe",
+    yourQuestion: "Sua pergunta: ", previousAnswer: "Resposta anterior: ", you: "Você: ",
+    notSolved: "Não resolveu?", reopen: "Reabrir chamado", whatIsMissing: "O que ainda falta resolver?", writeWhatIsMissing: "Escreva o que falta antes de reabrir.",
+    orderChanged: n => `Pedido ${n} · status atualizado`,
+    offline: "Sem conexão com a loja. Tente de novo.", failed: "Não consegui atender agora. Tente de novo em instantes.",
+    // Messages from the API, which are in English.
+    api: {
+      "Invalid or expired code.": "Código inválido ou vencido.", "Your login has expired. Log in again.": "A sua entrada venceu. Entre de novo.",
+      "Too many requests. Try again shortly.": "Muitas requisições. Tente em instantes.", "Request refused.": "Pedido recusado.",
+      "Ticket not found.": "Chamado não encontrado.", "This ticket is already open.": "Este chamado já está aberto.",
+      "Support request not found.": "Atendimento não encontrado.", "This event_id was already used with different content.": "Esta pergunta já foi enviada. Escreva de novo.",
+    },
+  },
+  en: {
+    title: "Support · Loja Aurora", assistant: "Virtual assistant", loggedIn: " · logged in",
+    logIn: "Log in", logOut: "Log out", conversation: "Conversation", writeQuestion: "Write your question", send: "Send", cancel: "Cancel",
+    greeting: "Hello! I'm Loja Aurora's virtual assistant. Ask me about deliveries, exchanges, payments or an order.",
+    emailHelp: "Enter the email of your account to see your orders and the team's answers.", email: "Email",
+    emailDemo: "Demo: the customers are fictional. Use, for example, cliente4@example.com.", getCode: "Get code",
+    enterCode: "Enter the code", code: "Code", codeFormat: "6 digits", otherEmail: "Use another email",
+    codeHelp: "If the email is registered, we sent a 6-digit code. It is valid for 10 minutes.",
+    codeDemo: "Demo: no email is sent. The code appears in the API window.",
+    welcome: "Done, you're logged in.", expired: "Your login has expired. Log in again to see your orders and the team's answers.",
+    logOutFailed: "I couldn't log you out. ",
+    searching: "Looking for the answer…", source: "Source · ", helpful: "Was this helpful?", yes: "Yes", no: "No",
+    thanks: "Thanks for the feedback.", feedbackFailed: "I couldn't save the feedback.",
+    ticket: n => `Ticket #${n}`, answerHere: ". The answer will appear here.", answerAfterLogin: ". To see the answer here, log in with your email.",
+    answered: "answered by the team", updated: "answer updated by the team", waiting: "waiting for the team", reopened: "reopened, waiting for the team",
+    yourQuestion: "Your question: ", previousAnswer: "Previous answer: ", you: "You: ",
+    notSolved: "Not solved?", reopen: "Reopen ticket", whatIsMissing: "What still needs to be solved?", writeWhatIsMissing: "Write what is missing before reopening.",
+    orderChanged: n => `Order ${n} · status updated`,
+    offline: "No connection to the store. Try again.", failed: "I can't help right now. Try again shortly.",
+    api: {},
+  },
+};
 const $ = id => document.getElementById(id);
-const conversa = $("conversa");
-const INTERVALO = 20000;
-let entrou = false, ocupado = false, versao = 0;
-let refazer = null;         // pergunta que espera o cliente entrar
-let naoEnviada = null;      // repetir o envio usa o mesmo código, para não duplicar o atendimento
-const cartoes = new Map();  // chamado -> { situacao, el }
-const avisados = new Map(); // pedido -> momento da última mudança mostrada
-// Só os códigos das perguntas, sem o texto. Ao entrar, eles ligam os chamados desta conversa ao cliente.
-let eventos = JSON.parse(sessionStorage.getItem("eventos") || "[]");
+const conversation = $("conversation");
+const POLL_INTERVAL = 20000;
+let loggedIn = false, busy = false, version = 0;
+let askAgain = null;            // question waiting for the customer to log in
+let unsent = null;              // sending again uses the same code, so the request is not duplicated
+const cards = new Map();        // ticket -> { state, el }
+const orderNotices = new Map(); // order -> time of the last change shown
+// Only the codes of the questions, without the text. At login, they link this conversation's tickets to the customer.
+let events = JSON.parse(sessionStorage.getItem("events") || "[]");
 
-// Todo texto entra como textContent, nunca como HTML.
-function criar(tag, texto, classe) {
+// The page starts in the language of the browser, until the customer chooses one.
+let language = localStorage.getItem("language");
+if (!TEXTS[language]) language = (navigator.languages?.[0] ?? navigator.language ?? "pt").toLowerCase().startsWith("pt") ? "pt" : "en";
+let t = TEXTS[language];
+let answerLanguage = language;  // of the conversation, for messages such as "126978?"
+
+// Every text goes in as textContent, never as HTML.
+function create(tag, text, className) {
   const el = document.createElement(tag);
-  if (texto != null) el.textContent = texto;
-  if (classe) el.className = classe;
+  if (text != null) el.textContent = text;
+  if (className) el.className = className;
   return el;
 }
-function botao(texto, aoClicar, classe) {
-  const b = criar("button", texto, classe);
-  b.type = "button"; b.addEventListener("click", aoClicar);
+function button(text, onClick, className) {
+  const b = create("button", text, className);
+  b.type = "button"; b.addEventListener("click", onClick);
   return b;
 }
-function mostrar(el) { conversa.append(el); conversa.scrollTop = conversa.scrollHeight; return el; }
-function falar(texto, autor, ...extras) {
-  const f = criar("div", null, "fala " + autor);
-  f.append(criar("div", texto, "balao"), ...extras);
-  return mostrar(f);
+function show(el) { conversation.append(el); conversation.scrollTop = conversation.scrollHeight; return el; }
+function say(text, author, ...extras) {
+  const m = create("div", null, "message " + author);
+  m.append(create("div", text, "bubble"), ...extras);
+  return show(m);
 }
-function erroEm(el, texto) { el.textContent = texto || ""; el.hidden = !texto; }
-const novoEvento = () => "chat-" + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
-function guardarEventos(lista) { eventos = lista.slice(-50); sessionStorage.setItem("eventos", JSON.stringify(eventos)); }
+function setError(el, text) { el.textContent = text || ""; el.hidden = !text; }
+const newEvent = () => "chat-" + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+function saveEvents(list) { events = list.slice(-50); sessionStorage.setItem("events", JSON.stringify(events)); }
 
-async function api(rota, corpo) {
+// Changes the texts of the page. What was already said stays as it is.
+function useLanguage(chosen) {
+  language = answerLanguage = chosen;
+  t = TEXTS[language];
+  document.documentElement.lang = language === "pt" ? "pt-BR" : "en";
+  document.title = t.title;
+  for (const el of document.querySelectorAll("[data-text]")) el.textContent = t[el.dataset.text];
+  for (const b of document.querySelectorAll("[data-language]")) b.setAttribute("aria-pressed", b.dataset.language === language);
+  $("question").placeholder = t.writeQuestion;
+  $("code").title = t.codeFormat;
+  conversation.setAttribute("aria-label", t.conversation);
+  $("who").textContent = t.assistant + (loggedIn ? t.loggedIn : "");
+}
+for (const b of document.querySelectorAll("[data-language]")) b.addEventListener("click", () => {
+  const untouched = conversation.children.length === 1 && conversation.firstChild.classList.contains("greeting");
+  localStorage.setItem("language", b.dataset.language);
+  useLanguage(b.dataset.language);
+  if (untouched) { conversation.replaceChildren(); greet(); }
+});
+
+async function api(route, body) {
   let r;
   try {
-    r = await fetch("chat/" + rota, { method: corpo ? "POST" : "GET", body: corpo && JSON.stringify(corpo),
-      headers: { "X-Chat": "1", ...(corpo && { "Content-Type": "application/json" }) } });
-  } catch { throw new Error("Sem conexão com a loja. Tente de novo."); }
+    r = await fetch("chat/" + route, { method: body ? "POST" : "GET", body: body && JSON.stringify(body),
+      headers: { "X-Chat": "1", ...(body && { "Content-Type": "application/json" }) } });
+  } catch { throw new Error(t.offline); }
   if (r.ok) return r.status === 200 ? r.json() : null;
-  const detalhe = await r.json().then(d => d.detail).catch(() => null);
-  const erro = new Error(r.status < 500 && typeof detalhe === "string" ? detalhe : "Não consegui atender agora. Tente de novo em instantes.");
-  erro.codigo = r.status;
-  throw erro;
+  const detail = await r.json().then(d => d.detail).catch(() => null);
+  const error = new Error(r.status < 500 && typeof detail === "string" ? t.api[detail] ?? detail : t.failed);
+  error.status = r.status;
+  throw error;
 }
 
-// Perguntas
+// Questions
 
-function pedirAvaliacao(evento) {
-  const linha = criar("div", null, "linha suave");
-  const votar = util => async () => {
-    for (const b of linha.querySelectorAll("button")) b.disabled = true;
-    try { await api("feedback", { event_id: evento, helpful: util }); linha.replaceChildren(criar("span", "Obrigado pela avaliação.")); }
-    catch { linha.replaceChildren(criar("span", "Não consegui registrar a avaliação.")); }
+function askForFeedback(event, texts) {
+  const row = create("div", null, "row muted");
+  const vote = helpful => async () => {
+    for (const b of row.querySelectorAll("button")) b.disabled = true;
+    try { await api("feedback", { event_id: event, helpful }); row.replaceChildren(create("span", texts.thanks)); }
+    catch { row.replaceChildren(create("span", texts.feedbackFailed)); }
   };
-  linha.append(criar("span", "Ajudou?"), botao("Sim", votar(true)), botao("Não", votar(false)));
-  return linha;
+  row.append(create("span", texts.helpful), button(texts.yes, vote(true)), button(texts.no, vote(false)));
+  return row;
 }
 
-async function perguntar(texto, repetida) {
-  if (ocupado) return;
-  ocupado = $("enviar").disabled = true;
-  const evento = naoEnviada?.texto === texto ? naoEnviada.evento : novoEvento();
-  const minha = repetida ? null : falar(texto, "cliente");
-  const espera = falar("Procurando a resposta…", "loja");
-  const conversaAtual = versao;
+async function ask(text, repeated) {
+  if (busy) return;
+  busy = $("send").disabled = true;
+  const event = unsent?.text === text ? unsent.event : newEvent();
+  const mine = repeated ? null : say(text, "customer");
+  const wait = say(t.searching, "store");
+  const current = version;
   try {
-    const r = await api("message", { event_id: evento, message: texto });
-    if (conversaAtual !== versao) return;
-    naoEnviada = null;
-    espera.remove();
+    const r = await api("message", { event_id: event, message: text, language: answerLanguage });
+    if (current !== version) return;
+    unsent = null;
+    answerLanguage = r.language;
+    const texts = TEXTS[r.language];  // the labels around the answer follow its language
+    wait.remove();
     if (r.ticket) {
-      if (!entrou) guardarEventos([...eventos, evento]);
-      cartoes.set(r.ticket, { situacao: "open:0" });
-      const aviso = criar("p", `Chamado nº ${r.ticket}. ` + (entrou ? "A resposta vai aparecer aqui." : "Para ver a resposta aqui, entre com o seu e-mail."), "suave");
-      falar(r.answer, "loja", aviso, ...(entrou ? [] : [botao("Entrar", () => abrirEntrada(), "so-visitante")]));
+      if (!loggedIn) saveEvents([...events, event]);
+      cards.set(r.ticket, { state: "open:0" });
+      const note = create("p", texts.ticket(r.ticket) + (loggedIn ? texts.answerHere : texts.answerAfterLogin), "muted");
+      say(r.answer, "store", note, ...(loggedIn ? [] : [button(texts.logIn, () => openLogin(), "visitor-only")]));
     } else if (r.needs_login) {
-      if (entrou) definirEntrada(false);
-      falar(r.answer, "loja", botao("Entrar", () => abrirEntrada(texto), "so-visitante"));
+      if (loggedIn) setLoggedIn(false);
+      say(r.answer, "store", button(texts.logIn, () => openLogin(text), "visitor-only"));
     } else {
-      falar(r.answer, "loja", criar("p", "Fonte · " + r.sources.join("; "), "suave"), pedirAvaliacao(evento));
+      say(r.answer, "store", create("p", texts.source + r.sources.join("; "), "muted"), askForFeedback(event, texts));
     }
   } catch (e) {
-    if (conversaAtual !== versao) return;
-    espera.remove(); minha?.remove();
-    naoEnviada = { texto, evento };
-    if (!$("texto").value) $("texto").value = texto;
-    falar(e.message, "loja").firstChild.classList.add("erro");
+    if (current !== version) return;
+    wait.remove(); mine?.remove();
+    unsent = { text, event };
+    if (!$("question").value) $("question").value = text;
+    say(e.message, "store").firstChild.classList.add("error");
   } finally {
-    ocupado = $("enviar").disabled = false;
+    busy = $("send").disabled = false;
   }
 }
 
-$("escrever").addEventListener("submit", e => {
+$("write").addEventListener("submit", e => {
   e.preventDefault();
-  const texto = $("texto").value.trim();
-  if (!texto || ocupado) return;
-  $("texto").value = "";
-  perguntar(texto);
+  const text = $("question").value.trim();
+  if (!text || busy) return;
+  $("question").value = "";
+  ask(text);
 });
 
-// Chamados do cliente que entrou
+// Tickets of the customer who logged in. The labels follow the language of the question.
 
-function formularioReabrir(c) {
-  const form = criar("form"), texto = criar("textarea"), rotulo = criar("label", "O que ainda falta resolver?");
-  const enviar = criar("button", "Reabrir chamado", "principal"), erro = criar("p", null, "erro");
-  const linha = criar("div", null, "linha");
-  texto.id = "reabrir-" + c.id; rotulo.htmlFor = texto.id;
-  texto.rows = 3; texto.maxLength = 2000; texto.required = true;
-  erro.hidden = true; erro.setAttribute("role", "alert");
-  linha.append(enviar, botao("Cancelar", () => form.replaceWith(botaoReabrir(c))));
-  form.append(rotulo, texto, linha, erro);
+function reopenForm(c, texts) {
+  const form = create("form"), text = create("textarea"), label = create("label", texts.whatIsMissing);
+  const send = create("button", texts.reopen, "primary"), error = create("p", null, "error");
+  const row = create("div", null, "row");
+  text.id = "reopen-" + c.id; label.htmlFor = text.id;
+  text.rows = 3; text.maxLength = 2000; text.required = true;
+  error.hidden = true; error.setAttribute("role", "alert");
+  row.append(send, button(texts.cancel, () => form.replaceWith(reopenButton(c, texts))));
+  form.append(label, text, row, error);
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    if (!texto.value.trim()) return erroEm(erro, "Escreva o que falta antes de reabrir.");
-    enviar.disabled = true;
-    const conversaAtual = versao;
+    if (!text.value.trim()) return setError(error, texts.writeWhatIsMissing);
+    send.disabled = true;
+    const current = version;
     try {
-      const atualizado = await api(`tickets/${c.id}/reopen`, { comment: texto.value });
-      if (conversaAtual === versao) mostrarChamado(atualizado);
-    } catch (falha) {
-      enviar.disabled = false; erroEm(erro, falha.message);
-      if (falha.codigo === 401) definirEntrada(false);
+      const updated = await api(`tickets/${c.id}/reopen`, { comment: text.value });
+      if (current === version) showTicket(updated);
+    } catch (failure) {
+      send.disabled = false; setError(error, failure.message);
+      if (failure.status === 401) setLoggedIn(false);
     }
   });
   return form;
 }
-function botaoReabrir(c) {
-  const linha = criar("div", null, "linha suave");
-  linha.append(criar("span", "Não resolveu?"), botao("Reabrir chamado", () => {
-    const form = formularioReabrir(c);
-    linha.replaceWith(form); form.querySelector("textarea").focus(); form.scrollIntoView({ block: "end" });
+function reopenButton(c, texts) {
+  const row = create("div", null, "row muted");
+  row.append(create("span", texts.notSolved), button(texts.reopen, () => {
+    const form = reopenForm(c, texts);
+    row.replaceWith(form); form.querySelector("textarea").focus(); form.scrollIntoView({ block: "end" });
   }));
-  return linha;
+  return row;
 }
 
-function mostrarChamado(c) {
-  const situacao = `${c.status}:${c.history.length}:${c.answer_edited_at ?? ""}`, antes = cartoes.get(c.id);
-  if (antes?.situacao === situacao) return;
-  const titulo = `Chamado nº ${c.id} · ` + (c.status !== "open" ? c.answer_edited_at ? "resposta atualizada pela equipe" : "respondido pela equipe"
-    : (c.history.length ? "reaberto, " : "") + "aguardando a equipe");
-  // Se o cliente está escrevendo para reabrir, só o texto da resposta muda, para não apagar o que já escreveu.
-  if (c.status !== "open" && antes?.el?.querySelector("textarea")) {
-    antes.el.querySelector("p").textContent = titulo;
-    antes.el.querySelector(".balao").textContent = c.team_answer;
-    antes.situacao = situacao;
+function showTicket(c) {
+  const state = `${c.status}:${c.history.length}:${c.answer_edited_at ?? ""}`, before = cards.get(c.id);
+  if (before?.state === state) return;
+  const texts = TEXTS[c.language], isOpen = c.status === "open";
+  const title = texts.ticket(c.id) + " · " + (isOpen ? c.history.length ? texts.reopened : texts.waiting
+    : c.answer_edited_at ? texts.updated : texts.answered);
+  // If the customer is writing to reopen, only the text of the answer changes, to keep what they already wrote.
+  if (!isOpen && before?.el?.querySelector("textarea")) {
+    before.el.querySelector("p").textContent = title;
+    before.el.querySelector(".bubble").textContent = c.team_answer;
+    before.state = state;
     return;
   }
-  antes?.el?.remove();
-  const el = criar("div", null, "fala equipe"), aberto = c.status === "open";
-  el.append(criar("p", titulo, "suave"));
-  if (c.question) el.append(criar("p", "Sua pergunta: " + c.question, "suave"));
-  for (const f of c.history) el.append(criar("p", `${f.author === "team" ? "Resposta anterior" : "Você"}: ${f.text}`, "suave"));
-  if (!aberto) el.append(criar("div", c.team_answer, "balao"), botaoReabrir(c));
-  cartoes.set(c.id, { situacao, el });
-  mostrar(el);
+  before?.el?.remove();
+  const el = create("div", null, "message team");
+  el.append(create("p", title, "muted"));
+  if (c.question) el.append(create("p", texts.yourQuestion + c.question, "muted"));
+  for (const h of c.history) el.append(create("p", (h.author === "team" ? texts.previousAnswer : texts.you) + h.text, "muted"));
+  if (!isOpen) el.append(create("div", c.team_answer, "bubble"), reopenButton(c, texts));
+  cards.set(c.id, { state, el });
+  show(el);
 }
 
-// Mudança no status de um pedido que o cliente consultou
+// Change in the status of an order the customer asked about
 
-function mostrarMudanca(p) {
-  if (avisados.get(p.order_id) === p.changed_at) return;
-  avisados.set(p.order_id, p.changed_at);
-  const f = criar("div", null, "fala equipe");
-  f.append(criar("p", `Pedido ${p.order_id} · status atualizado`, "suave"), criar("div", p.notice, "balao"));
-  mostrar(f);
+function showOrderChange(o) {
+  if (orderNotices.get(o.order_id) === o.changed_at) return;
+  orderNotices.set(o.order_id, o.changed_at);
+  const m = create("div", null, "message team");
+  m.append(create("p", TEXTS[o.language].orderChanged(o.order_id), "muted"), create("div", o.notice, "bubble"));
+  show(m);
 }
 
-async function atualizar() {
-  const conversaAtual = versao;
-  const dados = await api("state");
-  if (conversaAtual !== versao) return;
-  if (entrou !== dados.logged_in) definirEntrada(dados.logged_in);
-  dados.tickets.forEach(mostrarChamado);
-  dados.orders.forEach(mostrarMudanca);
+async function refresh() {
+  const current = version;
+  const data = await api("state");
+  if (current !== version) return;
+  if (loggedIn !== data.logged_in) setLoggedIn(data.logged_in);
+  data.tickets.forEach(showTicket);
+  data.orders.forEach(showOrderChange);
 }
-setInterval(() => { if (entrou && !document.hidden) atualizar().catch(() => {}); }, INTERVALO);
-document.addEventListener("visibilitychange", () => { if (entrou && !document.hidden) atualizar().catch(() => {}); });
+setInterval(() => { if (loggedIn && !document.hidden) refresh().catch(() => {}); }, POLL_INTERVAL);
+document.addEventListener("visibilitychange", () => { if (loggedIn && !document.hidden) refresh().catch(() => {}); });
 
-// Entrada e saída
+// Login and logout
 
-function definirEntrada(valor) {
-  if (entrou && !valor) falar("A sua entrada venceu. Entre de novo para ver os pedidos e as respostas da equipe.", "loja");
-  entrou = valor;
-  if (valor) for (const b of conversa.querySelectorAll(".so-visitante")) b.remove();
-  $("abrir-entrada").hidden = valor; $("sair").hidden = !valor;
-  $("quem").textContent = "Assistente virtual" + (valor ? " · você entrou" : "");
+function setLoggedIn(value) {
+  if (loggedIn && !value) say(t.expired, "store");
+  loggedIn = value;
+  if (value) for (const b of conversation.querySelectorAll(".visitor-only")) b.remove();
+  $("open-login").hidden = value; $("log-out").hidden = !value;
+  $("who").textContent = t.assistant + (value ? t.loggedIn : "");
 }
-function etapa(codigo) {
-  $("form-email").hidden = codigo; $("form-codigo").hidden = !codigo;
-  erroEm($("erro-entrada"));
-  $("codigo").value = "";
-  $(codigo ? "codigo" : "email").focus();
+function step(code) {
+  $("email-form").hidden = code; $("code-form").hidden = !code;
+  setError($("login-error"));
+  $("code").value = "";
+  $(code ? "code" : "email").focus();
 }
-function abrirEntrada(pergunta) { refazer = pergunta ?? null; $("entrada").showModal(); etapa(false); }
+function openLogin(question) { askAgain = question ?? null; $("login").showModal(); step(false); }
 
-function aoEnviar(form, acao) {
+function onSubmit(form, action) {
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    const b = form.querySelector(".principal");
-    b.disabled = true; erroEm($("erro-entrada"));
-    try { await acao(); } catch (falha) { erroEm($("erro-entrada"), falha.message); }
+    const b = form.querySelector(".primary");
+    b.disabled = true; setError($("login-error"));
+    try { await action(); } catch (failure) { setError($("login-error"), failure.message); }
     b.disabled = false;
   });
 }
-aoEnviar($("form-email"), async () => { await api("code", { email: $("email").value }); etapa(true); });
-aoEnviar($("form-codigo"), async () => {
-  await api("login", { email: $("email").value, code: $("codigo").value, events: eventos });
-  guardarEventos([]);
-  const pergunta = refazer;
-  $("entrada").close();
-  definirEntrada(true);
-  falar("Pronto, você entrou.", "loja");
-  $("texto").focus();
-  await atualizar().catch(() => {});
-  if (pergunta) perguntar(pergunta, true);
+onSubmit($("email-form"), async () => { await api("code", { email: $("email").value }); step(true); });
+onSubmit($("code-form"), async () => {
+  await api("login", { email: $("email").value, code: $("code").value, events });
+  saveEvents([]);
+  const question = askAgain;
+  $("login").close();
+  setLoggedIn(true);
+  say(t.welcome, "store");
+  $("question").focus();
+  await refresh().catch(() => {});
+  if (question) ask(question, true);
 });
-$("abrir-entrada").addEventListener("click", () => abrirEntrada());
-$("outro-email").addEventListener("click", () => etapa(false));
-for (const b of document.querySelectorAll(".fechar")) b.addEventListener("click", () => $("entrada").close());
+$("open-login").addEventListener("click", () => openLogin());
+$("other-email").addEventListener("click", () => step(false));
+for (const b of document.querySelectorAll(".close")) b.addEventListener("click", () => $("login").close());
 
-$("sair").addEventListener("click", async () => {
-  try { await api("logout", {}); } catch (e) { return void falar("Não consegui sair. " + e.message, "loja"); }
-  // Limpa a tela, para que a próxima pessoa neste computador não veja nada.
-  versao++; entrou = false; refazer = naoEnviada = null;
-  cartoes.clear(); avisados.clear(); guardarEventos([]);
-  conversa.replaceChildren(); $("texto").value = $("email").value = "";
-  definirEntrada(false); saudar();
+$("log-out").addEventListener("click", async () => {
+  try { await api("logout", {}); } catch (e) { return void say(t.logOutFailed + e.message, "store"); }
+  // Clears the screen, so the next person on this computer sees nothing.
+  version++; loggedIn = false; askAgain = unsent = null; answerLanguage = language;
+  cards.clear(); orderNotices.clear(); saveEvents([]);
+  conversation.replaceChildren(); $("question").value = $("email").value = "";
+  setLoggedIn(false); greet();
 });
 
-function saudar() { falar("Olá! Sou o assistente virtual da Loja Aurora. Pergunte sobre entregas, trocas, pagamentos ou um pedido.", "loja"); }
-saudar();
-atualizar().catch(() => {});
+function greet() { say(t.greeting, "store").classList.add("greeting"); }
+useLanguage(language);
+greet();
+refresh().catch(() => {});
 </script>
 </body>
 </html>

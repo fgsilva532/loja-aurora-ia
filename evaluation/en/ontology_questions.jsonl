@@ -1,0 +1,108 @@
+{"message":"How many days does delivery take?","must_match":"2 (?:to|and|-|–) 5","other_country":"Brazil|R\\$|3 (?:to|and|-|–) 7|6 (?:interest-free )?installments|299|Pix|boleto"}
+{"message":"What is the delivery time?","must_match":"3 (?:to|and|-|–) 7","other_country":"Portugal|€|euro|2 (?:to|and|-|–) 5|MB ?Way|Multibanco"}
+{"message":"Can I pay in installments by card?","must_match":"[Nn]ot?\\b|n['’]t","other_country":"Brazil|R\\$|3 (?:to|and|-|–) 7|6 (?:interest-free )?installments|299|Pix|boleto"}
+{"message":"What is the minimum amount to get free shipping?","must_match":"299","other_country":"Portugal|€|euro|2 (?:to|and|-|–) 5|MB ?Way|Multibanco"}
+{"message":"I want to cancel order 900001."}
+{"message":"I want to cancel order 900002."}
+{"message":"Can I change the address on order 900012?"}
+{"message":"I want to return order 900013."}
+{"message":"When does my parcel arrive?","must_match":"2 (?:to|and|-|–) 5","other_country":"Brazil|R\\$|3 (?:to|and|-|–) 7|6 (?:interest-free )?installments|299|Pix|boleto"}
+{"message":"How long until I receive what I bought?","must_match":"3 (?:to|and|-|–) 7","other_country":"Portugal|€|euro|2 (?:to|and|-|–) 5|MB ?Way|Multibanco"}
+{"message":"How much do I have to spend for shipping to be free?","must_match":"60","other_country":"Brazil|R\\$|3 (?:to|and|-|–) 7|6 (?:interest-free )?installments|299|Pix|boleto"}
+{"message":"From how much do I not pay for shipping?","must_match":"299","other_country":"Portugal|€|euro|2 (?:to|and|-|–) 5|MB ?Way|Multibanco"}
+{"message":"Can I split the payment into installments?","must_match":"[Nn]ot?\\b|n['’]t","other_country":"Brazil|R\\$|3 (?:to|and|-|–) 7|6 (?:interest-free )?installments|299|Pix|boleto"}
+{"message":"How many installments can I make?","must_match":"6","other_country":"Portugal|€|euro|2 (?:to|and|-|–) 5|MB ?Way|Multibanco"}
+{"message":"What payment methods do you accept?","must_match":"MB ?Way","other_country":"Brazil|R\\$|3 (?:to|and|-|–) 7|6 (?:interest-free )?installments|299|Pix|boleto"}
+{"message":"What are the means of payment?","must_match":"Pix","other_country":"Portugal|€|euro|2 (?:to|and|-|–) 5|MB ?Way|Multibanco"}
+{"message":"I'm sending a gift to Lisbon. How many days does it take?","must_match":"2 (?:to|and|-|–) 5","other_country":"Brazil|R\\$|3 (?:to|and|-|–) 7|6 (?:interest-free )?installments|299|Pix|boleto"}
+{"message":"And if the delivery is in Brazil, how long does it take?","must_match":"3 (?:to|and|-|–) 7","other_country":"2 (?:to|and|-|–) 5"}
+{"message":"I changed my mind about order 900001, can I give it up?"}
+{"message":"I gave up on purchase 900002, can you cancel it?"}
+{"message":"Can I still cancel order 900003?"}
+{"message":"I need to change the address on order 900012."}
+{"message":"Can I correct the address on order 900011?"}
+{"message":"I want to send order 900013 back, can I still do it?"}
+{"message":"Can I return order 900002 right now?"}
+{"message":"How do I track order 900012?"}
+{"message":"Where is the tracking code for order 900001?"}
+{"message":"When do I receive the invoice for order 900001?"}
+{"message":"How long does delivery take after paying?","must_match":"2 (?:to|and|-|–) 5","other_country":"Brazil|R\\$|3 (?:to|and|-|–) 7|6 (?:interest-free )?installments|299|Pix|boleto"}
+{"message":"In how many business days does the delivery get here?","must_match":"3 (?:to|and|-|–) 7","other_country":"Portugal|€|euro|2 (?:to|and|-|–) 5|MB ?Way|Multibanco"}
+{"message":"From what amount is shipping free?","must_match":"60","other_country":"Brazil|R\\$|3 (?:to|and|-|–) 7|6 (?:interest-free )?installments|299|Pix|boleto"}
+{"message":"With a purchase of R$ 200, is shipping free?","must_match":"299","other_country":"Portugal|€|euro|2 (?:to|and|-|–) 5|MB ?Way|Multibanco"}
+{"message":"Do you offer interest-free installments?","must_match":"[Nn]ot?\\b|n['’]t","other_country":"Brazil|R\\$|3 (?:to|and|-|–) 7|6 (?:interest-free )?installments|299|Pix|boleto"}
+{"message":"Are there interest-free installments?","must_match":"6","other_country":"Portugal|€|euro|2 (?:to|and|-|–) 5|MB ?Way|Multibanco"}
+{"message":"Can I pay with boleto?","must_match":"[Nn]ot?\\b|n['’]t|MB ?Way","other_country":"R\\$|3 (?:to|and|-|–) 7|6 (?:interest-free )?installments|299|Pix"}
+{"message":"Do you accept Multibanco?","must_match":"[Nn]ot?\\b|n['’]t|Pix","other_country":"€|euro|2 (?:to|and|-|–) 5|MB ?Way"}
+{"message":"What is the delivery time in Portugal?","must_match":"2 (?:to|and|-|–) 5","other_country":"Brazil|R\\$|3 (?:to|and|-|–) 7|6 (?:interest-free )?installments|299|Pix|boleto"}
+{"message":"From how much is shipping free in Brazil?","must_match":"299","other_country":"€|60"}
+{"message":"I want to cancel order 900011."}
+{"message":"I want to cancel order 900012."}
+{"message":"Can I cancel order 900013? It has already arrived."}
+{"message":"I put the wrong address on order 900001, can I change it?"}
+{"message":"I put the wrong address on order 900002, can I change it?"}
+{"message":"I want to return order 900003, is it within the rules?"}
+{"message":"Can I request the return of order 900012 now?"}
+{"message":"The product in order 900013 came with a defect, can I exchange it?"}
+{"message":"Is there a tracking code for order 900002 yet?"}
+{"message":"Has the invoice for order 900012 been sent yet?"}
+{"message":"Where is order 900003?"}
+{"message":"where is order 900013?"}
+{"message":"Has my order 900003 arrived yet?"}
+{"message":"How do I track order 900003?"}
+{"message":"What is the status of order 900013?"}
+{"message":"It shows as delivered, but I didn't receive order 900003."}
+{"message":"When does order 900013 arrive?"}
+{"message":"wheres my order 900003"}
+{"message":"I want to track parcel 900013."}
+{"message":"I didn't receive parcel 900013, what do I do?"}
+{"message":"Is there an estimate for order 900003 yet?"}
+{"message":"The tracking code for order 900003 doesn't work."}
+{"message":"Has parcel 900013 left yet?"}
+{"message":"Give me some news about order 900003."}
+{"message":"I want to cancel order 900003."}
+{"message":"Can I exchange the size of order 900013?"}
+{"message":"The shirt from order 900003 came torn."}
+{"message":"I need the invoice for order 900003."}
+{"message":"I want to talk to the team."}
+{"message":"I want to talk to the team, because I didn't receive my parcel."}
+{"message":"Is my order 900003 on its way?"}
+{"message":"At what point is parcel 900013?"}
+{"message":"It says 900003 was delivered, but nothing arrived here."}
+{"message":"Can I follow the delivery of parcel 900013?"}
+{"message":"What day will order 900003 arrive?"}
+{"message":"Did parcel 900013 get lost?"}
+{"message":"I'd like to know about order 900003, please."}
+{"message":"Have you already sent order 900003?"}
+{"message":"I gave up on parcel 900013, I want to cancel."}
+{"message":"I want to return the sneakers from order 900003."}
+{"message":"I didn't receive the invoice for order 900003."}
+{"message":"The sneakers from order 900003 came with the sole peeling off."}
+{"message":"In the system it's delivered, but 900003 hasn't shown up around here so far."}
+{"message":"Parcel 900013 shows as delivered but nobody rang the doorbell."}
+{"message":"Where's 900003? I stayed home all day and the courier didn't come by."}
+{"message":"The coat in parcel 900013 arrived with a hole in the sleeve."}
+{"message":"I received order 900003, but they sent the wrong color."}
+{"message":"Order 900003 arrived missing one item."}
+{"message":"The box of parcel 900013 came open and empty."}
+{"message":"900003 was delivered to the wrong neighbor, I don't have it."}
+{"message":"Has 900003 been delivered yet?"}
+{"message":"Can you tell me the situation of parcel 900013?"}
+{"message":"I didn't understand the return deadline for order 900003, can you explain?"}
+{"message":"The refund for order 900003 hasn't arrived yet."}
+{"message":"Someone signed for order 900003, but it wasn't me or anyone here."}
+{"message":"The building's front desk says it never saw parcel 900013."}
+{"message":"Order 900003 must have gone to my old address."}
+{"message":"The shoes in parcel 900013 are both for the left foot."}
+{"message":"I ordered a jacket in 900003 and there was a belt inside."}
+{"message":"The zipper on the jacket from order 900003 doesn't close."}
+{"message":"Parcel 900013 had the suitcase all scratched up."}
+{"message":"I opened the 900003 package and the dress smells of mold."}
+{"message":"Good morning, any news about order 900003?"}
+{"message":"Do I already have parcel 900013 or is it still coming?"}
+{"message":"Can you confirm whether 900003 was completed?"}
+{"message":"Where is parcel 900013 now?"}
+{"message":"I bought 900003 for my brother and it didn't fit, can I exchange it for a bigger one?"}
+{"message":"I changed my mind, can I return parcel 900013?"}
+{"message":"Where do I download the invoice for order 900003?"}
+{"message":"How long is my warranty on order 900003?"}

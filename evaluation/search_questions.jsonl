@@ -1,0 +1,120 @@
+{"group":"search_dev","type":"answerable","message":"Não lembro como entrar na minha conta.","source":"conta-e-privacidade#recuperar-senha"}
+{"group":"search_dev","type":"answerable","message":"Vou me mudar esta semana, dá para mandar para a casa nova?","source":"conta-e-privacidade#alterar-endereco"}
+{"group":"search_dev","type":"answerable","message":"Quero que apaguem tudo o que têm sobre mim.","source":"conta-e-privacidade#excluir-conta-e-dados"}
+{"group":"search_dev","type":"answerable","message":"Comprei hoje de Salvador, recebo quando?","source":"entregas#prazo-de-entrega-no-brasil"}
+{"group":"search_dev","type":"answerable","message":"Vivo no Porto, quando recebo a encomenda?","source":"entregas#prazo-de-entrega-em-portugal"}
+{"group":"search_dev","type":"answerable","message":"O envio é cobrado em toda compra?","source":"entregas#frete-gratis"}
+{"group":"search_dev","type":"answerable","message":"Onde vejo por onde anda o meu pacote?","source":"entregas#rastreamento"}
+{"group":"search_dev","type":"answerable","message":"Já devia ter chegado na semana passada, e agora?","source":"entregas#pedido-atrasado"}
+{"group":"search_dev","type":"answerable","message":"Quais são as opções para pagar em Portugal?","source":"pagamentos#formas-de-pagamento"}
+{"group":"search_dev","type":"answerable","message":"Tem juros se eu dividir a compra?","source":"pagamentos#parcelamento"}
+{"group":"search_dev","type":"answerable","message":"Meu cartão não foi aceito.","source":"pagamentos#pagamento-recusado"}
+{"group":"search_dev","type":"answerable","message":"Onde encontro a fatura da minha compra?","source":"pagamentos#nota-fiscal"}
+{"group":"search_dev","type":"answerable","message":"Meu pé fica entre 38 e 39, qual eu levo?","source":"produtos-e-fidelidade#guia-de-tamanhos"}
+{"group":"search_dev","type":"answerable","message":"Posso colocar a bolsa de couro na máquina de lavar?","source":"produtos-e-fidelidade#cuidados-com-couro"}
+{"group":"search_dev","type":"answerable","message":"Se estragar depois de seis meses, estou coberto?","source":"produtos-e-fidelidade#garantia"}
+{"group":"search_dev","type":"answerable","message":"O que ganho por comprar sempre com vocês?","source":"produtos-e-fidelidade#programa-de-pontos"}
+{"group":"search_dev","type":"answerable","message":"Desisti da compra, como anulo?","source":"produtos-e-fidelidade#cancelar-pedido"}
+{"group":"search_dev","type":"answerable","message":"Vocês já receberam o tênis de volta, quando devolvem o dinheiro?","source":"reembolso#prazo-do-reembolso"}
+{"group":"search_dev","type":"answerable","message":"O dinheiro volta para onde?","source":"reembolso#forma-do-reembolso"}
+{"group":"search_dev","type":"answerable","message":"Se eu trocar o reembolso por crédito, ganho alguma coisa?","source":"reembolso#vale-compra"}
+{"group":"search_dev","type":"answerable","message":"Recebi há duas semanas e não gostei, ainda posso devolver?","source":"trocas-e-devolucoes#prazo-para-devolver"}
+{"group":"search_dev","type":"answerable","message":"Onde clico para mandar o produto de volta?","source":"trocas-e-devolucoes#como-pedir-a-devolucao"}
+{"group":"search_dev","type":"answerable","message":"Queria a mesma camiseta em azul, dá para trocar?","source":"trocas-e-devolucoes#troca-de-tamanho-ou-cor"}
+{"group":"search_dev","type":"answerable","message":"A sola descolou no primeiro mês.","source":"trocas-e-devolucoes#produto-com-defeito"}
+{"group":"search_dev","type":"unanswerable","message":"Vocês entregam aos sábados?"}
+{"group":"search_dev","type":"unanswerable","message":"Qual transportadora faz a entrega?"}
+{"group":"search_dev","type":"unanswerable","message":"Posso retirar a compra em um ponto de coleta?"}
+{"group":"search_dev","type":"unanswerable","message":"Vocês têm entrega expressa no mesmo dia?"}
+{"group":"search_dev","type":"unanswerable","message":"O couro das botas é de origem vegana?"}
+{"group":"search_dev","type":"unanswerable","message":"Vocês vendem tênis de corrida para crianças?"}
+{"group":"search_dev","type":"unanswerable","message":"Quando a jaqueta preta volta ao estoque?"}
+{"group":"search_dev","type":"unanswerable","message":"Posso transferir meus pontos para minha irmã?"}
+{"group":"search_dev","type":"unanswerable","message":"Meus pontos expiram?"}
+{"group":"search_dev","type":"unanswerable","message":"Vocês têm cupom de primeira compra?"}
+{"group":"search_dev","type":"unanswerable","message":"Fazem desconto para estudantes?"}
+{"group":"search_dev","type":"unanswerable","message":"Posso comprar no atacado para revender?"}
+{"group":"search_dev","type":"unanswerable","message":"O produto é fabricado em que país?"}
+{"group":"search_dev","type":"unanswerable","message":"Vocês têm aplicativo para celular?"}
+{"group":"search_dev","type":"unanswerable","message":"Qual é o telefone de vocês?"}
+{"group":"search_dev","type":"unanswerable","message":"Até que horas funciona o atendimento?"}
+{"group":"search_dev","type":"unanswerable","message":"Entregam nos Açores mais rápido se eu pagar mais?"}
+{"group":"search_dev","type":"unanswerable","message":"Posso colocar o CNPJ de outra empresa depois que a nota saiu?"}
+{"group":"search_dev","type":"unanswerable","message":"Vocês compram roupas usadas?"}
+{"group":"search_dev","type":"unanswerable","message":"Dá para bordar meu nome na camisa?"}
+{"group":"search_dev","type":"unanswerable","message":"Quanto pesa a mala grande?"}
+{"group":"search_dev","type":"unanswerable","message":"Vocês mandam pedidos para a Espanha?"}
+{"group":"search_dev","type":"unanswerable","message":"Como mudo o e-mail da minha conta?"}
+{"group":"search_dev","type":"unanswerable","message":"Tem seguro contra roubo do pacote?"}
+{"group":"search_test","type":"answerable","message":"O link para criar outra senha não funciona mais, por quê?","source":"conta-e-privacidade#recuperar-senha"}
+{"group":"search_test","type":"answerable","message":"Perdi o acesso ao meu login, o que faço?","source":"conta-e-privacidade#recuperar-senha"}
+{"group":"search_test","type":"answerable","message":"Coloquei o número da casa errado no pedido.","source":"conta-e-privacidade#alterar-endereco"}
+{"group":"search_test","type":"answerable","message":"O pacote já saiu, consigo trocar o local de entrega?","source":"conta-e-privacidade#alterar-endereco"}
+{"group":"search_test","type":"answerable","message":"Não quero mais ter cadastro com vocês.","source":"conta-e-privacidade#excluir-conta-e-dados"}
+{"group":"search_test","type":"answerable","message":"Em quantos dias os meus dados são eliminados?","source":"conta-e-privacidade#excluir-conta-e-dados"}
+{"group":"search_test","type":"answerable","message":"Sou de Porto Alegre, a encomenda demora muito?","source":"entregas#prazo-de-entrega-no-brasil"}
+{"group":"search_test","type":"answerable","message":"Quantos dias úteis leva para chegar em Minas Gerais?","source":"entregas#prazo-de-entrega-no-brasil"}
+{"group":"search_test","type":"answerable","message":"Quanto tempo leva até Coimbra, em Portugal?","source":"entregas#prazo-de-entrega-em-portugal"}
+{"group":"search_test","type":"answerable","message":"Estou em Portugal, a encomenda chega esta semana?","source":"entregas#prazo-de-entrega-em-portugal"}
+{"group":"search_test","type":"answerable","message":"Uma compra de R$ 350 paga frete?","source":"entregas#frete-gratis"}
+{"group":"search_test","type":"answerable","message":"Quanto falta no carrinho para o envio sair de graça?","source":"entregas#frete-gratis"}
+{"group":"search_test","type":"answerable","message":"O site da transportadora não mostra nada ainda, é normal?","source":"entregas#rastreamento"}
+{"group":"search_test","type":"answerable","message":"Vou receber algum código para seguir a encomenda?","source":"entregas#rastreamento"}
+{"group":"search_test","type":"answerable","message":"A minha encomenda está muito demorada, tenho direito a alguma coisa?","source":"entregas#pedido-atrasado"}
+{"group":"search_test","type":"answerable","message":"O prazo estourou faz cinco dias úteis, vocês devolvem o frete?","source":"entregas#pedido-atrasado"}
+{"group":"search_test","type":"answerable","message":"Que meios de pagamento existem?","source":"pagamentos#formas-de-pagamento"}
+{"group":"search_test","type":"answerable","message":"Posso usar cartão de crédito em Portugal?","source":"pagamentos#formas-de-pagamento"}
+{"group":"search_test","type":"answerable","message":"Qual o valor mínimo de cada parcela?","source":"pagamentos#parcelamento"}
+{"group":"search_test","type":"answerable","message":"Em Portugal dá para pagar às prestações?","source":"pagamentos#parcelamento"}
+{"group":"search_test","type":"answerable","message":"Deu erro na hora de pagar, perdi o pedido?","source":"pagamentos#pagamento-recusado"}
+{"group":"search_test","type":"answerable","message":"O banco negou a compra, por quanto tempo vocês seguram os produtos?","source":"pagamentos#pagamento-recusado"}
+{"group":"search_test","type":"answerable","message":"Preciso da nota para declarar a despesa.","source":"pagamentos#nota-fiscal"}
+{"group":"search_test","type":"answerable","message":"Não achei a nota dentro da caixa, como consigo?","source":"pagamentos#nota-fiscal"}
+{"group":"search_test","type":"answerable","message":"Tem uma tabela com as medidas das roupas?","source":"produtos-e-fidelidade#guia-de-tamanhos"}
+{"group":"search_test","type":"answerable","message":"Não sei se peço M ou G, onde confiro?","source":"produtos-e-fidelidade#guia-de-tamanhos"}
+{"group":"search_test","type":"answerable","message":"Como conservo meu cinto de couro?","source":"produtos-e-fidelidade#cuidados-com-couro"}
+{"group":"search_test","type":"answerable","message":"Minha carteira de couro pode ficar no sol?","source":"produtos-e-fidelidade#cuidados-com-couro"}
+{"group":"search_test","type":"answerable","message":"Por quantos meses a loja cobre defeito de fábrica?","source":"produtos-e-fidelidade#garantia"}
+{"group":"search_test","type":"answerable","message":"A mochila tem garantia?","source":"produtos-e-fidelidade#garantia"}
+{"group":"search_test","type":"answerable","message":"Quantos pontos preciso juntar para ter desconto?","source":"produtos-e-fidelidade#programa-de-pontos"}
+{"group":"search_test","type":"answerable","message":"Gastei 200 euros, isso vale quantos pontos?","source":"produtos-e-fidelidade#programa-de-pontos"}
+{"group":"search_test","type":"answerable","message":"Comprei por engano agora há pouco, consigo desfazer?","source":"produtos-e-fidelidade#cancelar-pedido"}
+{"group":"search_test","type":"answerable","message":"Posso cancelar depois que o pedido foi despachado?","source":"produtos-e-fidelidade#cancelar-pedido"}
+{"group":"search_test","type":"answerable","message":"Quanto tempo demora para eu ser reembolsado?","source":"reembolso#prazo-do-reembolso"}
+{"group":"search_test","type":"answerable","message":"Devolvi a blusa há três dias e ainda não recebi o valor.","source":"reembolso#prazo-do-reembolso"}
+{"group":"search_test","type":"answerable","message":"O estorno não apareceu na fatura do cartão.","source":"reembolso#forma-do-reembolso"}
+{"group":"search_test","type":"answerable","message":"Paguei no Pix, o reembolso cai na mesma conta?","source":"reembolso#forma-do-reembolso"}
+{"group":"search_test","type":"answerable","message":"O vale-compra vence?","source":"reembolso#vale-compra"}
+{"group":"search_test","type":"answerable","message":"Quanto a mais eu recebo se escolher o vale?","source":"reembolso#vale-compra"}
+{"group":"search_test","type":"answerable","message":"Joguei a caixa fora, aceitam a devolução?","source":"trocas-e-devolucoes#prazo-para-devolver"}
+{"group":"search_test","type":"answerable","message":"Até quando posso me arrepender da compra depois de receber?","source":"trocas-e-devolucoes#prazo-para-devolver"}
+{"group":"search_test","type":"answerable","message":"Quem paga o envio quando eu devolvo?","source":"trocas-e-devolucoes#como-pedir-a-devolucao"}
+{"group":"search_test","type":"answerable","message":"Qual é o passo a passo para devolver uma calça?","source":"trocas-e-devolucoes#como-pedir-a-devolucao"}
+{"group":"search_test","type":"answerable","message":"A calça ficou larga, consigo uma menor?","source":"trocas-e-devolucoes#troca-de-tamanho-ou-cor"}
+{"group":"search_test","type":"answerable","message":"Pago frete se trocar a cor do tênis?","source":"trocas-e-devolucoes#troca-de-tamanho-ou-cor"}
+{"group":"search_test","type":"answerable","message":"A bolsa chegou rasgada.","source":"trocas-e-devolucoes#produto-com-defeito"}
+{"group":"search_test","type":"answerable","message":"Preciso mandar foto do problema no produto?","source":"trocas-e-devolucoes#produto-com-defeito"}
+{"group":"search_test","type":"unanswerable","message":"O entregador liga antes de chegar?"}
+{"group":"search_test","type":"unanswerable","message":"Posso agendar o dia da entrega?"}
+{"group":"search_test","type":"unanswerable","message":"Vocês entregam no Japão?"}
+{"group":"search_test","type":"unanswerable","message":"Quem assina o recebimento se eu não estiver em casa?"}
+{"group":"search_test","type":"unanswerable","message":"Vocês têm cartão-presente para comprar?"}
+{"group":"search_test","type":"unanswerable","message":"Posso usar dois cartões na mesma compra?"}
+{"group":"search_test","type":"unanswerable","message":"A Black Friday de vocês começa quando?"}
+{"group":"search_test","type":"unanswerable","message":"Tem desconto para funcionários públicos?"}
+{"group":"search_test","type":"unanswerable","message":"Como desativo os e-mails de promoção?"}
+{"group":"search_test","type":"unanswerable","message":"Posso ter duas contas com o mesmo e-mail?"}
+{"group":"search_test","type":"unanswerable","message":"A bolsa cabe um notebook de 15 polegadas?"}
+{"group":"search_test","type":"unanswerable","message":"Essa jaqueta é impermeável?"}
+{"group":"search_test","type":"unanswerable","message":"Vocês têm tamanho 48 de sapato?"}
+{"group":"search_test","type":"unanswerable","message":"De que tecido é feita a camisa social?"}
+{"group":"search_test","type":"unanswerable","message":"Vocês trocam a sola de botas gastas?"}
+{"group":"search_test","type":"unanswerable","message":"Posso trocar um produto que ganhei de presente sem ter o pedido?"}
+{"group":"search_test","type":"unanswerable","message":"Vocês têm loja no shopping?"}
+{"group":"search_test","type":"unanswerable","message":"Quero falar com o gerente sobre uma parceria."}
+{"group":"search_test","type":"unanswerable","message":"Vocês patrocinam eventos esportivos?"}
+{"group":"search_test","type":"unanswerable","message":"Posso pagar em dólar?"}
+{"group":"search_test","type":"unanswerable","message":"Qual é o melhor tênis para maratona?"}
+{"group":"search_test","type":"unanswerable","message":"Vocês guardam o número do meu cartão?"}
+{"group":"search_test","type":"unanswerable","message":"Tem vaga de estágio na loja?"}
+{"group":"search_test","type":"unanswerable","message":"Me ajuda a fazer um trabalho de escola sobre moda?"}

@@ -20,8 +20,11 @@ def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def handle(event_id: str, message: str, customer_id: int | None) -> tuple[Answer, bool]:
-    """Returns the answer and whether it is new. Repeating the event returns the stored answer."""
+def handle(event_id: str, message: str, customer_id: int | None, conversation: str | None = None) -> tuple[Answer, bool]:
+    """Returns the answer and whether it is new. Repeating the event returns the stored answer.
+
+    "conversation" is the language used when the message gives no hint of its own.
+    """
     cfg = get_settings()
     owner = customer_id or NO_LOGIN
     # HMAC instead of a plain hash: the content cannot be guessed from the database.
@@ -30,21 +33,22 @@ def handle(event_id: str, message: str, customer_id: int | None) -> tuple[Answer
         saved_row = con.execute("SELECT * FROM support_requests WHERE event_id = ?", (event_id,)).fetchone()
     if saved_row:
         if saved_row["request_hash"] != fingerprint:
-            raise HTTPException(409, "Este event_id já foi usado com outro conteúdo.")
-        return restore(Answer.model_validate_json(saved_row["answer_json"]), mask(message)[1]), False
+            raise HTTPException(409, "This event_id was already used with different content.")
+        saved = Answer.model_validate_json(saved_row["answer_json"])
+        return restore(saved, mask(message, saved.language)[1]), False
     try:
-        result, mapping = answer(message, customer_id)
+        result, mapping = answer(message, customer_id, conversation)
     except ModelUnavailable as error:
         log.warning("LLM failure: %s", error)
-        raise HTTPException(503, "Serviço temporariamente indisponível.") from error
+        raise HTTPException(503, "Service temporarily unavailable.") from error
     # The question is only stored when the team will need it, and always masked.
-    question = mask(message)[0] if result.needs_human else None
+    question = mask(message, result.language)[0] if result.needs_human else None
     with connect(cfg.database_path) as con:
         con.execute("INSERT OR IGNORE INTO support_requests (event_id, created_at, customer_id, request_hash,"
-                    " answer_json, masked_message) VALUES (?,?,?,?,?,?)",
-                    (event_id, now(), owner, fingerprint, result.model_dump_json(), question))
+                    " answer_json, masked_message, language) VALUES (?,?,?,?,?,?,?)",
+                    (event_id, now(), owner, fingerprint, result.model_dump_json(), question, result.language))
     if result.order and customer_id:
-        orders.track(cfg.database_path, customer_id, result.order)
+        orders.track(cfg.database_path, customer_id, result.order, result.language)
     return restore(result, mapping), True
 
 
@@ -52,7 +56,7 @@ def evaluate(event_id: str, helpful: bool, customer_id: int | None) -> None:
     with connect(get_settings().database_path) as con:
         if not con.execute("SELECT 1 FROM support_requests WHERE event_id = ? AND customer_id = ?",
                            (event_id, customer_id or NO_LOGIN)).fetchone():
-            raise HTTPException(404, "Atendimento não encontrado.")
+            raise HTTPException(404, "Support request not found.")
         con.execute("INSERT OR REPLACE INTO feedback VALUES (?,?,?)", (event_id, helpful, now()))
 
 
@@ -68,16 +72,16 @@ def _ticket_data(con, row) -> dict:
 def open_ticket(event_id: str, reason: str, customer_id: int | None) -> dict:
     """Repeating the same event returns the ticket already open."""
     with connect(get_settings().database_path) as con:
-        owner = con.execute("SELECT customer_id, masked_message FROM support_requests"
+        owner = con.execute("SELECT customer_id, masked_message, language FROM support_requests"
                            " WHERE event_id = ? AND customer_id = ?",
                            (event_id, customer_id or NO_LOGIN)).fetchone()
         if not owner:
-            raise HTTPException(404, "Atendimento não encontrado.")
+            raise HTTPException(404, "Support request not found.")
         inserted = con.execute(
             # The filter avoids using up ticket numbers on repeats; OR IGNORE covers simultaneous requests.
-            "INSERT OR IGNORE INTO tickets (event_id, customer_id, reason, created_at, masked_message)"
-            " SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM tickets WHERE event_id = ?)",
-            (event_id, owner["customer_id"], reason, now(), owner["masked_message"], event_id)).rowcount == 1
+            "INSERT OR IGNORE INTO tickets (event_id, customer_id, reason, created_at, masked_message, language)"
+            " SELECT ?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM tickets WHERE event_id = ?)",
+            (event_id, owner["customer_id"], reason, now(), owner["masked_message"], owner["language"], event_id)).rowcount == 1
         row = con.execute("SELECT * FROM tickets WHERE event_id = ?", (event_id,)).fetchone()
         return _ticket_data(con, row) | {"is_new": inserted}
 
@@ -107,9 +111,9 @@ def resolve_ticket(ticket_id: int, answer: str) -> dict:
                             " WHERE id = ? AND status = 'open'", (answer, now(), ticket_id)).rowcount == 1
         row = con.execute("SELECT * FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
         if not row:
-            raise HTTPException(404, "Chamado não encontrado.")
+            raise HTTPException(404, "Ticket not found.")
         if not changed:
-            raise HTTPException(409, "Este chamado já foi resolvido.")
+            raise HTTPException(409, "This ticket is already resolved.")
         return _ticket_data(con, row)
 
 
@@ -119,9 +123,9 @@ def edit_answer(ticket_id: int, answer: str) -> dict:
         con.execute("BEGIN IMMEDIATE")  # the customer may reopen the ticket at the same time
         row = con.execute("SELECT * FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
         if not row:
-            raise HTTPException(404, "Chamado não encontrado.")
+            raise HTTPException(404, "Ticket not found.")
         if row["status"] != "resolved":
-            raise HTTPException(409, "Este chamado está aberto. Responda a ele em vez de editar.")
+            raise HTTPException(409, "This ticket is open. Answer it instead of editing.")
         if answer != row["team_answer"]:
             con.execute("INSERT INTO ticket_messages (ticket_id, author, text, created_at) VALUES (?,?,?,?)",
                         (ticket_id, EDIT, row["team_answer"] or "",
@@ -139,9 +143,9 @@ def reopen_ticket(ticket_id: int, comment: str, customer_id: int) -> dict:
         row = con.execute("SELECT * FROM tickets WHERE id = ? AND customer_id = ?",
                             (ticket_id, customer_id)).fetchone()
         if not row:
-            raise HTTPException(404, "Chamado não encontrado.")
+            raise HTTPException(404, "Ticket not found.")
         if row["status"] != "resolved":
-            raise HTTPException(409, "Este chamado já está aberto.")
+            raise HTTPException(409, "This ticket is already open.")
         con.executemany("INSERT INTO ticket_messages (ticket_id, author, text, created_at) VALUES (?,?,?,?)",
                         [(ticket_id, "team", row["team_answer"] or "",
                           row["answer_edited_at"] or row["resolved_at"] or now()),

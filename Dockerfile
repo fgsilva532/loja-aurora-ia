@@ -10,10 +10,10 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --root-user-action=ignore -r requirements.txt
 
 COPY store_ai store_ai
-COPY documentos documentos
-COPY ontologia ontologia
+COPY documents documents
+COPY ontology ontology
 COPY prompts prompts
-COPY avaliacao avaliacao
+COPY evaluation evaluation
 
 # Dados fictícios e modelos treinados. O volume de um ambiente novo começa com uma cópia de /app/dados.
 RUN python -m store_ai.sample_data && python -m store_ai.churn_risk && python -m store_ai.sales_forecast \
