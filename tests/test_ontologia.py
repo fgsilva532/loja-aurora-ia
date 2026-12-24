@@ -80,4 +80,5 @@ def test_pedido_entregue_orienta_e_nao_fala_de_rastreio(cliente, monkeypatch):
             assert ("já foi entregue. Se você não o recebeu" in recebidos[0]) is entregue
             assert ("entregas#rastreamento" in recebidos[0]) is not entregue
             assert ("Entrega prevista" in recebidos[0]) is not entregue
+            assert "de 20/11/2026" in recebidos[0] and "2026-11" not in recebidos[0]
             assert recebidos[0].count("<trecho id") == 1 or not entregue  # nada de nota fiscal ou cancelamento junto
