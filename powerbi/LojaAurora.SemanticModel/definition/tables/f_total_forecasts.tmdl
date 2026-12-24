@@ -1,0 +1,91 @@
+table f_total_forecasts
+
+	measure 'Forecast Revenue (28 days)' = CALCULATE(SUM(f_total_forecasts[forecast]), f_total_forecasts[kind] = "future")
+		formatString: "R$" #,##0
+
+	measure 'Actual Revenue' = SUM(f_total_forecasts[actual])
+		formatString: "R$" #,##0
+
+	measure 'Forecast Revenue' = SUM(f_total_forecasts[forecast])
+		formatString: "R$" #,##0
+
+	measure 'Lower Bound' = SUM(f_total_forecasts[lower_bound])
+		formatString: "R$" #,##0
+
+	measure 'Upper Bound' = SUM(f_total_forecasts[upper_bound])
+		formatString: "R$" #,##0
+
+	measure 'Model Error' =
+			VAR test = FILTER(f_total_forecasts, f_total_forecasts[kind] = "test")
+			RETURN
+				DIVIDE(
+					SUMX(test, ABS(f_total_forecasts[actual] - f_total_forecasts[forecast])),
+					SUMX(test, ABS(f_total_forecasts[actual]))
+				)
+		formatString: 0.0%
+
+	measure 'Simple Method Error' =
+			VAR test = FILTER(f_total_forecasts, f_total_forecasts[kind] = "test")
+			RETURN
+				DIVIDE(
+					SUMX(test, ABS(f_total_forecasts[actual] - f_total_forecasts[baseline])),
+					SUMX(test, ABS(f_total_forecasts[actual]))
+				)
+		formatString: 0.0%
+
+	column target_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: target_date
+
+	column forecast
+		dataType: double
+		summarizeBy: none
+		sourceColumn: forecast
+
+	column lower_bound
+		dataType: double
+		summarizeBy: none
+		sourceColumn: lower_bound
+
+	column upper_bound
+		dataType: double
+		summarizeBy: none
+		sourceColumn: upper_bound
+
+	column baseline
+		dataType: double
+		summarizeBy: none
+		sourceColumn: baseline
+
+	column actual
+		dataType: double
+		summarizeBy: none
+		sourceColumn: actual
+
+	column forecast_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: forecast_date
+
+	column kind
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kind
+
+	column model_version
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_version
+
+	partition f_total_forecasts = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\f_total_forecasts.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Types = Table.TransformColumnTypes(Headers, {{"target_date", type date}, {"forecast", type number}, {"lower_bound", type number}, {"upper_bound", type number}, {"baseline", type number}, {"actual", type number}, {"forecast_date", type date}, {"kind", type text}, {"model_version", type text}}, "en-US")
+				in
+					Types

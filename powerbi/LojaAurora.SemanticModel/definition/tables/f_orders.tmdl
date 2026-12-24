@@ -1,0 +1,62 @@
+table f_orders
+
+	measure 'Revenue' = SUM(f_orders[amount])
+		formatString: "R$" #,##0
+
+	measure 'Orders' = COUNTROWS(f_orders)
+		formatString: #,##0
+
+	measure 'Average Order Value' = DIVIDE([Revenue], [Orders])
+		formatString: "R$" #,##0.00
+
+	measure 'Late Delivery Rate' = DIVIDE(CALCULATE([Orders], f_orders[delay_days] > 0), [Orders])
+		formatString: 0.0%
+
+	column order_id
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: date
+
+	column category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category
+
+	column amount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: amount
+
+	column delay_days
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: delay_days
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	partition f_orders = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\f_orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Types = Table.TransformColumnTypes(Headers, {{"order_id", Int64.Type}, {"customer_id", Int64.Type}, {"date", type date}, {"category", type text}, {"amount", type number}, {"delay_days", Int64.Type}, {"status", type text}}, "en-US")
+				in
+					Types
