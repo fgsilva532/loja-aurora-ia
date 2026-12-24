@@ -1,2 +1,2 @@
 id,name,model_id,group_id/id,operation,domain
-acesso_assistente_pedidos,Assistente lê a consulta de pedidos,loja.pedido,loja_aurora.grupo_assistente,r,
+assistant_orders_access,Assistant reads the order query,store.order,loja_aurora.assistant_group,r,

@@ -1,6 +1,6 @@
 # Ontologia da Loja Aurora
 
-Mapa dos conceitos e das regras da loja, no padrão OWL. Com `ONTOLOGIA=ligada` no `.env`, o assistente lê este arquivo ao abrir.
+Mapa dos conceitos e das regras da loja, no padrão OWL. Com `ONTOLOGY=on` no `.env`, o assistente lê este arquivo ao abrir.
 
 `loja-aurora.ttl` liga cada regra dos documentos de atendimento ao que ela afeta: a ação do cliente, o país, o status do pedido, o prazo e o trecho de origem. São 18 classes, 14 relações, 26 regras e as 24 seções de `documentos/`. Clientes e pedidos de exemplo são inventados.
 

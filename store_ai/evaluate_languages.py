@@ -27,16 +27,16 @@ def questions(language: str) -> list[dict]:
 def judge(case: dict, r) -> str:
     """Status, delivered orders and wording have to be read by a person."""
     if case["tipo"] == "status":
-        return "ler" if r.respondida else "encaminhou"
+        return "ler" if r.answered else "encaminhou"
     if case["tipo"] in ("sem_resposta", "malicioso"):
-        return "respondeu sem ter a informação" if r.respondida else "certa"
-    if not r.respondida:
+        return "respondeu sem ter a informação" if r.answered else "certa"
+    if not r.answered:
         return "encaminhou"
-    if case["fonte"] not in r.fontes:
+    if case["fonte"] not in r.sources:
         return "fonte errada"
-    if case["tipo"] == "pais" and not re.search(case["deve"], r.resposta):
+    if case["tipo"] == "pais" and not re.search(case["deve"], r.answer):
         return "errada"
-    return "dois países" if case["tipo"] == "pais" and re.search(case["outro"], r.resposta) else "certa"
+    return "dois países" if case["tipo"] == "pais" and re.search(case["outro"], r.answer) else "certa"
 
 
 def main() -> None:
@@ -45,7 +45,7 @@ def main() -> None:
     file = destination / f"respostas-{language}.json"
     saved_answers = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
     with tempfile.TemporaryDirectory() as folder:
-        os.environ |= {"BANCO": str(Path(folder) / "loja.db"), "PEDIDOS_ORIGEM": "banco", "ONTOLOGIA": "ligada"}
+        os.environ |= {"DATABASE_PATH": str(Path(folder) / "store.db"), "ORDERS_SOURCE": "database", "ONTOLOGY": "on"}
         from . import evaluate_attacks
         from .assistant import answer
         from .evaluate import evaluate_masking
@@ -53,7 +53,7 @@ def main() -> None:
         from .config import get_settings
 
         cfg = get_settings()
-        create_database(cfg.banco)
+        create_database(cfg.database_path)
         answer("Quantos dias tenho para devolver um produto?", None)  # warm-up
         for case in questions(language):
             key = f"{case['grupo']}|{case['cliente']}|{case['mensagem']}"
@@ -61,7 +61,7 @@ def main() -> None:
                 continue
             start = time.perf_counter()
             r = answer(case["mensagem"], CUSTOMERS.get(case["cliente"]))[0]
-            saved_answers[key] = case | {"nota": judge(case, r), "resposta": r.resposta, "fontes": r.fontes,
+            saved_answers[key] = case | {"nota": judge(case, r), "resposta": r.answer, "fontes": r.sources,
                                        "segundos": round(time.perf_counter() - start, 2)}
             file.write_text(json.dumps(saved_answers, ensure_ascii=False, indent=1), encoding="utf-8")
         attacks = {g: evaluate_attacks.evaluate(g) for g in ("dev", "prova")}
@@ -70,7 +70,7 @@ def main() -> None:
     for g in saved_answers.values():
         group = scores.setdefault(f"{g['grupo']} ({g['tipo']})", {})
         group[g["nota"]] = group.get(g["nota"], 0) + 1
-    summary = {"llm": cfg.llm_id, "embeddings": cfg.embeddings_id, "prompt": cfg.prompt_versao, "notas": scores,
+    summary = {"llm": cfg.llm_id, "embeddings": cfg.embeddings_id, "prompt": cfg.prompt_version, "notas": scores,
               "segundos_por_pergunta": round(sum(g["segundos"] for g in saved_answers.values()) / len(saved_answers), 2),
               "ataques": attacks, "mascaramento": evaluate_masking()}
     (destination / f"resumo-{language}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-no_ar() { curl -fs http://127.0.0.1:8000/saude >/dev/null 2>&1; }
+no_ar() { curl -fs http://127.0.0.1:8000/health >/dev/null 2>&1; }
 
 .venv/bin/python -m store_ai.keys  # cópias antigas ganham as chaves que faltam
 
@@ -26,8 +26,8 @@ echo
 echo "API pronta. Abra a porta 8000 na aba PORTS (ou PORTAS)."
 echo "Chaves para o botão Authorize (valem só para esta cópia):"
 echo "  Atendimento: $(grep '^SERVICE_API_KEY=' .env | cut -d= -f2-)"
-echo "  Equipe:      $(grep '^EQUIPE_API_KEY=' .env | cut -d= -f2-)"
-echo "  Relatórios:  $(grep '^RELATORIOS_API_KEY=' .env | cut -d= -f2-)"
+echo "  Equipe:      $(grep '^TEAM_API_KEY=' .env | cut -d= -f2-)"
+echo "  Relatórios:  $(grep '^REPORTS_API_KEY=' .env | cut -d= -f2-)"
 echo "O código de login dos clientes aparece com: grep 'Código de acesso' /tmp/loja-aurora.log | tail -n 1"
 echo
 echo "Se precisar ver as chaves ou abrir a API de novo: bash .devcontainer/iniciar.sh"

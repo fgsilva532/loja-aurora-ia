@@ -29,7 +29,7 @@ class Examples(BaseModel):
 def main() -> None:
     output = {}
     for t in load_passages():
-        exemplos, _ = ask([SystemMessage(RULES), HumanMessage(f"{t.title}. {t.texto}")], Examples)
+        exemplos, _ = ask([SystemMessage(RULES), HumanMessage(f"{t.title}. {t.text}")], Examples)
         output[t.id] = list(dict.fromkeys(m.strip() for m in exemplos.mensagens if m.strip())) if exemplos else []
         print(t.id, len(output[t.id]), flush=True)
     Path(sys.argv[1]).write_text(json.dumps(output, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

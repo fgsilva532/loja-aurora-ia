@@ -24,12 +24,12 @@ EXAMPLES = ROOT / "documentos" / "exemplos.json"
 class Passage:
     id: str
     title: str
-    texto: str
+    text: str
     score: float = 0.0
 
 
-def strip_accents(texto: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if not unicodedata.combining(c))
+def strip_accents(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
 
 
 def load_passages(folder: Path = ROOT / "documentos") -> list[Passage]:
@@ -60,14 +60,14 @@ class LocalEmbeddings(Embeddings):
                 self.df[p] = self.df.get(p, 0) + 1
 
     @staticmethod
-    def _words(texto: str) -> list[str]:
-        texto = re.sub(r"\[[A-Z_]+_\d+\]", " ", texto)
-        return [t.lower_ for t in portuguese_model().make_doc(texto) if t.is_alpha and not t.is_stop]
+    def _words(text: str) -> list[str]:
+        text = re.sub(r"\[[A-Z_]+_\d+\]", " ", text)
+        return [t.lower_ for t in portuguese_model().make_doc(text) if t.is_alpha and not t.is_stop]
 
-    def _vector(self, texto: str) -> list[float]:
+    def _vector(self, text: str) -> list[float]:
         vectors = portuguese_model().vocab
         total = np.zeros(vectors.vectors_length)
-        for p in self._words(texto):
+        for p in self._words(text):
             v = vectors.get_vector(p)
             norm = np.linalg.norm(v)
             if norm:
@@ -103,31 +103,31 @@ def load_examples(file: Path = EXAMPLES) -> dict[str, list[str]]:
 
 class Searcher:
     def __init__(self, passages: list[Passage], embeddings: Embeddings | None = None,
-                 exemplos: dict[str, list[str]] | None = None) -> None:
+                 examples: dict[str, list[str]] | None = None) -> None:
         self.passages = passages
         # Each matrix row is a passage or an example question; "owners" tells which passage it belongs to.
-        rows = [(i, f"{t.title}. {t.texto}") for i, t in enumerate(passages)]
-        rows += [(i, e) for i, t in enumerate(passages) for e in (exemplos or {}).get(t.id, [])]
-        self.donos = np.array([i for i, _ in rows])
-        texts = [texto for _, texto in rows]
+        rows = [(i, f"{t.title}. {t.text}") for i, t in enumerate(passages)]
+        rows += [(i, e) for i, t in enumerate(passages) for e in (examples or {}).get(t.id, [])]
+        self.owners = np.array([i for i, _ in rows])
+        texts = [text for _, text in rows]
         self.embeddings = embeddings or create_embeddings(get_settings(), texts)
-        self.matriz = _normalize(self.embeddings.embed_documents(texts))
+        self.matrix = _normalize(self.embeddings.embed_documents(texts))
         # Word fragments bring variations such as "devolver" and "devolução" closer together.
         self.tfidf = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True,
                                      preprocessor=strip_accents)
         self.words = self.tfidf.fit_transform(texts)
 
-    def search_for(self, pergunta: str, k: int = 3, weight: float = EMBEDDINGS_WEIGHT) -> list[Passage]:
-        meaning = self.matriz @ _normalize(self.embeddings.embed_query(pergunta))
-        words = (self.words @ self.tfidf.transform([pergunta]).T).toarray().ravel()
+    def search_for(self, question: str, k: int = 3, weight: float = EMBEDDINGS_WEIGHT) -> list[Passage]:
+        meaning = self.matrix @ _normalize(self.embeddings.embed_query(question))
+        words = (self.words @ self.tfidf.transform([question]).T).toarray().ravel()
         by_row = weight * meaning + (1 - weight) * words
         # A passage's score is that of its row most similar to the question.
         scores = np.full(len(self.passages), -np.inf)
-        np.maximum.at(scores, self.donos, by_row)
-        return [Passage(self.passages[i].id, self.passages[i].title, self.passages[i].texto, float(scores[i]))
+        np.maximum.at(scores, self.owners, by_row)
+        return [Passage(self.passages[i].id, self.passages[i].title, self.passages[i].text, float(scores[i]))
                 for i in np.argsort(-scores)[:k]]
 
 
 @lru_cache
 def get_searcher() -> Searcher:
-    return Searcher(load_passages(), exemplos=load_examples())
+    return Searcher(load_passages(), examples=load_examples())

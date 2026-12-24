@@ -32,24 +32,49 @@ locals {
   ponte    = cidrhost(local.ambiente.rede, 1) # endereço do computador dentro da rede do ambiente
 
   modelo = var.ollama ? {
-    LLM_MODO            = "ollama"
+    LLM_MODE            = "ollama"
     LLM_MODEL           = "gemma4:e2b"
     LLM_BASE_URL        = "http://${local.ponte}:11434"
-    LLM_TEMPO_LIMITE    = "120"
-    EMBEDDINGS_MODO     = "ollama"
+    LLM_TIMEOUT         = "120"
+    EMBEDDINGS_MODE     = "ollama"
     EMBEDDINGS_MODEL    = "qwen3-embedding:0.6b"
     EMBEDDINGS_BASE_URL = "http://${local.ponte}:11434"
     } : {
-    LLM_MODO        = "simulado"
-    EMBEDDINGS_MODO = "local"
+    LLM_MODE        = "simulated"
+    EMBEDDINGS_MODE = "local"
   }
+
+  # Até a produção receber a versão com os nomes em inglês, cada ambiente leva os dois. Um programa ignora os do outro.
+  nomes_antigos = merge({
+    EQUIPE_API_KEY     = random_password.chave["TEAM_API_KEY"].result
+    RELATORIOS_API_KEY = random_password.chave["REPORTS_API_KEY"].result
+    CHAVE_INTERNA      = random_password.chave["INTERNAL_KEY"].result
+    LLM_MODO           = var.ollama ? "ollama" : "simulado"
+    EMBEDDINGS_MODO    = var.ollama ? "ollama" : "local"
+    ONTOLOGIA          = "ligada"
+    PROMPT_VERSAO      = "v2"
+  }, var.ollama ? { LLM_TEMPO_LIMITE = "120" } : {})
 }
 
 # Chaves sorteadas, diferentes em cada ambiente.
 resource "random_password" "chave" {
-  for_each = toset(["SERVICE_API_KEY", "EQUIPE_API_KEY", "RELATORIOS_API_KEY", "ADMIN_API_KEY", "CHAVE_INTERNA"])
+  for_each = toset(["SERVICE_API_KEY", "TEAM_API_KEY", "REPORTS_API_KEY", "ADMIN_API_KEY", "INTERNAL_KEY"])
   length   = 43
   special  = false
+}
+
+# As chaves mudaram de nome, mas continuam com os mesmos valores.
+moved {
+  from = random_password.chave["EQUIPE_API_KEY"]
+  to   = random_password.chave["TEAM_API_KEY"]
+}
+moved {
+  from = random_password.chave["RELATORIOS_API_KEY"]
+  to   = random_password.chave["REPORTS_API_KEY"]
+}
+moved {
+  from = random_password.chave["CHAVE_INTERNA"]
+  to   = random_password.chave["INTERNAL_KEY"]
 }
 
 # Rede própria: um ambiente não enxerga o outro.
@@ -77,7 +102,8 @@ resource "docker_container" "api" {
   env = [for nome, valor in merge(
     { for nome, chave in random_password.chave : nome => chave.result },
     local.modelo,
-    { ONTOLOGIA = "ligada", PROMPT_VERSAO = "v2" }
+    { ONTOLOGY = "on", PROMPT_VERSION = "v2" },
+    local.nomes_antigos
   ) : "${nome}=${valor}"]
 
   ports {

@@ -1,0 +1,7 @@
+<odoo>
+    <!-- The assistant's user only has this group. It cannot open the Odoo screens. -->
+    <record id="assistant_group" model="res.groups">
+        <field name="name">AI assistant: order query</field>
+        <field name="api_key_duration">365</field>
+    </record>
+</odoo>

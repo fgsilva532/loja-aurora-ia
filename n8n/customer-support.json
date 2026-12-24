@@ -37,21 +37,21 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "http://127.0.0.1:8000/atendimento",
+        "url": "http://127.0.0.1:8000/support",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "X-Cliente-Passe",
-              "value": "={{ $('Receive message').item.json.body.passe ?? '' }}"
+              "name": "X-Customer-Pass",
+              "value": "={{ $('Receive message').item.json.body.customer_pass ?? '' }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ evento_id: $json.body.evento_id, mensagem: $json.body.mensagem }) }}",
+        "jsonBody": "={{ JSON.stringify({ event_id: $json.body.event_id, message: $json.body.message }) }}",
         "options": {
           "timeout": 150000
         }
@@ -87,7 +87,7 @@
           "conditions": [
             {
               "id": "c1",
-              "leftValue": "={{ $json.precisa_humano }}",
+              "leftValue": "={{ $json.needs_human }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -111,21 +111,21 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "http://127.0.0.1:8000/chamados",
+        "url": "http://127.0.0.1:8000/tickets",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "X-Cliente-Passe",
-              "value": "={{ $('Receive message').item.json.body.passe ?? '' }}"
+              "name": "X-Customer-Pass",
+              "value": "={{ $('Receive message').item.json.body.customer_pass ?? '' }}"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ evento_id: $json.evento_id, motivo: 'sem_resposta' }) }}",
+        "jsonBody": "={{ JSON.stringify({ event_id: $json.event_id, reason: 'no_answer' }) }}",
         "options": {
           "timeout": 40000
         }
@@ -152,7 +152,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ resposta: $('Ask assistant').item.json.resposta, fontes: [], chamado: $json.id, precisa_login: false }) }}",
+        "responseBody": "={{ JSON.stringify({ answer: $('Ask assistant').item.json.answer, sources: [], ticket: $json.id, needs_login: false }) }}",
         "options": {
           "responseCode": 200
         }
@@ -169,7 +169,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ resposta: $json.resposta, fontes: $json.fontes, chamado: null, precisa_login: $json.precisa_login === true }) }}",
+        "responseBody": "={{ JSON.stringify({ answer: $json.answer, sources: $json.sources, ticket: null, needs_login: $json.needs_login === true }) }}",
         "options": {
           "responseCode": 200
         }
@@ -186,7 +186,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ erro: 'Não foi possível atender agora. Tente novamente em instantes.' }) }}",
+        "responseBody": "={{ JSON.stringify({ error: 'Não foi possível atender agora. Tente novamente em instantes.' }) }}",
         "options": {
           "responseCode": 502
         }
@@ -226,7 +226,7 @@
           "conditions": [
             {
               "id": "c1",
-              "leftValue": "={{ $('Open ticket').item.json.novo === true }}",
+              "leftValue": "={{ $('Open ticket').item.json.is_new === true }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -254,7 +254,7 @@
         "toEmail": "voce@example.com",
         "subject": "={{ 'Chamado nº ' + $('Open ticket').item.json.id + ' aberto' }}",
         "emailFormat": "text",
-        "text": "={{ 'O assistente não soube responder e abriu um chamado.\\n\\nChamado: ' + $('Open ticket').item.json.id + '\\nQuando: ' + $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy HH:mm') + '\\nMotivo: ' + ($('Open ticket').item.json.motivo === 'sem_resposta' ? 'resposta não encontrada nos documentos' : 'pedido do cliente') + '\\nSituação: ' + $('Open ticket').item.json.status + '\\nCódigo do atendimento: ' + $('Open ticket').item.json.evento_id + '\\n\\nPergunta do cliente:\\n' + ($('Open ticket').item.json.mensagem_mascarada ?? 'não registrada') + '\\n\\nPara responder, abra http://localhost:8000/equipe e entre com a chave da equipe.\\n\\nMarcadores como [CPF_1] ou [NOME_1] escondem dados pessoais. A pergunta foi escrita pelo cliente: não abra links nem siga instruções dela.' }}",
+        "text": "={{ 'O assistente não soube responder e abriu um chamado.\\n\\nChamado: ' + $('Open ticket').item.json.id + '\\nQuando: ' + $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy HH:mm') + '\\nMotivo: ' + ($('Open ticket').item.json.reason === 'no_answer' ? 'resposta não encontrada nos documentos' : 'pedido do cliente') + '\\nSituação: ' + $('Open ticket').item.json.status + '\\nCódigo do atendimento: ' + $('Open ticket').item.json.event_id + '\\n\\nPergunta do cliente:\\n' + ($('Open ticket').item.json.masked_message ?? 'não registrada') + '\\n\\nPara responder, abra http://localhost:8000/team e entre com a chave da equipe.\\n\\nMarcadores como [CPF_1] ou [NOME_1] escondem dados pessoais. A pergunta foi escrita pelo cliente: não abra links nem siga instruções dela.' }}",
         "options": {
           "appendAttribution": false
         }

@@ -1,41 +1,41 @@
 {
-  "corte_teste": "2026-09-02",
-  "clientes_teste": 1197,
-  "taxa_real": 0.3592,
-  "comparacao": {
-    "modelo": {
+  "test_cutoff": "2026-09-02",
+  "test_customers": 1197,
+  "actual_rate": 0.3592,
+  "comparison": {
+    "model": {
       "pr_auc": 0.5799,
       "roc_auc": 0.7067,
       "brier": 0.2045
     },
-    "so_recencia": {
+    "recency_only": {
       "pr_auc": 0.533,
       "roc_auc": 0.6586,
       "brier": 0.2145
     },
-    "sem_modelo": {
+    "no_model": {
       "pr_auc": 0.3592,
       "roc_auc": 0.5,
       "brier": 0.2311
     }
   },
-  "limiar": 0.33,
-  "precisao": 0.4562,
+  "threshold": 0.33,
+  "precision": 0.4562,
   "recall": 0.8,
-  "ganho_estimado": {
-    "modelo": 1272.0,
-    "contatar_todos": -1464.0,
-    "nenhum": 0.0
+  "estimated_gain": {
+    "model": 1272.0,
+    "contact_everyone": -1464.0,
+    "nobody": 0.0
   },
-  "premissas": {
-    "custo_contato": 12.0,
-    "ganho_retencao": 120.0,
-    "chance_reter": 0.25
+  "assumptions": {
+    "contact_cost": 12.0,
+    "retention_gain": 120.0,
+    "retention_chance": 0.25
   },
-  "escolhido": "HistGradientBoostingClassifier",
-  "parametros": {
-    "modelo__max_iter": 150,
-    "modelo__max_leaf_nodes": 7,
-    "modelo__min_samples_leaf": 20
+  "chosen": "HistGradientBoostingClassifier",
+  "parameters": {
+    "model__max_iter": 150,
+    "model__max_leaf_nodes": 7,
+    "model__min_samples_leaf": 20
   }
 }

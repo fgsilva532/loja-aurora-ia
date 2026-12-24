@@ -72,7 +72,7 @@ echo 'ollama = true' > ~/.local/share/loja-aurora/opcoes.tfvars
 | `python3 entrega/entregar.py verificar` | Procura versões novas agora |
 | `python3 entrega/entregar.py verificar --repetir` | Tenta de novo uma versão recusada |
 | `python3 entrega/entregar.py voltar` | Volta a produção para a versão anterior |
-| `python3 entrega/entregar.py chaves producao` | Mostra as chaves do ambiente, como a da tela `/equipe` |
+| `python3 entrega/entregar.py chaves producao` | Mostra as chaves do ambiente, como a da tela `/team` |
 | `docker logs loja-aurora-homologacao-api` | Mostra o registro da API, com o código de login do cliente fictício |
 
 ## O que barra uma versão ruim
@@ -93,6 +93,6 @@ Para ver o que mudaria sem mudar nada, existe o `terraform plan`. Mudanças em `
 
 - A troca de versão tira o ambiente do ar por alguns segundos. Se a versão nova nem abrir, a volta leva cerca de 4 minutos.
 - Cada ambiente usa um banco SQLite próprio, com os dados fictícios. Os pedidos não vêm do Odoo, e os e-mails do n8n estão desligados nesses ambientes.
-- Voltar a versão troca o programa, não o banco. Uma mudança que apague ou renomeie colunas precisaria de um plano próprio.
+- Voltar a versão troca o programa, não o banco. Por isso, uma mudança que renomeia tabelas copia os dados para um arquivo novo, como fez a dos nomes em inglês (`loja.db` para `store.db`), e a versão anterior continua funcionando com o arquivo dela. O que for gravado depois de voltar fica só no arquivo antigo.
 - Com o computador desligado, nada é entregue. A versão liberada espera.
 - Numa empresa, os arquivos do Terraform apontariam para uma nuvem. A ideia é a mesma, mas os recursos seriam reescritos.

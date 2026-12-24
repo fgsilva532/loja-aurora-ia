@@ -29,27 +29,27 @@ def rate_limit(who: str, per_minute: int) -> None:
         queue.append(moment)
 
 
-def record(banco: Path, moment: str, role: str, cliente_id: int | None, method: str, route: str, status: int) -> None:
-    with connect(banco) as con:
-        con.execute("INSERT INTO acessos (criado_em, papel, cliente_id, metodo, rota, status, permitido)"
+def record(db: Path, moment: str, role: str, customer_id: int | None, method: str, route: str, status: int) -> None:
+    with connect(db) as con:
+        con.execute("INSERT INTO access_log (created_at, role, customer_id, method, route, status, allowed)"
                     " VALUES (?,?,?,?,?,?,?)",
-                    (moment, role, cliente_id, method, route, status, status not in (401, 403)))
+                    (moment, role, customer_id, method, route, status, status not in (401, 403)))
 
 
-def count_refusal(banco: Path, moment: str, route: str, status: int) -> None:
+def count_refusal(db: Path, moment: str, route: str, status: int) -> None:
     """One row per minute, route and reason: insisting without a key does not fill the database."""
-    with connect(banco) as con:
-        con.execute("INSERT INTO recusas VALUES (?,?,?,1)"
-                    " ON CONFLICT (minuto, rota, status) DO UPDATE SET total = total + 1", (moment[:16], route, status))
+    with connect(db) as con:
+        con.execute("INSERT INTO refusals VALUES (?,?,?,1)"
+                    " ON CONFLICT (minute, route, status) DO UPDATE SET total = total + 1", (moment[:16], route, status))
 
 
-def list_entries(banco: Path, limit: int) -> dict:
-    with connect(banco) as con:
-        return {"acessos": [dict(x) | {"permitido": bool(x["permitido"])} for x in con.execute(
-                    "SELECT criado_em, papel, cliente_id, metodo, rota, status, permitido FROM acessos"
+def list_entries(db: Path, limit: int) -> dict:
+    with connect(db) as con:
+        return {"entries": [dict(x) | {"allowed": bool(x["allowed"])} for x in con.execute(
+                    "SELECT created_at, role, customer_id, method, route, status, allowed FROM access_log"
                     " ORDER BY id DESC LIMIT ?", (limit,))],
-                "recusas": [dict(x) for x in con.execute(
-                    "SELECT minuto, rota, status, total FROM recusas ORDER BY minuto DESC LIMIT ?", (limit,))]}
+                "refusals": [dict(x) for x in con.execute(
+                    "SELECT minute, route, status, total FROM refusals ORDER BY minute DESC LIMIT ?", (limit,))]}
 
 
 class LimitBody:

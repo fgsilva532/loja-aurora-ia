@@ -28,7 +28,7 @@ class SimulatedModel(BaseChatModel):
 
     @property
     def _llm_type(self) -> str:
-        return "simulado"
+        return "simulated"
 
     def _generate(self, messages: list, stop: Any = None, run_manager: Any = None, **kwargs: Any) -> ChatResult:
         found = re.search(r'<trecho id="([^"]+)">(.*?)</trecho>', messages[-1].content, re.S)
@@ -38,8 +38,8 @@ class SimulatedModel(BaseChatModel):
 
     def with_structured_output(self, schema: Any, *, include_raw: bool = False, **kwargs: Any) -> Any:
         def convert(msg: AIMessage) -> Any:
-            valor = schema.model_validate_json(msg.content)
-            return {"raw": msg, "parsed": valor, "parsing_error": None} if include_raw else valor
+            value = schema.model_validate_json(msg.content)
+            return {"raw": msg, "parsed": value, "parsing_error": None} if include_raw else value
 
         return self | convert
 
@@ -49,33 +49,33 @@ def _llm_options(cfg: Settings) -> dict[str, Any]:
     options: dict[str, Any] = {}
     if cfg.llm_base_url:
         options["base_url"] = cfg.llm_base_url
-    if cfg.llm_modo == "ollama":
+    if cfg.llm_mode == "ollama":
         # No prior reasoning and no sampling: faster, repeatable answers on a laptop.
-        return options | {"client_kwargs": {"timeout": cfg.llm_tempo_limite}, "reasoning": False,
+        return options | {"client_kwargs": {"timeout": cfg.llm_timeout}, "reasoning": False,
                          "temperature": 0, "num_ctx": 4096, "keep_alive": "30m"}
-    options |= {"timeout": cfg.llm_tempo_limite, "max_retries": 2}
+    options |= {"timeout": cfg.llm_timeout, "max_retries": 2}
     key = cfg.llm_key()
     if key:
         options["api_key"] = key
-    if cfg.llm_modo == "openai":
+    if cfg.llm_mode == "openai":
         # Servers that imitate OpenAI usually accept only the chat API.
         options |= {"use_responses_api": False} if cfg.llm_base_url else {"use_responses_api": True, "store": False}
     return options
 
 
 def create_llm(cfg: Settings) -> BaseChatModel:
-    if cfg.llm_modo == "simulado":
+    if cfg.llm_mode == "simulated":
         return SimulatedModel()
     from langchain.chat_models import init_chat_model
 
     try:
-        return init_chat_model(cfg.llm_model, model_provider=cfg.llm_modo, **_llm_options(cfg))
+        return init_chat_model(cfg.llm_model, model_provider=cfg.llm_mode, **_llm_options(cfg))
     except ImportError as error:
-        raise RuntimeError(f"Install the package for provider '{cfg.llm_modo}'. Detail: {error}") from error
+        raise RuntimeError(f"Install the package for provider '{cfg.llm_mode}'. Detail: {error}") from error
 
 
 def create_embeddings(cfg: Settings, corpus: list[str]) -> Embeddings:
-    if cfg.embeddings_modo == "local":
+    if cfg.embeddings_mode == "local":
         from .search import LocalEmbeddings
 
         return LocalEmbeddings(corpus)
@@ -87,12 +87,12 @@ def create_embeddings(cfg: Settings, corpus: list[str]) -> Embeddings:
     key = cfg.embeddings_key()
     if key:
         options["api_key"] = key
-    if cfg.embeddings_modo == "openai" and cfg.embeddings_base_url:
+    if cfg.embeddings_mode == "openai" and cfg.embeddings_base_url:
         options["check_embedding_ctx_length"] = False  # sends text, not OpenAI tokens
     try:
-        return init_embeddings(cfg.embeddings_model, provider=cfg.embeddings_modo, **options)
+        return init_embeddings(cfg.embeddings_model, provider=cfg.embeddings_mode, **options)
     except ImportError as error:
-        raise RuntimeError(f"Install the package for provider '{cfg.embeddings_modo}'. Detail: {error}") from error
+        raise RuntimeError(f"Install the package for provider '{cfg.embeddings_mode}'. Detail: {error}") from error
 
 
 @lru_cache
@@ -100,11 +100,11 @@ def get_llm() -> BaseChatModel:
     return create_llm(get_settings())
 
 
-def ask(mensagens: list, schema: type) -> tuple[Any, int | None]:
+def ask(messages: list, schema: type) -> tuple[Any, int | None]:
     """Returns the validated output, or None if the model broke the format, and the tokens used."""
     llm = get_llm().with_structured_output(schema, include_raw=True)
     try:
-        raw = llm.invoke(mensagens)
+        raw = llm.invoke(messages)
     except ValidationError:  # some providers check the format on their own
         return None, None
     except Exception as error:  # each provider has its own exceptions

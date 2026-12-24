@@ -38,9 +38,9 @@
       "parameters": {
         "fromEmail": "voce@example.com",
         "toEmail": "voce@example.com",
-        "subject": "={{ $json.body.assunto }}",
+        "subject": "={{ $json.body.subject }}",
         "emailFormat": "text",
-        "text": "={{ $json.body.texto }}",
+        "text": "={{ $json.body.text }}",
         "options": {
           "appendAttribution": false
         }

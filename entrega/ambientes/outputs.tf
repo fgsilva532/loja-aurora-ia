@@ -4,6 +4,6 @@ output "endereco" {
 
 # "sensitive" esconde as chaves na tela. Para ver: python3 entrega/entregar.py chaves homologacao
 output "chaves" {
-  value     = { for nome, chave in random_password.chave : nome => chave.result if nome != "CHAVE_INTERNA" }
+  value     = { for nome, chave in random_password.chave : nome => chave.result if nome != "INTERNAL_KEY" }
   sensitive = true
 }

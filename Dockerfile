@@ -23,5 +23,5 @@ RUN python -m store_ai.sample_data && python -m store_ai.churn_risk && python -m
 USER loja
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=180s --start-interval=2s \
-  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/saude', timeout=4)"]
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
 CMD ["python", "-m", "uvicorn", "store_ai.api:app", "--host", "0.0.0.0", "--port", "8000"]

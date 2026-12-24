@@ -1,1 +1,1 @@
-from . import consulta, pedido
+from . import sale_order, store_order

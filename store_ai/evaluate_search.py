@@ -16,9 +16,9 @@ import numpy as np
 
 TUNING, FINAL_CHECK = ("dev", "busca_dev"), ("teste", "teste_novo", "busca_teste")
 # Name: (uses example questions, check by the LLM)
-VARIANTS = {"atual": (False, "desligada"), "exemplos": (True, "desligada"),
-             "conferência sempre": (False, "sempre"), "conferência na dúvida": (False, "duvida"),
-             "exemplos + conferência sempre": (True, "sempre"), "exemplos + conferência na dúvida": (True, "duvida")}
+VARIANTS = {"atual": (False, "off"), "exemplos": (True, "off"),
+             "conferência sempre": (False, "always"), "conferência na dúvida": (False, "when_unsure"),
+             "exemplos + conferência sempre": (True, "always"), "exemplos + conferência na dúvida": (True, "when_unsure")}
 
 # Set after tuning and before the final check. "adotada" comes first in the decision: in tuning, it was the only one
 # of the two that did not answer without having the information more often (2, against 3 for the current and 4 for the best).
@@ -31,18 +31,18 @@ class Cache:
 
     def __init__(self, file: Path, ask) -> None:
         self.file, self.original = file, ask
-        self.dados = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+        self.data = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
         self.seconds = 0.0
 
     def ask(self, mensagens: list, schema: type):
         key = json.dumps([schema.__name__, *(m.content for m in mensagens)], ensure_ascii=False)
-        if key not in self.dados:
+        if key not in self.data:
             start = time.perf_counter()
             output, tokens = self.original(mensagens, schema)
-            self.dados[key] = {"saida": output.model_dump() if output else None, "tokens": tokens,
+            self.data[key] = {"saida": output.model_dump() if output else None, "tokens": tokens,
                                  "segundos": time.perf_counter() - start}
-            self.file.write_text(json.dumps(self.dados, ensure_ascii=False), encoding="utf-8")
-        d = self.dados[key]
+            self.file.write_text(json.dumps(self.data, ensure_ascii=False), encoding="utf-8")
+        d = self.data[key]
         self.seconds += d["segundos"]
         return schema.model_validate(d["saida"]) if d["saida"] else None, d["tokens"]
 
@@ -54,13 +54,13 @@ def measure(cases: list[dict], cache: Cache) -> dict:
     for c in cases:
         before = cache.seconds
         r = answer(c["mensagem"], None)[0]
-        if not r.respondida:
+        if not r.answered:
             score = "encaminhou certo" if c["tipo"] != "resposta" else "encaminhou sem precisar"
         elif c["tipo"] != "resposta":
             score = "respondeu sem ter a informação"
         else:
-            score = "certa" if c["fonte"] in r.fontes else "fonte errada"
-        items.append(c | {"nota": score, "resposta": r.resposta, "fontes": r.fontes,
+            score = "certa" if c["fonte"] in r.sources else "fonte errada"
+        items.append(c | {"nota": score, "resposta": r.answer, "fontes": r.sources,
                           "segundos": round(cache.seconds - before, 2)})
     counts = {n: sum(i["nota"] == n for i in items) for n in
              ("certa", "fonte errada", "encaminhou sem precisar", "encaminhou certo", "respondeu sem ter a informação")}
@@ -76,8 +76,8 @@ def main() -> None:
     destination, step = Path(sys.argv[1]), sys.argv[2]
     destination.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as folder:
-        os.environ["BANCO"] = str(Path(folder) / "loja.db")
-        os.environ["PEDIDOS_ORIGEM"] = "banco"  # the made-up orders are in this database
+        os.environ["DATABASE_PATH"] = str(Path(folder) / "store.db")
+        os.environ["ORDERS_SOURCE"] = "database"  # the made-up orders are in this database
         from . import assistant
         from .evaluate import read
         from .evaluate_ontology import create_database
@@ -85,27 +85,27 @@ def main() -> None:
         from .config import get_settings
 
         cfg = get_settings()
-        create_database(cfg.banco)
+        create_database(cfg.database_path)
         cache = Cache(destination / "memoria.json", assistant.ask)
         assistant.ask = cache.ask
-        searchers = {with_examples: Searcher(load_passages(), exemplos=load_examples() if with_examples else None)
+        searchers = {with_examples: Searcher(load_passages(), examples=load_examples() if with_examples else None)
                       for with_examples in (False, True)}
         all_cases = read("casos.jsonl") + read("casos_busca.jsonl")
         current_min_score = load_min_score(cfg.embeddings_id)
-        print(cfg.llm_id, cfg.embeddings_id, "ontologia", cfg.ontologia, "nota mínima", current_min_score, flush=True)
+        print(cfg.llm_id, cfg.embeddings_id, "ontologia", cfg.ontology, "nota mínima", current_min_score, flush=True)
 
         def use(variant: str, min_score: float) -> None:
-            with_examples, cfg.conferencia = VARIANTS[variant]
+            with_examples, cfg.passage_check = VARIANTS[variant]
             assistant.get_searcher = lambda: searchers[with_examples]
             assistant.load_min_score = lambda _: min_score
 
         if step == "ajuste":
             cases = [c for c in all_cases if c["grupo"] in TUNING]
             results = []
-            for variant, (with_examples, conferencia) in VARIANTS.items():
+            for variant, (with_examples, passage_check) in VARIANTS.items():
                 best_scores = [searchers[with_examples].search_for(c["mensagem"], k=1)[0].score for c in cases]
                 # With the check always on, the minimum score is not used.
-                min_scores = [current_min_score] if conferencia == "sempre" else sorted(
+                min_scores = [current_min_score] if passage_check == "always" else sorted(
                     {current_min_score, *(round(float(q), 3) for q in np.quantile(best_scores, (0.15, 0.3, 0.45, 0.6)))})
                 for min_score in min_scores:
                     use(variant, min_score)
