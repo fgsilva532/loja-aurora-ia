@@ -131,7 +131,7 @@ def test_llm_le_o_relato_quando_as_palavras_nao_bastam(monkeypatch, saida, esper
 
 
 def test_data_do_pedido():
-    from loja_ia.assistente import _data
+    from loja_ia.assistente import formatar_data
 
-    assert _data("2026-12-02") == "02/12/2026" and _data("2026-12-02 00:00:00") == "02/12/2026"
-    assert _data(False) == "não informada"
+    assert formatar_data("2026-12-02") == "02/12/2026" and formatar_data("2026-12-02 00:00:00") == "02/12/2026"
+    assert formatar_data(False) == "não informada"

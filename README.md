@@ -195,7 +195,7 @@ Uma versão anterior do modelo de risco usava há quantos dias o cliente se cada
 
 ## Pedidos em um ERP (Odoo)
 
-O status do pedido pode vir do [Odoo Community](odoo/README.md), um ERP gratuito que roda em Docker no próprio computador. O assistente consulta o pedido pela API do Odoo, com uma chave que só lê, e a resposta muda assim que a equipe muda o status lá. Para ligar, rode `bash odoo/instalar.sh` e use `PEDIDOS_ORIGEM=odoo` no `.env`. O padrão é o banco da demonstração, que não exige instalar nada.
+O status do pedido pode vir do [Odoo Community](odoo/README.md), um ERP gratuito que roda em Docker no próprio computador. O assistente consulta o pedido pela API do Odoo, com uma chave que só lê, e a resposta muda assim que a equipe muda o status lá. No chat, quem entrou com o e-mail e perguntou por um pedido é avisado quando o status dele muda, em até 20 segundos. Para ligar, rode `bash odoo/instalar.sh` e use `PEDIDOS_ORIGEM=odoo` no `.env`. O padrão é o banco da demonstração, que não exige instalar nada.
 
 ## Ontologia
 

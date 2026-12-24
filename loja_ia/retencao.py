@@ -21,6 +21,7 @@ def limpar(banco: Path, dias: int, dias_metricas: int, apagar: bool) -> dict[str
         "atendimentos": ("criado_em < ?", corte),
         "avaliacoes_usuario": ("criado_em < ?", corte),
         "chamados": ("status <> 'aberto' AND coalesce(resolvido_em, criado_em) < ?", corte),
+        "pedidos_acompanhados": ("coalesce(mudou_em, criado_em) < ?", corte),
         "acessos": ("criado_em < ?", corte),
         "recusas": ("minuto < ?", corte),
         "metricas": ("criado_em < ?", corte_metricas),

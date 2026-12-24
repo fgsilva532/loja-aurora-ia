@@ -21,6 +21,10 @@ CREATE TABLE IF NOT EXISTS chamado_mensagens (
     id INTEGER PRIMARY KEY, chamado_id INTEGER NOT NULL, autor TEXT NOT NULL,
     texto TEXT NOT NULL, criado_em TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS pedidos_acompanhados (
+    cliente_id INTEGER NOT NULL, pedido_id INTEGER NOT NULL, status TEXT NOT NULL,
+    criado_em TEXT NOT NULL, aviso TEXT, mudou_em TEXT, PRIMARY KEY (cliente_id, pedido_id)
+);
 CREATE TABLE IF NOT EXISTS metricas (
     id INTEGER PRIMARY KEY AUTOINCREMENT, criado_em TEXT NOT NULL, rota TEXT NOT NULL,
     status INTEGER NOT NULL, latencia_ms REAL NOT NULL, modo TEXT, modelo TEXT,

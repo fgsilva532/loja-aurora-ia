@@ -5,6 +5,7 @@ import pytest
 from pydantic import SecretStr
 
 from loja_ia import assistente, chat, chaves, odoo
+from loja_ia.banco import conectar
 from loja_ia.config import Config, obter_config
 
 PEDIDO = {"id": 9, "numero": "126978", "cliente": "4", "data": "2026-11-25", "categoria": "Roupas", "valor": 116.91,
@@ -96,3 +97,79 @@ def test_exportar_para_o_odoo(cliente, tmp_path):
     clientes = (tmp_path / "clientes.csv").read_text(encoding="utf-8").splitlines()
     assert clientes[0] == "cliente_id,nome,pais,email"  # documento e telefone ficam de fora
     assert len((tmp_path / "pedidos.csv").read_text(encoding="utf-8").splitlines()) > 100
+
+
+@pytest.fixture
+def chat_do_cliente(cliente):
+    cliente.app.dependency_overrides[chat.visitante] = lambda: 4
+    cliente.headers = {"X-Chat": "1"}
+    yield cliente
+    cliente.app.dependency_overrides.clear()
+
+
+def perguntar_pelo_pedido(chat_aberto, n=1):
+    r = chat_aberto.post("/chat/mensagem", json={"evento_id": f"chat-{n:032x}", "mensagem": "Onde está o pedido 126978?"})
+    assert r.json()["fontes"] == ["Pedido 126978"]
+
+
+def avisos_no_chat(chat_aberto):
+    r = chat_aberto.get("/chat/estado")
+    assert r.status_code == 200
+    return r.json()["pedidos"]
+
+
+def test_mudanca_no_odoo_vira_aviso_no_chat(chat_do_cliente, erp):
+    assert avisos_no_chat(chat_do_cliente) == [] and not erp["recebidos"]  # nada a acompanhar, nada a consultar
+    perguntar_pelo_pedido(chat_do_cliente)
+    assert avisos_no_chat(chat_do_cliente) == []
+
+    erp["saida"] = httpx.Response(200, json=[PEDIDO | {"status": "entregue"}])
+    [entregue] = avisos_no_chat(chat_do_cliente)
+    assert entregue["pedido_id"] == 126978 and "foi entregue" in entregue["aviso"]
+    assert avisos_no_chat(chat_do_cliente) == [entregue]  # o mesmo momento: a página não repete o aviso
+    assert all(d["json"]["domain"] == [["numero", "=", "126978"], ["cliente", "=", "4"]] for _, d in erp["recebidos"])
+
+    erp["saida"] = httpx.Response(200, json=[PEDIDO])
+    [voltou] = avisos_no_chat(chat_do_cliente)
+    assert voltou["mudou_em"] != entregue["mudou_em"]
+    assert '"em transporte"' in voltou["aviso"] and "02/12/2026" in voltou["aviso"]
+    perguntar_pelo_pedido(chat_do_cliente, 2)  # a resposta já traz o status atual
+    assert avisos_no_chat(chat_do_cliente) == []
+
+
+@pytest.mark.parametrize("saida", [
+    httpx.ReadTimeout("demorou"), httpx.Response(200, json=[]), httpx.Response(200, json=[PEDIDO | {"cliente": "5", "status": "entregue"}]),
+    httpx.Response(200, json=[PEDIDO | {"status": False}])])
+def test_sem_status_confiavel_nao_ha_aviso(chat_do_cliente, erp, saida):
+    perguntar_pelo_pedido(chat_do_cliente)
+    erp["saida"] = saida
+    assert avisos_no_chat(chat_do_cliente) == []
+    assert erp["recebidos"][-1][1]["timeout"] == 3  # as respostas da equipe não esperam pelo Odoo
+    erp["saida"] = httpx.Response(200, json=[PEDIDO | {"status": "entregue"}])
+    assert len(avisos_no_chat(chat_do_cliente)) == 1  # o aviso sai quando o Odoo volta
+
+
+def test_aviso_so_para_quem_perguntou(chat_do_cliente, erp):
+    perguntar_pelo_pedido(chat_do_cliente)
+    erp["saida"] = httpx.Response(200, json=[PEDIDO | {"status": "entregue"}])
+    consultas = len(erp["recebidos"])
+    chat_do_cliente.app.dependency_overrides[chat.visitante] = lambda: 5
+    assert avisos_no_chat(chat_do_cliente) == []
+    chat_do_cliente.app.dependency_overrides[chat.visitante] = lambda: None
+    assert avisos_no_chat(chat_do_cliente) == []
+    assert len(erp["recebidos"]) == consultas
+
+
+def test_aviso_antigo_deixa_de_aparecer(chat_do_cliente, erp):
+    perguntar_pelo_pedido(chat_do_cliente)
+    erp["saida"] = httpx.Response(200, json=[PEDIDO | {"status": "entregue"}])
+    assert avisos_no_chat(chat_do_cliente)
+    with conectar(obter_config().banco) as con:
+        con.execute("UPDATE pedidos_acompanhados SET mudou_em = '2026-01-01'")
+    assert avisos_no_chat(chat_do_cliente) == []
+
+
+def test_pedido_consultado_nao_sai_na_api(chat_do_cliente, erp):
+    r, _ = assistente.responder("Onde está o pedido 126978?", 4)
+    assert r.pedido["status"] == "em transporte" and "pedido" not in r.model_dump()
+    assert "pedido" not in chat_do_cliente.get("/openapi.json").json()["components"]["schemas"]["RespostaAtendimento"]["properties"]

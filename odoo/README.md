@@ -32,7 +32,9 @@ Para voltar ao banco da demonstração, use `PEDIDOS_ORIGEM=banco`.
 1. Abra http://localhost:8069 e entre com o usuário `admin`. A senha está em `odoo/.env`, em `ODOO_ADMIN_SENHA`.
 2. Em **Vendas > Pedidos**, procure o pedido `126978` e abra-o.
 3. No chat, entre como `cliente4@example.com` e pergunte `Onde está o pedido 126978?`.
-4. No Odoo, mude **Status da entrega** e salve. Pergunte de novo no chat: a resposta muda junto.
+4. No Odoo, mude **Status da entrega** e salve. Volte ao chat, sem perguntar de novo: o aviso com o status novo aparece em até 20 segundos.
+
+O aviso vale para os 5 últimos pedidos pelos quais o cliente perguntou, enquanto ele estiver dentro do chat (a entrada dura 30 minutos). Quem entra de novo vê as mudanças dos últimos 7 dias. O status que o cliente já conhece fica guardado no banco da API; no Odoo, nada é gravado.
 
 ## O que há na pasta
 
@@ -51,7 +53,7 @@ Do lado do assistente, a consulta fica em `loja_ia/odoo.py` e usa a [API JSON-2]
 - **Só o necessário:** a consulta traz número, data, categoria, valor, status, entrega prevista e o número do cliente. Nome, e-mail e endereço ficam de fora.
 - **Só o dono vê o pedido:** o número do cliente vem do login e vai no filtro. O assistente confere de novo quando a resposta chega.
 - **Só neste computador:** o Odoo atende em `127.0.0.1`, e a tela que cria e apaga bancos está desligada.
-- **Se o Odoo parar:** a pergunta sobre o pedido vai para a equipe, com um aviso. O assistente não mostra um status antigo. As perguntas gerais continuam funcionando.
+- **Se o Odoo parar:** a pergunta sobre o pedido vai para a equipe, com um aviso. O assistente não mostra um status antigo, e o chat só volta a avisar mudanças quando o Odoo responder. As perguntas gerais continuam funcionando.
 
 A chave vale por um ano. `bash odoo/instalar.sh --nova-chave` cria outra e cancela a anterior; reinicie a API depois.
 
