@@ -41,6 +41,14 @@ def test_regra_de_outro_pais_e_status():
     assert o.completar(cancelar, {"Brasil"}, None) == cancelar
 
 
+def test_pedido_entregue_orienta_em_vez_de_negar():
+    rastreio = Trecho("entregas#rastreamento", "t", "x")
+    entregue = obter_ontologia().completar(rastreio, set(), "entregue").texto
+    assert "já foi entregue" in entregue and "falar com a nossa equipe" in entregue and "não é possível" not in entregue
+    assert "não é possível acompanhar" in obter_ontologia().completar(rastreio, set(), "aguardando envio").texto
+    assert "momento, é possível acompanhar" in obter_ontologia().completar(rastreio, set(), "em transporte").texto
+
+
 def test_assistente_usa_pais_e_status(cliente, monkeypatch):
     from loja_ia import assistente
     from loja_ia.banco import conectar
