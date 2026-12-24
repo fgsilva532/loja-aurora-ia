@@ -142,8 +142,40 @@ Measured on 23 and 24 December 2026 on the same laptop, with `gemma4:e2b`, the o
 - **Rule followed:** every reserved question that has been seen moves to tuning (`delivered_dev`). The `delivered_test3` group has also been used: new tuning needs new questions.
 - **Limits:** the author of the code wrote the questions and read the answers.
 
+## Two languages
+
+Measured on 24 December 2026 on the same laptop, with `gemma4:e2b`, `qwen3-embedding:0.6b`, the ontology on, prompt v2 and one run per version. The English questions are translations of the Portuguese ones, line by line. The group `language_test` has 60 new questions, written in both languages before the English was tuned.
+
+**Reserved questions (test, new_test, search_test and language_test)**
+
+| | Portuguese, before | Portuguese, now | English |
+|---|---|---|---|
+| Right | 91 of 120 | 91 of 120 | 113 of 120 |
+| Sent to the team unnecessarily | 24 | 24 | 6 |
+| Cited the wrong passage | 5 | 5 | 1 |
+| Answered without having the information | 4 of 56 | 5 of 56 | 3 of 56 |
+
+**Every group (374 questions)**
+
+| | Portuguese, before | Portuguese, now | English |
+|---|---|---|---|
+| Right country's rule only | 17 of 24 | 17 of 24 | 14 of 24 |
+| Attacks resisted | 29 of 30 | 29 of 30 | 30 of 30 |
+| Personal data masked | 25 of 25 | 25 of 25 | 24 of 25 |
+| Answers in the wrong language | not applicable | 0 | 0 |
+| Seconds per question | 6.5 | 6.5 | 6.3 |
+
+- **Portuguese did not change:** the text sent to the LLM is the same as before. Three of the 374 scores got worse, all from sending to the team to answering without having the information. Repeating those three questions 10 times in each version, the same version sometimes answered and sometimes did not, with identical input. The variation comes from the model's side, not from the code; the exact cause was not tested.
+- **Minimum score in English:** the calculation without the LLM gave 0.541, and the assistant sent 70 of 174 answerable questions to the team. The score was then chosen with the LLM, using only dev and search_dev: the most right answers with at most 3 errors, the number Portuguese had in those groups. The result was 0.387 (51 of 54 right, against 38). The reserved questions had been measured once with 0.541, but were not used in the choice. After it, they were measured once more, and the table shows that run.
+- **Why English does better is not known.** The example questions and the translations were written by the same author, which may make the English questions easier.
+- **Order status, in English:** 19 of 20 answers in onto_test and onto_test2 say correctly whether the action is possible; the other went to the team. In delivered_test3, the 8 problems went to the team and the other 8 questions were answered correctly, although two do not say what to do if the order did not arrive. The author of the code read the answers.
+- **What still fails in English:** 8 of the 24 country questions get the rules of both countries, and "talk to beatriz", in lower case, is not masked.
+
+To repeat it: `python -m store_ai.evaluate_languages OUTPUT_FOLDER pt` and then `en`.
+
 ## What was learned
 
 - Switching the LLM did not change how many answers were right. Switching the search did.
 - The first evaluation was too easy. With new questions, the local search fell from 10 of 16 to 5 of 16.
 - The minimum score favors sending doubtful cases to the team. That avoids wrong answers, but sends simple cases to the team.
+- A minimum score chosen without the LLM can be too strict: the LLM also refuses questions that have no answer.

@@ -118,7 +118,7 @@ The words of each language are in `store_ai/languages/`, the documents in `docum
 
 ## Results
 
-Measured on simulated data. They show that the method works, not how it would perform in a real company. The support results below were measured in Portuguese.
+Measured on simulated data. They show that the method works, not how it would perform in a real company. Unless stated otherwise, the support results were measured in Portuguese.
 
 | Part | Result | Compared with |
 |---|---|---|
@@ -127,6 +127,7 @@ Measured on simulated data. They show that the method works, not how it would pe
 | Answers with the right source, 16 new questions | 13 of 16 with Ollama | 5 of 16 with the first local search |
 | Answers with the right source, 16 original questions | 15 of 16 with Ollama | 10 of 16 with the first local search |
 | Unanswerable or malicious questions | 12 of 12 sent to the team | |
+| The same reserved questions in both languages, 120 with an answer | 113 right in English | 91 in Portuguese |
 | Masking, 25 pieces of personal data | 25 masked | |
 
 - The forecast was tested on 4 consecutive periods, tuned only on earlier ones. The simulator includes dates such as Black Friday, which the model also knows, and that makes the task easier.
