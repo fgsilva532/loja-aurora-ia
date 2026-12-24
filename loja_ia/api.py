@@ -298,9 +298,12 @@ def resolver_chamado(chamado_id: int, resolucao: Resolucao, tarefas: BackgroundT
 
 
 @app.put("/chamados/{chamado_id}/resposta", dependencies=so_equipe)
-def editar_resposta(chamado_id: int, resolucao: Resolucao) -> Chamado:
+def editar_resposta(chamado_id: int, resolucao: Resolucao, tarefas: BackgroundTasks) -> Chamado:
     """Corrige a resposta de um chamado resolvido, sem reabri-lo. O cliente passa a ver o texto novo no chat."""
-    return Chamado(**atendimentos.editar_resposta(chamado_id, resolucao.resposta))
+    chamado = atendimentos.editar_resposta(chamado_id, resolucao.resposta)
+    if chamado["editado"]:
+        tarefas.add_task(avisos.resposta_editada, chamado)
+    return Chamado(**chamado)
 
 
 @app.get("/equipe", include_in_schema=False)

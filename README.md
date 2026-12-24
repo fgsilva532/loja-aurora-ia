@@ -219,7 +219,7 @@ Cada mudança passa por testes, vira uma imagem Docker e vai para a homologaçã
 
 - O código de login aparece na janela da API. Em produção, troque `enviar_codigo`, em `loja_ia/login.py`, por um envio de e-mail.
 - O limite de uso fica na memória e vale para um único processo. No chat, ele é por endereço de internet, e pessoas na mesma rede o dividem.
-- Os e-mails de chamado aberto, encerrado e reaberto vão para a equipe, porque os clientes são fictícios. Em produção, a resposta iria também para o cliente.
+- Os e-mails de chamado aberto, encerrado, reaberto e com a resposta editada vão para a equipe, porque os clientes são fictícios. Em produção, a resposta iria também para o cliente.
 - O mascaramento pode deixar passar nomes e endereços escritos de forma incomum.
 - SQLite serve para a demonstração. Use PostgreSQL ou similar com vários usuários.
 - Faltam HTTPS e avaliação jurídica de LGPD e RGPD.

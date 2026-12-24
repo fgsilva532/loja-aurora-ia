@@ -114,7 +114,9 @@ def resolver_chamado(chamado_id: int, resposta: str) -> dict:
 
 
 def editar_resposta(chamado_id: int, resposta: str) -> dict:
-    """Troca a resposta de um chamado resolvido, que continua resolvido. O texto anterior fica guardado."""
+    """Troca a resposta de um chamado resolvido, que continua resolvido. O texto anterior fica guardado.
+
+    Salvar o mesmo texto não conta como edição."""
     with conectar(obter_config().banco) as con:
         con.execute("BEGIN IMMEDIATE")  # o cliente pode reabrir o chamado ao mesmo tempo
         linha = con.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
@@ -122,13 +124,15 @@ def editar_resposta(chamado_id: int, resposta: str) -> dict:
             raise HTTPException(404, "Chamado não encontrado.")
         if linha["status"] != "resolvido":
             raise HTTPException(409, "Este chamado está aberto. Responda a ele em vez de editar.")
-        if resposta != linha["resposta_equipe"]:
+        editado = resposta != linha["resposta_equipe"]
+        if editado:
             con.execute("INSERT INTO chamado_mensagens (chamado_id, autor, texto, criado_em) VALUES (?,?,?,?)",
                         (chamado_id, EDICAO, linha["resposta_equipe"] or "",
                          linha["resposta_editada_em"] or linha["resolvido_em"] or agora()))
             con.execute("UPDATE chamados SET resposta_equipe = ?, resposta_editada_em = ? WHERE id = ?",
                         (resposta, agora(), chamado_id))
-        return _dados(con, con.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone())
+        linha = con.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
+        return _dados(con, linha) | {"editado": editado}
 
 
 def reabrir_chamado(chamado_id: int, comentario: str, cliente_id: int) -> dict:

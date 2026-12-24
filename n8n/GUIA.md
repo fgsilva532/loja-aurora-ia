@@ -73,7 +73,7 @@ WEBHOOK_KEY=<o segredo da credencial Webhook Loja Aurora>
 
 A API chama o fluxo só quando a pergunta precisa de uma pessoa. Se o n8n estiver desligado, o chamado é aberto do mesmo jeito, sem o e-mail.
 
-Para receber também um e-mail quando um chamado é **encerrado** ou **reaberto**, com o histórico completo:
+Para receber também um e-mail quando um chamado é **encerrado** ou **reaberto**, com o histórico completo, ou tem a **resposta editada**, com o texto anterior e o novo:
 
 1. Importe `aviso-de-chamado.json` e selecione as credenciais `Webhook Loja Aurora`, no primeiro nó, e `E-mail Loja Aurora`, no segundo.
 2. Troque `voce@example.com` pelo seu endereço nos dois campos e publique o fluxo.

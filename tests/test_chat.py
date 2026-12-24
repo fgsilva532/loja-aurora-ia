@@ -234,6 +234,23 @@ def test_email_ao_encerrar_e_ao_reabrir(cliente, navegador, entrar_no_chat, equi
     assert "529.982" not in encerrado + reaberto
 
 
+def test_email_ao_editar_a_resposta(cliente, navegador, equipe, monkeypatch):
+    numero = perguntar(navegador(), SEM_RESPOSTA).json()["chamado"]
+    resolver(cliente, equipe, numero, "Primeira.")
+    enviados = []
+    monkeypatch.setattr(avisos, "chamar_n8n", lambda url, corpo: enviados.append(corpo))
+    editar(cliente, numero, "Primeira.", equipe)
+    editar(cliente, numero, "  ", equipe)
+    assert not enviados  # o mesmo texto ou um texto recusado não gera e-mail
+    editar(cliente, numero, "Segunda. CPF 529.982.247-25.", equipe)
+    editar(cliente, numero, "Terceira.", equipe)
+    assert [e["assunto"] for e in enviados] == [f"Chamado nº {numero}: resposta editada"] * 2
+    um, dois = (e["texto"] for e in enviados)
+    assert um.index(SEM_RESPOSTA) < um.index("Resposta anterior:\nPrimeira.") < um.index("Resposta nova:\nSegunda.")
+    assert "Resposta anterior:\nSegunda." in dois and "Resposta nova:\nTerceira." in dois and "Primeira." not in dois
+    assert "529.982" not in um + dois
+
+
 def test_limite_por_visitante(navegador, monkeypatch):
     monkeypatch.setattr(obter_config(), "limite_por_minuto", 2)
     assert [navegador().get("/chat/estado").status_code for _ in range(3)] == [200, 200, 429]
