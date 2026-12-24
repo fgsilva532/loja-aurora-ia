@@ -58,3 +58,26 @@ def test_assistente_usa_pais_e_status(cliente, monkeypatch):
         assistente.responder("Quero cancelar o pedido 999999.", portugues)
     assert "3 a 7" in recebidos[0] and "3 a 7" not in recebidos[2] and "2 a 5" in recebidos[2]
     assert "não é possível cancelar" not in recebidos[1] and "não é possível cancelar o pedido" in recebidos[3]
+
+
+def test_pedido_entregue_orienta_e_nao_fala_de_rastreio(cliente, monkeypatch):
+    from loja_ia import assistente
+    from loja_ia.banco import conectar
+    from loja_ia.config import obter_config
+
+    cfg, recebidos = obter_config(), []
+    with conectar(cfg.banco) as con:
+        con.executemany("INSERT INTO pedidos (pedido_id, cliente_id, data, categoria, valor, status, entrega_prevista)"
+                        " VALUES (?, 1, '2026-11-20', 'Roupas', 10, ?, '2026-11-27')",
+                        [(999998, "entregue"), (999999, "em transporte")])
+    monkeypatch.setattr(assistente, "consultar", lambda m, e: (recebidos.append(m[-1].content), (None, None))[1])
+    for estado in ("desligada", "ligada"):
+        monkeypatch.setattr(cfg, "ontologia", estado)
+        for pedido in (999998, 999999):
+            recebidos.clear()
+            assistente.responder(f"Como acompanho a entrega do pedido {pedido}?", 1)
+            entregue = pedido == 999998
+            assert ("já foi entregue. Se você não o recebeu" in recebidos[0]) is entregue
+            assert ("entregas#rastreamento" in recebidos[0]) is not entregue
+            assert ("Entrega prevista" in recebidos[0]) is not entregue
+            assert recebidos[0].count("<trecho id") == 1 or not entregue  # nada de nota fiscal ou cancelamento junto

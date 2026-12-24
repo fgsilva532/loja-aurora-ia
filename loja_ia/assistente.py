@@ -62,10 +62,17 @@ def _buscar_pedido(pedido_id: int, cliente_id: int) -> dict | None:
     return banco.buscar_pedido(cfg.banco, pedido_id, cliente_id)
 
 
+# Regras que deixam de valer quando o pedido chega. Com elas, o modelo falava de rastreio para quem já recebeu.
+SO_ANTES_DA_ENTREGA = {"entregas#rastreamento", "entregas#prazo-de-entrega-no-brasil",
+                       "entregas#prazo-de-entrega-em-portugal"}
+
+
 def _trecho_do_pedido(p: dict) -> Trecho:
-    texto = (f"O pedido {p['pedido_id']}, de {p['data']}, categoria {p['categoria']}, "
-             f"valor {p['valor']:.2f}, está com status \"{p['status']}\". "
-             f"Entrega prevista para {p['entrega_prevista']}.")
+    texto = f"O pedido {p['pedido_id']}, de {p['data']}, categoria {p['categoria']}, valor {p['valor']:.2f}, "
+    if p["status"] == "entregue":
+        texto += "já foi entregue. Se você não o recebeu ou se ele veio com problema, fale com a nossa equipe."
+    else:
+        texto += f"está com status \"{p['status']}\". Entrega prevista para {p['entrega_prevista']}."
     return Trecho(f"pedido#{p['pedido_id']}", "Pedido do cliente", texto, 1.0)
 
 
@@ -181,6 +188,10 @@ def responder(mensagem: str, cliente_id: int | None) -> tuple[Atendimento, dict[
     minima = carregar_nota_minima(cfg.embeddings_id)
     trechos, tokens_conferencia = _escolher_trechos(mascarada, cliente_id, pedido and pedido["status"], minima)
     if pedido:
+        if pedido["status"] == "entregue":
+            # Se o melhor trecho é um destes, a pergunta é sobre a entrega, e os outros só confundem.
+            trechos = [] if trechos and trechos[0].id in SO_ANTES_DA_ENTREGA else \
+                [t for t in trechos if t.id not in SO_ANTES_DA_ENTREGA]
         trechos.insert(0, _trecho_do_pedido(pedido))
     if not trechos:
         return recusa.model_copy(update={"tokens": tokens_conferencia}), mapa
