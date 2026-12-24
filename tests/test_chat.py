@@ -74,6 +74,18 @@ def test_pedido_so_depois_de_entrar(navegador, entrar_no_chat, tabelas):
     assert r["chamado"] and str(pedido["valor"]) not in r["resposta"]
 
 
+def test_aviso_quando_o_status_muda_no_banco(navegador, entrar_no_chat, tabelas):
+    pedido = tabelas[1].iloc[0]  # entregue
+    nav = navegador()
+    entrar_no_chat(nav, int(pedido["cliente_id"]))
+    perguntar(nav, f"Onde está o pedido {pedido['pedido_id']}?")
+    assert nav.get("/chat/estado").json()["pedidos"] == []
+    with sqlite3.connect(obter_config().banco) as con:
+        con.execute("UPDATE pedidos SET status = 'em transporte' WHERE pedido_id = ?", (int(pedido["pedido_id"]),))
+    [aviso] = nav.get("/chat/estado").json()["pedidos"]
+    assert aviso["pedido_id"] == pedido["pedido_id"] and "em transporte" in aviso["aviso"]
+
+
 def test_passe_fica_em_cookie_que_a_pagina_nao_le(navegador, entrar_no_chat):
     nav = navegador()
     cookie = entrar_no_chat(nav, 1).headers["set-cookie"]
@@ -99,8 +111,8 @@ def test_resposta_da_equipe_chega_ao_dono(cliente, navegador, entrar_no_chat, eq
     chamado = dono.get("/chat/estado").json()["chamados"][0]
     assert chamado == {"id": numero, "status": "resolvido", "pergunta": SEM_RESPOSTA, "historico": [],
                        "resposta_equipe": "Não vendemos.", "resposta_editada_em": None}
-    assert outro.get("/chat/estado").json() == {"entrou": True, "chamados": []}
-    assert visitante.get("/chat/estado").json() == {"entrou": False, "chamados": []}
+    assert outro.get("/chat/estado").json() == {"entrou": True, "chamados": [], "pedidos": []}
+    assert visitante.get("/chat/estado").json() == {"entrou": False, "chamados": [], "pedidos": []}
 
 
 def test_entrar_depois_liga_o_chamado_ao_cliente(cliente, navegador, entrar_no_chat, equipe):

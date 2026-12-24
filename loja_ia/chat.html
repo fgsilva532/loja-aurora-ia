@@ -97,6 +97,7 @@ let entrou = false, ocupado = false, versao = 0;
 let refazer = null;         // pergunta que espera o cliente entrar
 let naoEnviada = null;      // repetir o envio usa o mesmo código, para não duplicar o atendimento
 const cartoes = new Map();  // chamado -> { situacao, el }
+const avisados = new Map(); // pedido -> momento da última mudança mostrada
 // Só os códigos das perguntas, sem o texto. Ao entrar, eles ligam os chamados desta conversa ao cliente.
 let eventos = JSON.parse(sessionStorage.getItem("eventos") || "[]");
 
@@ -247,12 +248,23 @@ function mostrarChamado(c) {
   mostrar(el);
 }
 
+// Mudança no status de um pedido que o cliente consultou
+
+function mostrarMudanca(p) {
+  if (avisados.get(p.pedido_id) === p.mudou_em) return;
+  avisados.set(p.pedido_id, p.mudou_em);
+  const f = criar("div", null, "fala equipe");
+  f.append(criar("p", `Pedido ${p.pedido_id} · status atualizado`, "suave"), criar("div", p.aviso, "balao"));
+  mostrar(f);
+}
+
 async function atualizar() {
   const conversaAtual = versao;
   const dados = await api("estado");
   if (conversaAtual !== versao) return;
   if (entrou !== dados.entrou) definirEntrada(dados.entrou);
   dados.chamados.forEach(mostrarChamado);
+  dados.pedidos.forEach(mostrarMudanca);
 }
 setInterval(() => { if (entrou && !document.hidden) atualizar().catch(() => {}); }, INTERVALO);
 document.addEventListener("visibilitychange", () => { if (entrou && !document.hidden) atualizar().catch(() => {}); });
@@ -303,7 +315,7 @@ $("sair").addEventListener("click", async () => {
   try { await api("sair", {}); } catch (e) { return void falar("Não consegui sair. " + e.message, "loja"); }
   // Limpa a tela, para que a próxima pessoa neste computador não veja nada.
   versao++; entrou = false; refazer = naoEnviada = null;
-  cartoes.clear(); guardarEventos([]);
+  cartoes.clear(); avisados.clear(); guardarEventos([]);
   conversa.replaceChildren(); $("texto").value = $("email").value = "";
   definirEntrada(false); saudar();
 });

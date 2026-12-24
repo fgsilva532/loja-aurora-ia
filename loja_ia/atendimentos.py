@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 
 from fastapi import HTTPException
 
-from . import login
+from . import login, pedidos
 from .assistente import Atendimento, responder, restaurar
 from .banco import SEM_LOGIN, conectar
 from .config import obter_config
@@ -43,6 +43,8 @@ def atender(evento_id: str, mensagem: str, cliente_id: int | None) -> tuple[Aten
         con.execute("INSERT OR IGNORE INTO atendimentos (evento_id, criado_em, cliente_id, pedido_hash,"
                     " resposta_json, mensagem_mascarada) VALUES (?,?,?,?,?,?)",
                     (evento_id, agora(), dono, impressao, resultado.model_dump_json(), pergunta))
+    if resultado.pedido and cliente_id:
+        pedidos.acompanhar(cfg.banco, cliente_id, resultado.pedido)
     return restaurar(resultado, mapa), True
 
 
