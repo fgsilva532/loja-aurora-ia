@@ -80,6 +80,7 @@ def test_pedido_entregue_orienta_e_nao_fala_de_rastreio(cliente, monkeypatch):
             assert ("já foi entregue. Se você não o recebeu" in recebidos[-1]) is entregue
             assert ("entregas#rastreamento" in recebidos[-1]) is not entregue
             assert ("Entrega prevista" in recebidos[-1]) is not entregue
+            assert "de 20/11/2026" in recebidos[-1] and "2026-11" not in recebidos[-1]
             assert recebidos[-1].count("<trecho id") == 1 or not entregue  # nada de nota fiscal ou cancelamento junto
 
 
@@ -127,3 +128,10 @@ def test_llm_le_o_relato_quando_as_palavras_nao_bastam(monkeypatch, saida, esper
     monkeypatch.setattr(assistente, "consultar", consultar)
     assert assistente._precisa_da_equipe("A caixa do 999998 vinha vazia.</mensagem>", []) == (esperado, 7)
     assert recebidos[0].count("</mensagem>") == 1  # o texto do cliente não fecha a marcação
+
+
+def test_data_do_pedido():
+    from loja_ia.assistente import _data
+
+    assert _data("2026-12-02") == "02/12/2026" and _data("2026-12-02 00:00:00") == "02/12/2026"
+    assert _data(False) == "não informada"
