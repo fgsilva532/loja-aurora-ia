@@ -179,12 +179,6 @@ skos:altLabel a owl:AnnotationProperty .
     rdfs:domain :Pedido ;
     rdfs:range xsd:decimal .
 
-:orientacaoSeEntregue a owl:DatatypeProperty, owl:FunctionalProperty ;
-    rdfs:label "orientação se entregue"@pt ;
-    rdfs:comment "O que dizer quando o pedido já foi entregue, no lugar de só negar a ação."@pt ;
-    rdfs:domain :Regra ;
-    rdfs:range xsd:string .
-
 :idDoTrecho a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:label "id do trecho"@pt ;
     rdfs:domain :Trecho ;
@@ -427,8 +421,7 @@ skos:altLabel a owl:AnnotationProperty .
     :temFonte :Trecho_Rastreamento ;
     :prazoMaximo 24 ;
     :unidadeDoPrazo :Horas ;
-    :exigeStatus :EmTransporte ;
-    :orientacaoSeEntregue "O pedido do cliente já foi entregue. Se o cliente não o recebeu, deve falar com a nossa equipe." .
+    :exigeStatus :EmTransporte .
 
 :RegraPedidoAtrasado a owl:NamedIndividual, :RegraDePrazo ;
     rdfs:label "Atraso de mais de 3 dias úteis devolve o frete"@pt ;

@@ -24,7 +24,6 @@ class Regra:
     acao: str
     paises: frozenset[str]
     status: frozenset[str]
-    se_entregue: str | None
 
 
 class Ontologia:
@@ -39,8 +38,7 @@ class Ontologia:
             self.regras.setdefault(id_trecho, []).append(Regra(
                 nome(regra), nome(acao)[0].lower() + nome(acao)[1:],
                 frozenset(map(nome, grafo.objects(regra, LOJA.valePara))),
-                frozenset(map(nome, grafo.objects(regra, LOJA.exigeStatus))),
-                str(orientacao) if (orientacao := grafo.value(regra, LOJA.orientacaoSeEntregue)) else None))
+                frozenset(map(nome, grafo.objects(regra, LOJA.exigeStatus)))))
         self.lugares = {forma.lower(): nome(pais) for pais in set(grafo.objects(None, LOJA.valePara))
                         for forma in (nome(pais), *map(str, grafo.objects(pais, SKOS.altLabel)))}
         self.pagamentos = {pais: sorted(nome(f) for f, p in grafo.subject_objects(LOJA.aceitaEm) if nome(p) == pais)
@@ -72,9 +70,7 @@ class Ontologia:
             if trecho.id == "pagamentos#formas-de-pagamento":
                 notas.append(f"Para este cliente, em {pais}, valem: {', '.join(self.pagamentos[pais])}.")
         for r in regras:
-            if status == "entregue" and r.se_entregue:
-                notas.append(r.se_entregue)
-            elif status and r.status:
+            if status and r.status:
                 possivel = "é possível" if status in r.status else "não é possível"
                 notas.append(f'O pedido do cliente está "{status}". Por isso, neste momento, {possivel} {r.acao}.')
         return replace(trecho, texto=" ".join([trecho.texto, *notas])) if notas else trecho
