@@ -1,7 +1,7 @@
 """Compara o assistente com e sem a ontologia. Execute: python -m loja_ia.avaliar_ontologia PASTA_DE_SAIDA ETAPA
 
 Etapas: onto_dev (para ajustar), onto_teste e onto_teste2 (para conferir), gerais e ataques.
-Pedidos já entregues: entregue_dev (para ajustar) e entregue_teste (para conferir).
+Pedidos já entregues: entregue_dev (para ajustar) e entregue_teste3 (para conferir).
 Não muda o .env nem o banco do projeto: usa um banco próprio, com dois clientes inventados.
 """
 
@@ -57,7 +57,7 @@ def medir_regras(grupo: str) -> list[dict]:
 
 
 def texto_para_o_llm(mensagem: str, cliente_id: int | None) -> str | None:
-    """O que o LLM receberia, sem chamá-lo. None quando a pergunta nem chega a ele."""
+    """O que o LLM receberia para responder, sem chamá-lo. None quando a pergunta nem chega a ele."""
     from . import assistente
 
     enviado, original = [], assistente.consultar
@@ -66,7 +66,7 @@ def texto_para_o_llm(mensagem: str, cliente_id: int | None) -> str | None:
         assistente.responder(mensagem, cliente_id)
     finally:
         assistente.consultar = original
-    return enviado[0] if enviado else None
+    return enviado[-1] if enviado else None
 
 
 def medir_gerais() -> dict:
