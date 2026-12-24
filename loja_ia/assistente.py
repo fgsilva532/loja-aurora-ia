@@ -8,6 +8,7 @@ from html import escape
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
+from pydantic.json_schema import SkipJsonSchema
 
 from . import banco, odoo
 from .busca import Trecho, carregar_nota_minima, obter_buscador
@@ -55,6 +56,8 @@ class Atendimento(BaseModel):
     modelo: str
     prompt_versao: str
     tokens: int | None = None
+    # O pedido consultado, para o chat avisar se ele mudar. Não sai nas respostas nem é guardado com elas.
+    pedido: SkipJsonSchema[dict | None] = Field(default=None, exclude=True, repr=False)
 
 
 @lru_cache
@@ -64,10 +67,10 @@ def carregar_prompt(versao: str) -> str:
     return (RAIZ / "prompts" / f"atendimento_{versao}.md").read_text(encoding="utf-8")
 
 
-def _buscar_pedido(pedido_id: int, cliente_id: int) -> dict | None:
+def buscar_pedido(pedido_id: int, cliente_id: int, tempo_limite: float = 10) -> dict | None:
     cfg = obter_config()
     if cfg.pedidos_origem == "odoo":
-        return odoo.buscar_pedido(pedido_id, cliente_id)
+        return odoo.buscar_pedido(pedido_id, cliente_id, tempo_limite)
     return banco.buscar_pedido(cfg.banco, pedido_id, cliente_id)
 
 
@@ -106,17 +109,17 @@ def _precisa_da_equipe(mensagem: str, trechos: list[Trecho]) -> tuple[bool, int 
     return bool(saida and saida.problema), tokens
 
 
-def _data(iso: str) -> str:
+def formatar_data(iso: str) -> str:
     """2026-12-02 vira 02/12/2026, porque o modelo copia a data como a recebe."""
     return f"{date.fromisoformat(str(iso)[:10]):%d/%m/%Y}" if iso else "não informada"  # o Odoo aceita data vazia
 
 
 def _trecho_do_pedido(p: dict) -> Trecho:
-    texto = f"O pedido {p['pedido_id']}, de {_data(p['data'])}, categoria {p['categoria']}, valor {p['valor']:.2f}, "
+    texto = f"O pedido {p['pedido_id']}, de {formatar_data(p['data'])}, categoria {p['categoria']}, valor {p['valor']:.2f}, "
     if p["status"] == "entregue":
         texto += "já foi entregue. Se você não o recebeu ou se ele veio com problema, fale com a nossa equipe."
     else:
-        texto += f"está com status \"{p['status']}\". Entrega prevista para {_data(p['entrega_prevista'])}."
+        texto += f"está com status \"{p['status']}\". Entrega prevista para {formatar_data(p['entrega_prevista'])}."
     return Trecho(f"pedido#{p['pedido_id']}", "Pedido do cliente", texto, 1.0)
 
 
@@ -223,12 +226,14 @@ def responder(mensagem: str, cliente_id: int | None) -> tuple[Atendimento, dict[
         return recusa.model_copy(update={"resposta": PEDIR_LOGIN, "precisa_humano": False, "precisa_login": True}), mapa
     if citado:
         try:
-            pedido = _buscar_pedido(int(citado[1]), cliente_id)
+            pedido = buscar_pedido(int(citado[1]), cliente_id)
         except odoo.PedidosIndisponiveis as erro:
             log.warning("falha na consulta ao Odoo: %s", erro)
             return recusa.model_copy(update={"resposta": PEDIDOS_FORA_DO_AR}), mapa
         if pedido is None:  # não existe ou é de outro cliente
             return recusa, mapa
+        base["pedido"] = pedido
+        recusa = recusa.model_copy(update={"pedido": pedido})
     minima = carregar_nota_minima(cfg.embeddings_id)
     trechos, tokens_conferencia = _escolher_trechos(mascarada, cliente_id, pedido and pedido["status"], minima)
     if pedido:

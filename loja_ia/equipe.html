@@ -91,7 +91,7 @@ p { margin: 6px 0 0; }
 const $ = id => document.getElementById(id);
 // A chave fica só nesta aba do navegador e some quando ela é fechada.
 let chave = sessionStorage.getItem("chave") || "";
-let status = "aberto", chamados = [], atual = null, pedidoDeLista = 0;
+let status = "aberto", chamados = [], atual = null, editando = null, pedidoDeLista = 0;
 const rascunhos = new Map();
 
 // Todo texto entra como textContent, nunca como HTML: a pergunta vem do cliente.
@@ -104,10 +104,10 @@ function criar(tag, texto, classe) {
 const quando = iso => new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 function mostrarErro(id, texto) { $(id).textContent = texto || ""; $(id).hidden = !texto; }
 
-async function api(rota, corpo) {
+async function api(rota, corpo, metodo = corpo ? "POST" : "GET") {
   let r;
   try {
-    r = await fetch(rota, { method: corpo ? "POST" : "GET", body: corpo && JSON.stringify(corpo),
+    r = await fetch(rota, { method: metodo, body: corpo && JSON.stringify(corpo),
       headers: { "X-API-Key": chave, ...(corpo && { "Content-Type": "application/json" }) } });
   } catch { throw new Error("Não consegui falar com a API. Confira se ela está aberta."); }
   if (r.ok) return r.json();
@@ -120,7 +120,7 @@ async function api(rota, corpo) {
 }
 
 function sair() {
-  chave = ""; sessionStorage.removeItem("chave"); rascunhos.clear(); chamados = []; atual = null; pedidoDeLista++;
+  chave = ""; sessionStorage.removeItem("chave"); rascunhos.clear(); chamados = []; atual = editando = null; pedidoDeLista++;
   $("lista").replaceChildren(); $("detalhe").replaceChildren();
   mostrarErro("erro", "");
   $("area").hidden = $("atualizar").hidden = $("sair").hidden = true;
@@ -149,7 +149,7 @@ function desenhar() {
     b.type = "button"; b.setAttribute("aria-current", c.id === atual);
     titulo.append(criar("span", quando(c.criado_em), "suave"));
     b.append(titulo, criar("span", c.mensagem_mascarada ?? "Pergunta não registrada", "resumo"));
-    b.addEventListener("click", () => { atual = c.id; desenhar(); });
+    b.addEventListener("click", () => { atual = c.id; editando = null; desenhar(); });
     const li = criar("li"); li.append(b); return li;
   }));
   const total = Number(document.querySelector(`[data-status="${status}"]`).textContent.match(/\d+/));
@@ -175,32 +175,45 @@ function detalhar(c) {
     bloco("Pergunta do cliente", c.mensagem_mascarada ?? "Este chamado foi aberto antes de a pergunta ser guardada."));
   if (/\[[A-Z_]+_\d+\]/.test(c.mensagem_mascarada ?? ""))
     area.append(criar("p", "Marcadores como [CPF_1] escondem dados pessoais.", "suave"));
-  for (const f of c.historico)
-    area.append(bloco(`${f.autor === "equipe" ? "Resposta anterior da equipe" : "O cliente reabriu o chamado"} · ${quando(f.criado_em)}`, f.texto));
-  if (resolvido) {
-    area.append(bloco("Resposta da equipe", c.resposta_equipe ?? ""), criar("p", `Resolvido em ${quando(c.resolvido_em)}`, "suave"));
+  const titulos = { equipe: "Resposta anterior da equipe", cliente: "O cliente reabriu o chamado", edicao: "Texto antes da edição (só a equipe vê)" };
+  for (const f of [...c.edicoes, ...c.historico].sort((a, b) => a.criado_em.localeCompare(b.criado_em)))
+    area.append(bloco(`${titulos[f.autor]} · ${quando(f.criado_em)}`, f.texto));
+  if (resolvido && editando !== c.id) {
+    const linha = criar("div", null, "linha"), editar = criar("button", "Editar resposta");
+    editar.type = "button";
+    editar.addEventListener("click", () => { editando = c.id; desenhar(); $("resposta").focus(); });
+    linha.append(editar, criar("span", `Resolvido em ${quando(c.resolvido_em)}` + (c.resposta_editada_em ? ` · editado em ${quando(c.resposta_editada_em)}` : ""), "suave"));
+    area.append(bloco("Resposta da equipe", c.resposta_equipe ?? ""), linha);
     return;
   }
   const form = criar("form", null, "bloco"), rotulo = criar("label", "Resposta da equipe"), texto = criar("textarea");
-  const acoes = criar("div", null, "linha"), botao = criar("button", "Marcar como resolvido", "principal"), erro = criar("p", null, "erro");
+  const acoes = criar("div", null, "linha"), botao = criar("button", resolvido ? "Salvar alteração" : "Marcar como resolvido", "principal"), erro = criar("p", null, "erro");
   rotulo.htmlFor = texto.id = "resposta"; texto.required = true; texto.maxLength = 4000;
-  texto.value = rascunhos.get(c.id) ?? "";
+  texto.value = rascunhos.get(c.id) ?? c.resposta_equipe ?? "";
   texto.addEventListener("input", () => rascunhos.set(c.id, texto.value));
   erro.setAttribute("role", "alert"); erro.hidden = true;
-  acoes.append(botao, criar("span", c.cliente_id
+  acoes.append(botao);
+  if (resolvido) {
+    const cancelar = criar("button", "Cancelar");
+    cancelar.type = "button";
+    cancelar.addEventListener("click", () => { rascunhos.delete(c.id); editando = null; desenhar(); });
+    acoes.append(cancelar);
+  }
+  acoes.append(criar("span", c.cliente_id
     ? "O cliente vê a resposta no chat, depois de entrar com o e-mail."
     : "O cliente ainda não entrou com o e-mail. Ele só vê a resposta no chat se entrar na mesma conversa.", "suave"));
   form.append(rotulo, texto, acoes, erro);
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    if (!texto.value.trim()) { erro.textContent = "Escreva a resposta antes de resolver."; erro.hidden = false; return; }
+    if (!texto.value.trim()) { erro.textContent = resolvido ? "Escreva a resposta antes de salvar." : "Escreva a resposta antes de resolver."; erro.hidden = false; return; }
     botao.disabled = true; erro.hidden = true;
     try {
-      await api(`chamados/${c.id}/resolver`, { resposta: texto.value });
-      rascunhos.delete(c.id); status = "resolvido";
+      if (resolvido) await api(`chamados/${c.id}/resposta`, { resposta: texto.value }, "PUT");
+      else await api(`chamados/${c.id}/resolver`, { resposta: texto.value });
+      rascunhos.delete(c.id); editando = null; status = "resolvido";
       await carregar(c.id);
     } catch (falha) {
-      erro.textContent = falha.message + (falha.codigo === 409 ? " Clique em Atualizar para ver a resposta." : "");
+      erro.textContent = falha.message + (falha.codigo === 409 ? resolvido ? "" : " Clique em Atualizar para ver a resposta." : "");
       erro.hidden = false; botao.disabled = false;
     }
   });

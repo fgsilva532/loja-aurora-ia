@@ -8,7 +8,7 @@ from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Header, HTTPExc
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import acessos, atendimentos, avisos, login
+from . import acessos, atendimentos, avisos, login, pedidos
 from .assistente import ENCAMINHAR
 from .busca import obter_buscador
 from .config import obter_config
@@ -69,11 +69,19 @@ class ChamadoCliente(BaseModel):
     pergunta: str | None = Field(validation_alias="mensagem_mascarada")
     historico: list[Fala]
     resposta_equipe: str | None
+    resposta_editada_em: str | None
+
+
+class AvisoPedido(BaseModel):
+    pedido_id: int
+    aviso: str
+    mudou_em: str
 
 
 class Estado(BaseModel):
     entrou: bool
     chamados: list[ChamadoCliente] = []
+    pedidos: list[AvisoPedido] = []
 
 
 def proteger(request: Request, x_chat: Annotated[str | None, Header()] = None) -> None:
@@ -171,10 +179,11 @@ def sair(response: Response, quem: Visitante, passe: Passe = None) -> None:
 
 @protegidas.get("/estado")
 def estado(quem: Visitante) -> Estado:
-    """A página consulta de tempos em tempos para mostrar as respostas da equipe."""
+    """A página consulta de tempos em tempos para mostrar as respostas da equipe e as mudanças nos pedidos."""
     if quem is None:
         return Estado(entrou=False)
-    return Estado(entrou=True, chamados=atendimentos.chamados_do_cliente(quem))
+    return Estado(entrou=True, chamados=atendimentos.chamados_do_cliente(quem),
+                  pedidos=pedidos.mudancas(obter_config().banco, quem))
 
 
 @protegidas.post("/chamados/{chamado_id}/reabrir")

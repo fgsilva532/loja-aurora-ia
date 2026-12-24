@@ -53,8 +53,9 @@ Ao terminar, apague o codespace em https://github.com/codespaces para não gasta
 2. Abra **POST /chamados** e envie `{"evento_id": "teste-3"}`. No projeto completo, o n8n faz isso sozinho e avisa a equipe por e-mail.
 3. Troque o final do endereço da página, de `/docs` para `/equipe`, e entre com a chave de **Equipe**.
 4. Leia a pergunta, escreva uma resposta e clique em **Marcar como resolvido**.
+5. Para corrigir a resposta depois, abra o chamado em **Resolvidos** e clique em **Editar resposta**.
 
-A resposta fica gravada no chamado. No chat, o cliente que entrou com o e-mail a vê na conversa e pode reabrir o chamado. O chamado reaberto volta para a tela da equipe com o histórico.
+A resposta fica gravada no chamado. No chat, o cliente que entrou com o e-mail a vê na conversa e pode reabrir o chamado. O chamado reaberto volta para a tela da equipe com o histórico. Quando a equipe edita a resposta, o cliente vê o texto novo com o aviso de que foi atualizado; o texto anterior fica guardado e só a equipe o vê.
 
 **Previsões e risco** usam outra chave. Troque a chave no **Authorize** pela de **Relatórios** e veja `GET /previsoes/vendas`, `GET /clientes/{cliente_id}/risco` com o cliente `3` e `GET /modelos`, que mostra o modelo em uso.
 
@@ -171,7 +172,7 @@ Os modelos de previsão e de risco são separados: ficam em `vendas.py` e `clien
 | Chave no `.env` | O que abre |
 |---|---|
 | `SERVICE_API_KEY` | Login, perguntas, abertura de chamados e avaliações |
-| `EQUIPE_API_KEY` | Ver e resolver chamados, na tela `/equipe` |
+| `EQUIPE_API_KEY` | Ver e resolver chamados e editar respostas, na tela `/equipe` |
 | `RELATORIOS_API_KEY` | Previsões, risco, métricas e modelos |
 | `ADMIN_API_KEY` | Tudo, mais o registro de acessos em `GET /acessos` |
 
@@ -194,7 +195,7 @@ Uma versão anterior do modelo de risco usava há quantos dias o cliente se cada
 
 ## Pedidos em um ERP (Odoo)
 
-O status do pedido pode vir do [Odoo Community](odoo/README.md), um ERP gratuito que roda em Docker no próprio computador. O assistente consulta o pedido pela API do Odoo, com uma chave que só lê, e a resposta muda assim que a equipe muda o status lá. Para ligar, rode `bash odoo/instalar.sh` e use `PEDIDOS_ORIGEM=odoo` no `.env`. O padrão é o banco da demonstração, que não exige instalar nada.
+O status do pedido pode vir do [Odoo Community](odoo/README.md), um ERP gratuito que roda em Docker no próprio computador. O assistente consulta o pedido pela API do Odoo, com uma chave que só lê, e a resposta muda assim que a equipe muda o status lá. No chat, quem entrou com o e-mail e perguntou por um pedido é avisado quando o status dele muda, em até 20 segundos. Para ligar, rode `bash odoo/instalar.sh` e use `PEDIDOS_ORIGEM=odoo` no `.env`. O padrão é o banco da demonstração, que não exige instalar nada.
 
 ## Ontologia
 

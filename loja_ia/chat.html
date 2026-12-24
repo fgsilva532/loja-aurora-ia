@@ -97,6 +97,7 @@ let entrou = false, ocupado = false, versao = 0;
 let refazer = null;         // pergunta que espera o cliente entrar
 let naoEnviada = null;      // repetir o envio usa o mesmo código, para não duplicar o atendimento
 const cartoes = new Map();  // chamado -> { situacao, el }
+const avisados = new Map(); // pedido -> momento da última mudança mostrada
 // Só os códigos das perguntas, sem o texto. Ao entrar, eles ligam os chamados desta conversa ao cliente.
 let eventos = JSON.parse(sessionStorage.getItem("eventos") || "[]");
 
@@ -226,16 +227,35 @@ function botaoReabrir(c) {
 }
 
 function mostrarChamado(c) {
-  const situacao = `${c.status}:${c.historico.length}`, antes = cartoes.get(c.id);
+  const situacao = `${c.status}:${c.historico.length}:${c.resposta_editada_em ?? ""}`, antes = cartoes.get(c.id);
   if (antes?.situacao === situacao) return;
+  const titulo = `Chamado nº ${c.id} · ` + (c.status !== "aberto" ? c.resposta_editada_em ? "resposta atualizada pela equipe" : "respondido pela equipe"
+    : (c.historico.length ? "reaberto, " : "") + "aguardando a equipe");
+  // Se o cliente está escrevendo para reabrir, só o texto da resposta muda, para não apagar o que já escreveu.
+  if (c.status !== "aberto" && antes?.el?.querySelector("textarea")) {
+    antes.el.querySelector("p").textContent = titulo;
+    antes.el.querySelector(".balao").textContent = c.resposta_equipe;
+    antes.situacao = situacao;
+    return;
+  }
   antes?.el?.remove();
   const el = criar("div", null, "fala equipe"), aberto = c.status === "aberto";
-  el.append(criar("p", `Chamado nº ${c.id} · ${aberto ? (c.historico.length ? "reaberto, " : "") + "aguardando a equipe" : "respondido pela equipe"}`, "suave"));
+  el.append(criar("p", titulo, "suave"));
   if (c.pergunta) el.append(criar("p", "Sua pergunta: " + c.pergunta, "suave"));
   for (const f of c.historico) el.append(criar("p", `${f.autor === "equipe" ? "Resposta anterior" : "Você"}: ${f.texto}`, "suave"));
   if (!aberto) el.append(criar("div", c.resposta_equipe, "balao"), botaoReabrir(c));
   cartoes.set(c.id, { situacao, el });
   mostrar(el);
+}
+
+// Mudança no status de um pedido que o cliente consultou
+
+function mostrarMudanca(p) {
+  if (avisados.get(p.pedido_id) === p.mudou_em) return;
+  avisados.set(p.pedido_id, p.mudou_em);
+  const f = criar("div", null, "fala equipe");
+  f.append(criar("p", `Pedido ${p.pedido_id} · status atualizado`, "suave"), criar("div", p.aviso, "balao"));
+  mostrar(f);
 }
 
 async function atualizar() {
@@ -244,6 +264,7 @@ async function atualizar() {
   if (conversaAtual !== versao) return;
   if (entrou !== dados.entrou) definirEntrada(dados.entrou);
   dados.chamados.forEach(mostrarChamado);
+  dados.pedidos.forEach(mostrarMudanca);
 }
 setInterval(() => { if (entrou && !document.hidden) atualizar().catch(() => {}); }, INTERVALO);
 document.addEventListener("visibilitychange", () => { if (entrou && !document.hidden) atualizar().catch(() => {}); });
@@ -294,7 +315,7 @@ $("sair").addEventListener("click", async () => {
   try { await api("sair", {}); } catch (e) { return void falar("Não consegui sair. " + e.message, "loja"); }
   // Limpa a tela, para que a próxima pessoa neste computador não veja nada.
   versao++; entrou = false; refazer = naoEnviada = null;
-  cartoes.clear(); guardarEventos([]);
+  cartoes.clear(); avisados.clear(); guardarEventos([]);
   conversa.replaceChildren(); $("texto").value = $("email").value = "";
   definirEntrada(false); saudar();
 });

@@ -22,11 +22,11 @@ class PedidosIndisponiveis(RuntimeError):
     """O Odoo não respondeu ou recusou a consulta."""
 
 
-def buscar_pedido(pedido_id: int, cliente_id: int) -> dict | None:
+def buscar_pedido(pedido_id: int, cliente_id: int, tempo_limite: float = 10) -> dict | None:
     """Só devolve o pedido se ele pertencer ao cliente: os dois números vão no filtro."""
     cfg = obter_config()
     try:
-        resposta = httpx.post(f"{cfg.odoo_url.rstrip('/')}/json/2/loja.pedido/search_read", timeout=10,
+        resposta = httpx.post(f"{cfg.odoo_url.rstrip('/')}/json/2/loja.pedido/search_read", timeout=tempo_limite,
                               headers={"Authorization": f"bearer {cfg.odoo_api_key.get_secret_value()}"},
                               json={"domain": [["numero", "=", str(pedido_id)], ["cliente", "=", str(cliente_id)]],
                                     "fields": CAMPOS, "limit": 1})
