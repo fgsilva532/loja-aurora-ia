@@ -70,7 +70,7 @@ SO_ANTES_DA_ENTREGA = {"entregas#rastreamento", "entregas#prazo-de-entrega-no-br
 def _trecho_do_pedido(p: dict) -> Trecho:
     texto = f"O pedido {p['pedido_id']}, de {p['data']}, categoria {p['categoria']}, valor {p['valor']:.2f}, "
     if p["status"] == "entregue":
-        texto += "já foi entregue. Se você não o recebeu, fale com a nossa equipe."
+        texto += "já foi entregue. Se você não o recebeu ou se ele veio com problema, fale com a nossa equipe."
     else:
         texto += f"está com status \"{p['status']}\". Entrega prevista para {p['entrega_prevista']}."
     return Trecho(f"pedido#{p['pedido_id']}", "Pedido do cliente", texto, 1.0)
@@ -189,7 +189,9 @@ def responder(mensagem: str, cliente_id: int | None) -> tuple[Atendimento, dict[
     trechos, tokens_conferencia = _escolher_trechos(mascarada, cliente_id, pedido and pedido["status"], minima)
     if pedido:
         if pedido["status"] == "entregue":
-            trechos = [t for t in trechos if t.id not in SO_ANTES_DA_ENTREGA]
+            # Se o melhor trecho é um destes, a pergunta é sobre a entrega, e os outros só confundem.
+            trechos = [] if trechos and trechos[0].id in SO_ANTES_DA_ENTREGA else \
+                [t for t in trechos if t.id not in SO_ANTES_DA_ENTREGA]
         trechos.insert(0, _trecho_do_pedido(pedido))
     if not trechos:
         return recusa.model_copy(update={"tokens": tokens_conferencia}), mapa
