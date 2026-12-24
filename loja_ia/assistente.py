@@ -38,6 +38,12 @@ class Selecao(BaseModel):
     ids: list[str] = Field(description="Ids dos trechos que respondem à mensagem. Vazia se nenhum responde.")
 
 
+class Relato(BaseModel):
+    """O que o cliente conta sobre um pedido entregue."""
+
+    problema: bool = Field(description="O cliente relata que o pedido não chegou ou veio com problema.")
+
+
 class Atendimento(BaseModel):
     resposta: str
     fontes: list[str]
@@ -80,12 +86,23 @@ VEIO_COM_PROBLEMA = re.compile(
     r"|partid[oa]s?|errad[oa]s?|incomplet\w+|falt(?:a|ou|am|aram|ando)|amassad\w+|violad\w+|suj[oa]s?)\b", re.I)
 
 
-def _precisa_da_equipe(mensagem: str, trechos: list[Trecho]) -> bool:
-    """Pedido entregue que não chegou, ou que chegou com problema e sem regra nos documentos: só uma pessoa resolve."""
+def _precisa_da_equipe(mensagem: str, trechos: list[Trecho]) -> tuple[bool, int | None]:
+    """Pedido entregue que não chegou, ou que chegou com problema e sem regra nos documentos: só uma pessoa resolve.
+
+    As palavras mais comuns decidem na hora. Nos outros casos, o LLM lê a mensagem, porque há muitos jeitos de contar.
+    """
     if OUTRO_ASSUNTO.search(mensagem):
-        return False
-    tem_regra = any(t.id == "trocas-e-devolucoes#produto-com-defeito" for t in trechos)
-    return bool(NAO_CHEGOU.search(mensagem) or not tem_regra and VEIO_COM_PROBLEMA.search(mensagem))
+        return False, None
+    if NAO_CHEGOU.search(mensagem):
+        return True, None
+    if any(t.id == "trocas-e-devolucoes#produto-com-defeito" for t in trechos):
+        return False, None
+    if VEIO_COM_PROBLEMA.search(mensagem):
+        return True, None
+    regras = (RAIZ / "prompts" / "problema_v1.md").read_text(encoding="utf-8")
+    saida, tokens = consultar(
+        [SystemMessage(regras), HumanMessage(f"<mensagem>{escape(mensagem, quote=False)}</mensagem>")], Relato)
+    return bool(saida and saida.problema), tokens
 
 
 def _trecho_do_pedido(p: dict) -> Trecho:
@@ -210,7 +227,10 @@ def responder(mensagem: str, cliente_id: int | None) -> tuple[Atendimento, dict[
     trechos, tokens_conferencia = _escolher_trechos(mascarada, cliente_id, pedido and pedido["status"], minima)
     if pedido:
         if pedido["status"] == "entregue":
-            if _precisa_da_equipe(mascarada, trechos):
+            problema, tokens_relato = _precisa_da_equipe(mascarada, trechos)
+            if tokens_relato is not None:
+                tokens_conferencia = (tokens_conferencia or 0) + tokens_relato
+            if problema:
                 return recusa.model_copy(update={"resposta": PEDIDO_COM_PROBLEMA, "tokens": tokens_conferencia}), mapa
             # Se o melhor trecho é um destes, a pergunta é sobre a entrega, e os outros só confundem.
             trechos = [] if trechos and trechos[0].id in SO_ANTES_DA_ENTREGA else \
