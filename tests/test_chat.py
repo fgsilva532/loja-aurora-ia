@@ -98,7 +98,7 @@ def test_resposta_da_equipe_chega_ao_dono(cliente, navegador, entrar_no_chat, eq
     resolver(cliente, equipe, numero)
     chamado = dono.get("/chat/estado").json()["chamados"][0]
     assert chamado == {"id": numero, "status": "resolvido", "pergunta": SEM_RESPOSTA, "historico": [],
-                       "resposta_equipe": "Não vendemos."}
+                       "resposta_equipe": "Não vendemos.", "resposta_editada_em": None}
     assert outro.get("/chat/estado").json() == {"entrou": True, "chamados": []}
     assert visitante.get("/chat/estado").json() == {"entrou": False, "chamados": []}
 
@@ -132,6 +132,40 @@ def test_reabrir_guarda_o_historico(cliente, navegador, entrar_no_chat, equipe):
     resolver(cliente, equipe, numero, "Também não.")
     final = nav.get("/chat/estado").json()["chamados"][0]
     assert final["resposta_equipe"] == "Também não." and len(final["historico"]) == 2
+
+
+def editar(cliente, chamado, resposta, headers):
+    return cliente.put(f"/chamados/{chamado}/resposta", json={"resposta": resposta}, headers=headers)
+
+
+def test_equipe_edita_a_resposta(cliente, navegador, entrar_no_chat, equipe, monkeypatch):
+    nav = navegador()
+    entrar_no_chat(nav, 1)
+    numero = perguntar(nav, SEM_RESPOSTA).json()["chamado"]
+    assert editar(cliente, numero, "x", equipe).status_code == 409  # ainda está aberto
+    resolver(cliente, equipe, numero, "Não vendmos.")
+    assert editar(cliente, numero, "  ", equipe).status_code == 422
+    assert editar(cliente, 999, "x", equipe).status_code == 404
+    assert editar(cliente, numero, "x", {}).status_code == 403  # a chave de atendimento não edita
+    igual = editar(cliente, numero, "Não vendmos.", equipe).json()
+    assert igual["edicoes"] == [] and igual["resposta_editada_em"] is None
+
+    editado = editar(cliente, numero, " Não vendemos. ", equipe).json()
+    assert editado["status"] == "resolvido" and editado["resposta_equipe"] == "Não vendemos."
+    assert editado["resposta_editada_em"] and [f["texto"] for f in editado["edicoes"]] == ["Não vendmos."]
+    estado = nav.get("/chat/estado")
+    visto = estado.json()["chamados"][0]
+    assert visto["resposta_equipe"] == "Não vendemos." and visto["resposta_editada_em"] and visto["historico"] == []
+    assert "vendmos" not in estado.text  # o texto trocado é só da equipe
+
+    enviados = []
+    monkeypatch.setattr(avisos, "chamar_n8n", lambda url, corpo: enviados.append(corpo["texto"]))
+    reaberto = nav.post(f"/chat/chamados/{numero}/reabrir", json={"comentario": "E fogão?"})
+    assert [f["texto"] for f in reaberto.json()["historico"]] == ["Não vendemos.", "E fogão?"]
+    assert "vendmos" not in reaberto.text + enviados[0]
+    resolver(cliente, equipe, numero, "Também não.")
+    final = cliente.get("/chamados?status=resolvido", headers=equipe).json()["chamados"][0]
+    assert final["resposta_editada_em"] is None and len(final["edicoes"]) == 1
 
 
 def test_so_o_dono_reabre(cliente, navegador, entrar_no_chat, equipe):

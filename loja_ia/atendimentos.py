@@ -13,6 +13,7 @@ from .mascaramento import mascarar
 from .modelos import ModeloIndisponivel
 
 log = logging.getLogger("loja_ia")
+EDICAO = "edicao"  # autor, em chamado_mensagens, do texto que uma edição da equipe substituiu
 
 
 def agora() -> str:
@@ -54,9 +55,12 @@ def avaliar(evento_id: str, util: bool, cliente_id: int | None) -> None:
 
 
 def _dados(con, linha) -> dict:
-    historico = [dict(x) for x in con.execute(
+    falas = [dict(x) for x in con.execute(
         "SELECT autor, texto, criado_em FROM chamado_mensagens WHERE chamado_id = ? ORDER BY id", (linha["id"],))]
-    return dict(linha) | {"cliente_id": linha["cliente_id"] or None, "historico": historico}
+    # Os textos trocados numa edição ficam à parte: só a equipe os vê, nunca o cliente nem o e-mail.
+    return dict(linha) | {"cliente_id": linha["cliente_id"] or None,
+                          "historico": [f for f in falas if f["autor"] != EDICAO],
+                          "edicoes": [f for f in falas if f["autor"] == EDICAO]}
 
 
 def abrir_chamado(evento_id: str, motivo: str, cliente_id: int | None) -> dict:
@@ -107,6 +111,24 @@ def resolver_chamado(chamado_id: int, resposta: str) -> dict:
         return _dados(con, linha)
 
 
+def editar_resposta(chamado_id: int, resposta: str) -> dict:
+    """Troca a resposta de um chamado resolvido, que continua resolvido. O texto anterior fica guardado."""
+    with conectar(obter_config().banco) as con:
+        con.execute("BEGIN IMMEDIATE")  # o cliente pode reabrir o chamado ao mesmo tempo
+        linha = con.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
+        if not linha:
+            raise HTTPException(404, "Chamado não encontrado.")
+        if linha["status"] != "resolvido":
+            raise HTTPException(409, "Este chamado está aberto. Responda a ele em vez de editar.")
+        if resposta != linha["resposta_equipe"]:
+            con.execute("INSERT INTO chamado_mensagens (chamado_id, autor, texto, criado_em) VALUES (?,?,?,?)",
+                        (chamado_id, EDICAO, linha["resposta_equipe"] or "",
+                         linha["resposta_editada_em"] or linha["resolvido_em"] or agora()))
+            con.execute("UPDATE chamados SET resposta_equipe = ?, resposta_editada_em = ? WHERE id = ?",
+                        (resposta, agora(), chamado_id))
+        return _dados(con, con.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone())
+
+
 def reabrir_chamado(chamado_id: int, comentario: str, cliente_id: int) -> dict:
     """Só o dono reabre. A resposta anterior vai para o histórico, junto com o comentário mascarado."""
     comentario = mascarar(comentario)[0]
@@ -119,10 +141,11 @@ def reabrir_chamado(chamado_id: int, comentario: str, cliente_id: int) -> dict:
         if linha["status"] != "resolvido":
             raise HTTPException(409, "Este chamado já está aberto.")
         con.executemany("INSERT INTO chamado_mensagens (chamado_id, autor, texto, criado_em) VALUES (?,?,?,?)",
-                        [(chamado_id, "equipe", linha["resposta_equipe"] or "", linha["resolvido_em"] or agora()),
+                        [(chamado_id, "equipe", linha["resposta_equipe"] or "",
+                          linha["resposta_editada_em"] or linha["resolvido_em"] or agora()),
                          (chamado_id, "cliente", comentario, agora())])
-        con.execute("UPDATE chamados SET status = 'aberto', resposta_equipe = NULL, resolvido_em = NULL WHERE id = ?",
-                    (chamado_id,))
+        con.execute("UPDATE chamados SET status = 'aberto', resposta_equipe = NULL, resolvido_em = NULL,"
+                    " resposta_editada_em = NULL WHERE id = ?", (chamado_id,))
         return _dados(con, con.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone())
 
 

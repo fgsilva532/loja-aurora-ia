@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS chamados (
     id INTEGER PRIMARY KEY AUTOINCREMENT, evento_id TEXT NOT NULL UNIQUE,
     cliente_id INTEGER NOT NULL, motivo TEXT NOT NULL, criado_em TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'aberto', mensagem_mascarada TEXT, resposta_equipe TEXT,
-    resolvido_em TEXT
+    resolvido_em TEXT, resposta_editada_em TEXT
 );
 CREATE TABLE IF NOT EXISTS chamado_mensagens (
     id INTEGER PRIMARY KEY, chamado_id INTEGER NOT NULL, autor TEXT NOT NULL,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS recusas (
 );
 """
 COLUNAS_NOVAS = {"atendimentos": ("mensagem_mascarada",),
-                 "chamados": ("mensagem_mascarada", "resposta_equipe", "resolvido_em")}
+                 "chamados": ("mensagem_mascarada", "resposta_equipe", "resolvido_em", "resposta_editada_em")}
 SEM_LOGIN = 0  # cliente_id dos atendimentos feitos sem login
 
 

@@ -60,7 +60,7 @@ class NovoChamado(BaseModel):
 
 
 class MensagemChamado(BaseModel):
-    autor: Literal["equipe", "cliente"]
+    autor: Literal["equipe", "cliente", "edicao"]
     texto: str
     criado_em: str
 
@@ -75,7 +75,9 @@ class Chamado(BaseModel):
     criado_em: str
     resposta_equipe: str | None
     resolvido_em: str | None
+    resposta_editada_em: str | None
     historico: list[MensagemChamado]  # respostas anteriores e comentários de quem reabriu
+    edicoes: list[MensagemChamado]  # textos que a equipe trocou ao editar a resposta; o cliente não os vê
 
 
 class ChamadoAberto(Chamado):
@@ -293,6 +295,12 @@ def resolver_chamado(chamado_id: int, resolucao: Resolucao, tarefas: BackgroundT
     chamado = atendimentos.resolver_chamado(chamado_id, resolucao.resposta)
     tarefas.add_task(avisos.chamado_mudou, chamado)
     return Chamado(**chamado)
+
+
+@app.put("/chamados/{chamado_id}/resposta", dependencies=so_equipe)
+def editar_resposta(chamado_id: int, resolucao: Resolucao) -> Chamado:
+    """Corrige a resposta de um chamado resolvido, sem reabri-lo. O cliente passa a ver o texto novo no chat."""
+    return Chamado(**atendimentos.editar_resposta(chamado_id, resolucao.resposta))
 
 
 @app.get("/equipe", include_in_schema=False)

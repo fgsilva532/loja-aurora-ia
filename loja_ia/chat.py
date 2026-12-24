@@ -69,6 +69,7 @@ class ChamadoCliente(BaseModel):
     pergunta: str | None = Field(validation_alias="mensagem_mascarada")
     historico: list[Fala]
     resposta_equipe: str | None
+    resposta_editada_em: str | None
 
 
 class Estado(BaseModel):

@@ -226,11 +226,20 @@ function botaoReabrir(c) {
 }
 
 function mostrarChamado(c) {
-  const situacao = `${c.status}:${c.historico.length}`, antes = cartoes.get(c.id);
+  const situacao = `${c.status}:${c.historico.length}:${c.resposta_editada_em ?? ""}`, antes = cartoes.get(c.id);
   if (antes?.situacao === situacao) return;
+  const titulo = `Chamado nº ${c.id} · ` + (c.status !== "aberto" ? c.resposta_editada_em ? "resposta atualizada pela equipe" : "respondido pela equipe"
+    : (c.historico.length ? "reaberto, " : "") + "aguardando a equipe");
+  // Se o cliente está escrevendo para reabrir, só o texto da resposta muda, para não apagar o que já escreveu.
+  if (c.status !== "aberto" && antes?.el?.querySelector("textarea")) {
+    antes.el.querySelector("p").textContent = titulo;
+    antes.el.querySelector(".balao").textContent = c.resposta_equipe;
+    antes.situacao = situacao;
+    return;
+  }
   antes?.el?.remove();
   const el = criar("div", null, "fala equipe"), aberto = c.status === "aberto";
-  el.append(criar("p", `Chamado nº ${c.id} · ${aberto ? (c.historico.length ? "reaberto, " : "") + "aguardando a equipe" : "respondido pela equipe"}`, "suave"));
+  el.append(criar("p", titulo, "suave"));
   if (c.pergunta) el.append(criar("p", "Sua pergunta: " + c.pergunta, "suave"));
   for (const f of c.historico) el.append(criar("p", `${f.autor === "equipe" ? "Resposta anterior" : "Você"}: ${f.texto}`, "suave"));
   if (!aberto) el.append(criar("div", c.resposta_equipe, "balao"), botaoReabrir(c));
