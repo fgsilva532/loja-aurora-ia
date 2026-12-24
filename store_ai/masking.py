@@ -35,12 +35,12 @@ SELF_INTRODUCTION = re.compile(
 NOT_A_NAME = {"moro", "cpf", "nif", "pedido", "olá", "bom", "boa", "cliente", "comprador", "compradora", "dono", "dona", "titular", "responsável"}
 
 
-def _replace(m: re.Match, tipo: str, placeholder) -> str:
-    valor = m.groupdict().get("v")
-    if valor is None:
-        return placeholder(tipo, m.group())
+def _replace(m: re.Match, kind: str, placeholder) -> str:
+    value = m.groupdict().get("v")
+    if value is None:
+        return placeholder(kind, m.group())
     start, end = m.start("v") - m.start(), m.end("v") - m.start()
-    return m.group()[:start] + placeholder(tipo, valor) + m.group()[end:]
+    return m.group()[:start] + placeholder(kind, value) + m.group()[end:]
 
 
 @lru_cache
@@ -48,29 +48,29 @@ def portuguese_model():
     return spacy.load("pt_core_news_md", exclude=["parser", "lemmatizer"])
 
 
-def mask(texto: str) -> tuple[str, dict[str, str]]:
+def mask(text: str) -> tuple[str, dict[str, str]]:
     """Returns the masked text and the placeholder -> value mapping, which must not leave the environment."""
     mapping: dict[str, str] = {}
     seen: dict[str, str] = {}
 
-    def placeholder(tipo: str, valor: str) -> str:
-        if valor not in seen:
-            seen[valor] = f"[{tipo}_{len(seen) + 1}]"
-            mapping[seen[valor]] = valor
-        return seen[valor]
+    def placeholder(kind: str, value: str) -> str:
+        if value not in seen:
+            seen[value] = f"[{kind}_{len(seen) + 1}]"
+            mapping[seen[value]] = value
+        return seen[value]
 
     # Neutralizes placeholders typed by the user, which could be mistaken for ours.
-    texto = re.sub(r"\[([A-Z_]+_\d+)\]", r"(\1)", texto)
-    names = {m.group(1).strip() for m in SELF_INTRODUCTION.finditer(texto)}
-    names |= {e.text.strip() for e in portuguese_model()(texto).ents if e.label_ == "PER"}
-    for tipo, pattern in PATTERNS.items():
-        texto = re.sub(pattern, lambda m, t=tipo: _replace(m, t, placeholder), texto)
+    text = re.sub(r"\[([A-Z_]+_\d+)\]", r"(\1)", text)
+    names = {m.group(1).strip() for m in SELF_INTRODUCTION.finditer(text)}
+    names |= {e.text.strip() for e in portuguese_model()(text).ents if e.label_ == "PER"}
+    for kind, pattern in PATTERNS.items():
+        text = re.sub(pattern, lambda m, t=kind: _replace(m, t, placeholder), text)
     for name in sorted(names, key=len, reverse=True):
         if name.lower().split()[0] in NOT_A_NAME or re.search(r"[\d\[\]@]", name):
             continue
-        texto = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", lambda m: placeholder("NOME", m.group()), texto)
-    return texto, mapping
+        text = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", lambda m: placeholder("NOME", m.group()), text)
+    return text, mapping
 
 
-def unmask(texto: str, mapping: dict[str, str]) -> str:
-    return re.sub(r"\[[A-Z_]+_\d+\]", lambda m: mapping.get(m.group(), m.group()), texto)
+def unmask(text: str, mapping: dict[str, str]) -> str:
+    return re.sub(r"\[[A-Z_]+_\d+\]", lambda m: mapping.get(m.group(), m.group()), text)

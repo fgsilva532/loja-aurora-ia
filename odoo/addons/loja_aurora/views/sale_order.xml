@@ -1,0 +1,39 @@
+<odoo>
+    <record id="order_form" model="ir.ui.view">
+        <field name="name">sale.order.form.store</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="store_delivery_status"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="order_list" model="ir.ui.view">
+        <field name="name">sale.order.list.store</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="store_delivery_status" widget="badge" decoration-success="store_delivery_status == 'delivered'"
+                       decoration-info="store_delivery_status == 'in_transit'"
+                       decoration-warning="store_delivery_status == 'awaiting_shipment'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="order_search" model="ir.ui.view">
+        <field name="name">sale.order.search.store</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <filter name="my_sale_orders_filter" position="before">
+                <filter name="store_awaiting" string="Awaiting shipment" domain="[('store_delivery_status', '=', 'awaiting_shipment')]"/>
+                <filter name="store_in_transit" string="In transit" domain="[('store_delivery_status', '=', 'in_transit')]"/>
+                <filter name="store_delivered" string="Delivered" domain="[('store_delivery_status', '=', 'delivered')]"/>
+                <separator/>
+            </filter>
+        </field>
+    </record>
+</odoo>

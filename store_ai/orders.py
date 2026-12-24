@@ -7,7 +7,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from .assistant import get_order, format_date
+from .assistant import STATUS_NAMES, format_date, get_order
 from .database import connect
 from .odoo import OrdersUnavailable
 
@@ -22,41 +22,41 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="milliseconds")
 
 
-def track(banco: Path, cliente_id: int, pedido: dict) -> None:
+def track(db: Path, customer_id: int, order: dict) -> None:
     """Stores the status the customer has just received. The previous notice loses its meaning."""
-    with connect(banco) as con:
-        con.execute("INSERT OR REPLACE INTO pedidos_acompanhados (cliente_id, pedido_id, status, criado_em)"
-                    " VALUES (?,?,?,?)", (cliente_id, pedido["pedido_id"], pedido["status"], _now()))
+    with connect(db) as con:
+        con.execute("INSERT OR REPLACE INTO tracked_orders (customer_id, order_id, status, created_at)"
+                    " VALUES (?,?,?,?)", (customer_id, order["order_id"], order["status"], _now()))
 
 
-def _notice(pedido: dict) -> str:
-    if pedido["status"] == "entregue":
-        return (f"O pedido {pedido['pedido_id']} foi entregue."
+def _notice(order: dict) -> str:
+    if order["status"] == "delivered":
+        return (f"O pedido {order['order_id']} foi entregue."
                 " Se você não o recebeu ou se ele veio com problema, fale com a nossa equipe.")
-    return (f"O pedido {pedido['pedido_id']} agora está com status \"{pedido['status']}\"."
-            f" Entrega prevista para {format_date(pedido['entrega_prevista'])}.")
+    return (f"O pedido {order['order_id']} agora está com status \"{STATUS_NAMES.get(order['status'], order['status'])}\"."
+            f" Entrega prevista para {format_date(order['expected_delivery'])}.")
 
 
-def changes(banco: Path, cliente_id: int) -> list[dict]:
+def changes(db: Path, customer_id: int) -> list[dict]:
     """Checks the tracked orders and returns the notices, oldest first."""
-    with connect(banco) as con:
-        rows = con.execute("SELECT pedido_id, status FROM pedidos_acompanhados WHERE cliente_id = ?"
-                             " ORDER BY criado_em DESC LIMIT ?", (cliente_id, MAX_ORDERS)).fetchall()
+    with connect(db) as con:
+        rows = con.execute("SELECT order_id, status FROM tracked_orders WHERE customer_id = ?"
+                             " ORDER BY created_at DESC LIMIT ?", (customer_id, MAX_ORDERS)).fetchall()
     for row in rows:
         try:
             # The same lookup as the questions: it only returns the order if it still belongs to this customer.
-            pedido = get_order(row["pedido_id"], cliente_id, TIMEOUT)
+            order = get_order(row["order_id"], customer_id, TIMEOUT)
         except OrdersUnavailable as error:
             log.warning("orders not checked: %s", error)
             break  # the page's next poll tries again
-        if pedido and pedido["status"] and pedido["status"] != row["status"]:
-            with connect(banco) as con:
+        if order and order["status"] and order["status"] != row["status"]:
+            with connect(db) as con:
                 # The condition stops two open tabs from recording the same change twice.
-                con.execute("UPDATE pedidos_acompanhados SET status = ?, aviso = ?, mudou_em = ?"
-                            " WHERE cliente_id = ? AND pedido_id = ? AND status = ?",
-                            (pedido["status"], _notice(pedido), _now(), cliente_id, row["pedido_id"], row["status"]))
+                con.execute("UPDATE tracked_orders SET status = ?, notice = ?, changed_at = ?"
+                            " WHERE customer_id = ? AND order_id = ? AND status = ?",
+                            (order["status"], _notice(order), _now(), customer_id, row["order_id"], row["status"]))
     limit = (datetime.now(UTC) - NOTICE_LIFETIME).isoformat(timespec="milliseconds")
-    with connect(banco) as con:
+    with connect(db) as con:
         return [dict(x) for x in con.execute(
-            "SELECT pedido_id, aviso, mudou_em FROM pedidos_acompanhados"
-            " WHERE cliente_id = ? AND mudou_em > ? ORDER BY mudou_em", (cliente_id, limit))]
+            "SELECT order_id, notice, changed_at FROM tracked_orders"
+            " WHERE customer_id = ? AND changed_at > ? ORDER BY changed_at", (customer_id, limit))]

@@ -77,18 +77,27 @@ def aplicar(ambiente: str, imagem: str) -> None:
 
 def conferir(ambiente: str) -> None:
     """Teste rápido: a API responde, e o chat cita a fonte."""
-    base = f"http://127.0.0.1:{PORTAS[ambiente]}"
-    corpo = json.dumps({"evento_id": f"chat-{os.urandom(16).hex()}", "mensagem": PERGUNTA}).encode()
-    pedido = urllib.request.Request(f"{base}/chat/mensagem", corpo,
-                                    {"Content-Type": "application/json", "X-Chat": "1"})
+    base, evento = f"http://127.0.0.1:{PORTAS[ambiente]}", f"chat-{os.urandom(16).hex()}"
     try:
-        with urllib.request.urlopen(f"{base}/saude", timeout=10) as r:
-            assert json.load(r) == {"status": "ok"}
+        try:
+            with urllib.request.urlopen(f"{base}/health", timeout=10) as r:
+                saude = json.load(r)
+            rota, corpo, nomes = "message", {"event_id": evento, "message": PERGUNTA}, ("answered", "sources")
+        except urllib.error.HTTPError as erro:
+            if erro.code != 404:
+                raise
+            # Versões anteriores aos nomes em inglês. A volta automática pode instalar uma delas.
+            with urllib.request.urlopen(f"{base}/saude", timeout=10) as r:
+                saude = json.load(r)
+            rota, corpo, nomes = "mensagem", {"evento_id": evento, "mensagem": PERGUNTA}, ("respondida", "fontes")
+        assert saude == {"status": "ok"}
+        pedido = urllib.request.Request(f"{base}/chat/{rota}", json.dumps(corpo).encode(),
+                                        {"Content-Type": "application/json", "X-Chat": "1"})
         with urllib.request.urlopen(pedido, timeout=180) as r:
             resposta = json.load(r)
     except (OSError, ValueError, AssertionError) as erro:
         raise Falha(f"A API não respondeu como esperado: {type(erro).__name__}.") from erro
-    if not (resposta["respondida"] and resposta["fontes"]):
+    if not all(resposta[nome] for nome in nomes):
         raise Falha("O chat respondeu sem citar a fonte.")
 
 

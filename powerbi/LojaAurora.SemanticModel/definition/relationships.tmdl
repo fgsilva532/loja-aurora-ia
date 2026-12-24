@@ -1,27 +1,27 @@
 relationship rel_1
-	fromColumn: f_pedidos.data
-	toColumn: d_calendario.data
+	fromColumn: f_orders.date
+	toColumn: d_calendar.date
 
 relationship rel_2
-	fromColumn: f_previsao_total.data_prevista
-	toColumn: d_calendario.data
+	fromColumn: f_total_forecasts.target_date
+	toColumn: d_calendar.date
 
 relationship rel_3
-	fromColumn: f_previsao_categoria.data_prevista
-	toColumn: d_calendario.data
+	fromColumn: f_category_forecasts.target_date
+	toColumn: d_calendar.date
 
 relationship rel_4
-	fromColumn: f_pedidos.categoria
-	toColumn: d_categoria.categoria
+	fromColumn: f_orders.category
+	toColumn: d_categories.category
 
 relationship rel_5
-	fromColumn: f_previsao_categoria.categoria
-	toColumn: d_categoria.categoria
+	fromColumn: f_category_forecasts.category
+	toColumn: d_categories.category
 
 relationship rel_6
-	fromColumn: f_pedidos.cliente_id
-	toColumn: d_cliente.cliente_id
+	fromColumn: f_orders.customer_id
+	toColumn: d_customers.customer_id
 
 relationship rel_7
-	fromColumn: f_risco_cliente.cliente_id
-	toColumn: d_cliente.cliente_id
+	fromColumn: f_churn_risk.customer_id
+	toColumn: d_customers.customer_id

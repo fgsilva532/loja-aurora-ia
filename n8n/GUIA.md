@@ -10,7 +10,7 @@ O fluxo recebe a mensagem, consulta a API e responde. Quando o assistente não s
 4. Com a API rodando, publique os dois fluxos e teste no PowerShell:
 
 ```powershell
-$corpo = @{ evento_id = "teste-1"; mensagem = "Quantos dias tenho para devolver?" } | ConvertTo-Json
+$corpo = @{ event_id = "teste-1"; message = "Quantos dias tenho para devolver?" } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri http://localhost:5678/webhook/store-support `
   -Headers @{ "X-Webhook-Key" = "seu-segredo" } -ContentType "application/json; charset=utf-8" `
   -Body ([Text.Encoding]::UTF8.GetBytes($corpo))
@@ -24,13 +24,13 @@ $url = "http://localhost:5678/webhook/store-login"
 Invoke-RestMethod -Method Post -Uri $url -Headers $chave -ContentType "application/json" -Body '{"email":"cliente1@example.com"}'
 $codigo = Read-Host "Código mostrado na janela da API"
 $login = Invoke-RestMethod -Method Post -Uri $url -Headers $chave -ContentType "application/json" `
-  -Body (@{ email = "cliente1@example.com"; codigo = $codigo } | ConvertTo-Json)
-$login.passe
+  -Body (@{ email = "cliente1@example.com"; code = $codigo } | ConvertTo-Json)
+$login.customer_pass
 ```
 
-Inclua o resultado como `passe = $login.passe` no `$corpo` do primeiro exemplo. O passe vale por 30 minutos.
+Inclua o resultado como `customer_pass = $login.customer_pass` no `$corpo` do primeiro exemplo. O passe vale por 30 minutos.
 
-Use um `evento_id` novo para cada mensagem. Repetir o mesmo não duplica o atendimento nem o chamado.
+Use um `event_id` novo para cada mensagem. Repetir o mesmo não duplica o atendimento nem o chamado.
 
 Se o n8n estiver no Docker, troque `127.0.0.1` por `host.docker.internal` nos nós HTTP e inicie a API com `--host 0.0.0.0`.
 
@@ -52,7 +52,7 @@ Para testar, feche a janela da API e envie uma mensagem pelo webhook.
 
 ## E-mail de chamado aberto
 
-Quando o assistente não sabe responder, a API abre um chamado no banco. O fluxo de atendimento pode também avisar a equipe por e-mail, com o número do chamado, o horário, o motivo e a pergunta do cliente. Os dados pessoais encontrados na pergunta viram marcadores, mas alguns podem escapar. Repetir o mesmo `evento_id` não gera outro aviso.
+Quando o assistente não sabe responder, a API abre um chamado no banco. O fluxo de atendimento pode também avisar a equipe por e-mail, com o número do chamado, o horário, o motivo e a pergunta do cliente. Os dados pessoais encontrados na pergunta viram marcadores, mas alguns podem escapar. Repetir o mesmo `event_id` não gera outro aviso.
 
 O nó **Email the team** vem desativado, para o fluxo funcionar sem conta de e-mail. Para usar:
 
@@ -77,7 +77,7 @@ Para receber também um e-mail quando um chamado é **encerrado** ou **reaberto*
 
 1. Importe `ticket-notification.json` e selecione as credenciais `Loja Aurora Webhook`, no primeiro nó, e `Loja Aurora Email`, no segundo.
 2. Troque `voce@example.com` pelo seu endereço nos dois campos e publique o fluxo.
-3. No `.env`, preencha `N8N_AVISOS_URL=http://127.0.0.1:5678/webhook/store-ticket-notification` e reinicie a API.
+3. No `.env`, preencha `N8N_NOTIFICATIONS_URL=http://127.0.0.1:5678/webhook/store-ticket-notification` e reinicie a API.
 
 Os dados pessoais encontrados nos textos viram marcadores, mas alguns podem escapar.
 

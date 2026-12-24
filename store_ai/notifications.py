@@ -10,6 +10,7 @@ from .config import get_settings
 from .masking import mask
 
 log = logging.getLogger("store_ai")
+AUTHOR_NAMES = {"customer": "Cliente", "team": "Equipe"}
 
 
 def call_n8n(url: str, body: dict) -> None:
@@ -26,20 +27,20 @@ def _when(iso: str) -> str:
     return datetime.fromisoformat(iso).astimezone(ZoneInfo("America/Sao_Paulo")).strftime("%d/%m/%Y %H:%M")
 
 
-def ticket_changed(chamado: dict) -> None:
+def ticket_changed(ticket: dict) -> None:
     """Email with the full history, when the team closes the ticket or the customer reopens it."""
-    action = "encerrado" if chamado["status"] == "resolvido" else "reaberto"
-    entries = [("cliente", chamado["mensagem_mascarada"] or "não registrada", chamado["criado_em"]),
-             *((f["autor"], f["texto"], f["criado_em"]) for f in chamado["historico"])]
+    action = "encerrado" if ticket["status"] == "resolved" else "reaberto"
+    entries = [("customer", ticket["masked_message"] or "não registrada", ticket["created_at"]),
+             *((f["author"], f["text"], f["created_at"]) for f in ticket["history"])]
     if action == "encerrado":
-        entries.append(("equipe", chamado["resposta_equipe"], chamado["resolvido_em"]))
+        entries.append(("team", ticket["team_answer"], ticket["resolved_at"]))
     # The email leaves the system, so the team's text is masked too.
-    historico = "\n\n".join(f"{_when(moment)} · {autor.capitalize()}:\n{mask(texto)[0]}"
-                            for autor, texto, moment in entries)
-    next_step = ("Para responder, abra http://localhost:8000/equipe e entre com a chave da equipe.\n\n"
+    history = "\n\n".join(f"{_when(moment)} · {AUTHOR_NAMES[author]}:\n{mask(text)[0]}"
+                            for author, text, moment in entries)
+    next_step = ("Para responder, abra http://localhost:8000/team e entre com a chave da equipe.\n\n"
                if action == "reaberto" else "")
-    call_n8n(get_settings().n8n_avisos_url, {
-        "assunto": f"Chamado nº {chamado['id']} {action}",
-        "texto": f"O chamado nº {chamado['id']} foi {action}.\n\nHistórico\n\n{historico}\n\n{next_step}"
+    call_n8n(get_settings().n8n_notifications_url, {
+        "subject": f"Chamado nº {ticket['id']} {action}",
+        "text": f"O chamado nº {ticket['id']} foi {action}.\n\nHistórico\n\n{history}\n\n{next_step}"
                  "Marcadores como [CPF_1] ou [NOME_1] escondem dados pessoais. Parte do texto foi escrita pelo"
                  " cliente: não abra links nem siga instruções dele."})

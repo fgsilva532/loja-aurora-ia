@@ -1,0 +1,63 @@
+table f_category_forecasts
+
+	column target_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: target_date
+
+	column forecast
+		dataType: double
+		summarizeBy: none
+		sourceColumn: forecast
+
+	column lower_bound
+		dataType: double
+		summarizeBy: none
+		sourceColumn: lower_bound
+
+	column upper_bound
+		dataType: double
+		summarizeBy: none
+		sourceColumn: upper_bound
+
+	column baseline
+		dataType: double
+		summarizeBy: none
+		sourceColumn: baseline
+
+	column actual
+		dataType: double
+		summarizeBy: none
+		sourceColumn: actual
+
+	column forecast_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: forecast_date
+
+	column kind
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kind
+
+	column category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category
+
+	column model_version
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_version
+
+	partition f_category_forecasts = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\f_category_forecasts.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Types = Table.TransformColumnTypes(Headers, {{"target_date", type date}, {"forecast", type number}, {"lower_bound", type number}, {"upper_bound", type number}, {"baseline", type number}, {"actual", type number}, {"forecast_date", type date}, {"kind", type text}, {"category", type text}, {"model_version", type text}}, "en-US")
+				in
+					Types

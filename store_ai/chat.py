@@ -14,7 +14,7 @@ from .search import get_searcher
 from .config import get_settings
 
 PAGE = (Path(__file__).parent / "chat.html").read_text(encoding="utf-8")
-COOKIE = "loja_passe"
+COOKIE = "store_pass"
 FORWARDED = "Não encontrei essa informação. Encaminhei a sua pergunta para a equipe."
 # Code drawn by the page: whoever was not in the conversation cannot guess it.
 EventId = Annotated[str, Field(pattern=r"^chat-[0-9a-f]{32}$")]
@@ -25,40 +25,40 @@ class Email(BaseModel):
 
 
 class LoginRequest(Email):
-    codigo: str = Field(pattern=r"^\d{6}$")
-    eventos: list[EventId] = Field(default=[], max_length=50)
+    code: str = Field(pattern=r"^\d{6}$")
+    events: list[EventId] = Field(default=[], max_length=50)
 
 
 class ChatQuestion(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    evento_id: EventId
-    mensagem: str = Field(min_length=1, max_length=2000)
+    event_id: EventId
+    message: str = Field(min_length=1, max_length=2000)
 
 
 class ChatReply(BaseModel):
-    resposta: str
-    fontes: list[str]
-    respondida: bool
-    precisa_login: bool
-    chamado: int | None
+    answer: str
+    sources: list[str]
+    answered: bool
+    needs_login: bool
+    ticket: int | None
 
 
 class Feedback(BaseModel):
-    evento_id: EventId
-    util: bool
+    event_id: EventId
+    helpful: bool
 
 
 class ReopenRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    comentario: str = Field(min_length=1, max_length=2000)
+    comment: str = Field(min_length=1, max_length=2000)
 
 
 class HistoryEntry(BaseModel):
-    autor: str
-    texto: str
-    criado_em: str
+    author: str
+    text: str
+    created_at: str
 
 
 class CustomerTicket(BaseModel):
@@ -66,22 +66,22 @@ class CustomerTicket(BaseModel):
 
     id: int
     status: str
-    pergunta: str | None = Field(validation_alias="mensagem_mascarada")
-    historico: list[HistoryEntry]
-    resposta_equipe: str | None
-    resposta_editada_em: str | None
+    question: str | None = Field(validation_alias="masked_message")
+    history: list[HistoryEntry]
+    team_answer: str | None
+    answer_edited_at: str | None
 
 
 class OrderNotice(BaseModel):
-    pedido_id: int
-    aviso: str
-    mudou_em: str
+    order_id: int
+    notice: str
+    changed_at: str
 
 
 class ChatState(BaseModel):
-    entrou: bool
-    chamados: list[CustomerTicket] = []
-    pedidos: list[OrderNotice] = []
+    logged_in: bool
+    tickets: list[CustomerTicket] = []
+    orders: list[OrderNotice] = []
 
 
 def protect(request: Request, x_chat: Annotated[str | None, Header()] = None) -> None:
@@ -89,15 +89,15 @@ def protect(request: Request, x_chat: Annotated[str | None, Header()] = None) ->
     request.state.role = "chat"
     if x_chat != "1":
         raise HTTPException(403, "Pedido recusado.")
-    access_log.rate_limit(f"chat:{request.client.host if request.client else ''}", get_settings().limite_por_minuto)
+    access_log.rate_limit(f"chat:{request.client.host if request.client else ''}", get_settings().requests_per_minute)
 
 
 Pass = Annotated[str | None, Cookie(alias=COOKIE)]
 
 
-def visitor(request: Request, passe: Pass = None) -> int | None:
-    request.state.cliente_id = login.customer_from_pass(get_settings().banco, passe)
-    return request.state.cliente_id
+def visitor(request: Request, customer_pass: Pass = None) -> int | None:
+    request.state.customer_id = login.customer_from_pass(get_settings().database_path, customer_pass)
+    return request.state.customer_id
 
 
 Visitor = Annotated[int | None, Depends(visitor)]
@@ -129,68 +129,68 @@ def source_names(ids: list[str]) -> list[str]:
     return [f"Pedido {i.removeprefix('pedido#')}" if i.startswith("pedido#") else titles.get(i, i) for i in ids]
 
 
-@protected.post("/mensagem")
-def mensagem(pergunta: ChatQuestion, request: Request, who: Visitor, passe: Pass = None) -> ChatReply:
-    result, novo = support.handle(pergunta.evento_id, pergunta.mensagem, who)
-    if novo:
+@protected.post("/message")
+def message(question: ChatQuestion, request: Request, who: Visitor, customer_pass: Pass = None) -> ChatReply:
+    result, is_new = support.handle(question.event_id, question.message, who)
+    if is_new:
         request.state.support_answer = result
-    chamado = None
-    if result.precisa_humano:
-        if novo:
+    ticket = None
+    if result.needs_human:
+        if is_new:
             # The n8n workflow opens the ticket and sends the email. Without it, the ticket is opened just below, with no email.
             notifications.call_n8n(get_settings().n8n_webhook_url, {
-                "evento_id": pergunta.evento_id, "mensagem": pergunta.mensagem, "passe": passe if who and passe else ""})
-        chamado = support.open_ticket(pergunta.evento_id, "sem_resposta", who)["id"]
-    texto = FORWARDED if result.resposta == FORWARD_TO_TEAM else result.resposta
-    return ChatReply(resposta=texto, fontes=source_names(result.fontes),
-                    respondida=result.respondida, precisa_login=result.precisa_login, chamado=chamado)
+                "event_id": question.event_id, "message": question.message, "customer_pass": customer_pass if who and customer_pass else ""})
+        ticket = support.open_ticket(question.event_id, "no_answer", who)["id"]
+    text = FORWARDED if result.answer == FORWARD_TO_TEAM else result.answer
+    return ChatReply(answer=text, sources=source_names(result.sources),
+                    answered=result.answered, needs_login=result.needs_login, ticket=ticket)
 
 
-@protected.post("/avaliacao", status_code=204)
-def feedback(dados: Feedback, who: Visitor) -> None:
-    support.evaluate(dados.evento_id, dados.util, who)
+@protected.post("/feedback", status_code=204)
+def feedback(body: Feedback, who: Visitor) -> None:
+    support.evaluate(body.event_id, body.helpful, who)
 
 
-@protected.post("/codigo", status_code=202)
-def codigo(dados: Email) -> None:
-    login.request_code(get_settings().banco, dados.email)
+@protected.post("/code", status_code=202)
+def code(body: Email) -> None:
+    login.request_code(get_settings().database_path, body.email)
 
 
-@protected.post("/entrar", status_code=204)
-def log_in(dados: LoginRequest, request: Request, response: Response) -> None:
-    banco = get_settings().banco
-    passe = login.log_in(banco, dados.email, dados.codigo)
-    if passe is None:
+@protected.post("/login", status_code=204)
+def log_in(body: LoginRequest, request: Request, response: Response) -> None:
+    db = get_settings().database_path
+    customer_pass = login.log_in(db, body.email, body.code)
+    if customer_pass is None:
         raise HTTPException(401, "Código inválido ou vencido.")
-    request.state.cliente_id = login.customer_from_pass(banco, passe)
-    if dados.eventos:
-        support.claim_conversation(dados.eventos, request.state.cliente_id)
+    request.state.customer_id = login.customer_from_pass(db, customer_pass)
+    if body.events:
+        support.claim_conversation(body.events, request.state.customer_id)
     # HttpOnly: not even a script on the page can read the pass.
-    response.set_cookie(COOKIE, passe, max_age=int(login.PASS_LIFETIME.total_seconds()), path="/chat",
+    response.set_cookie(COOKIE, customer_pass, max_age=int(login.PASS_LIFETIME.total_seconds()), path="/chat",
                         httponly=True, samesite="strict", secure=request.url.scheme == "https")
 
 
-@protected.post("/sair", status_code=204)
-def log_out(response: Response, who: Visitor, passe: Pass = None) -> None:
-    if passe:
-        login.log_out(get_settings().banco, passe)
+@protected.post("/logout", status_code=204)
+def log_out(response: Response, who: Visitor, customer_pass: Pass = None) -> None:
+    if customer_pass:
+        login.log_out(get_settings().database_path, customer_pass)
     response.delete_cookie(COOKIE, path="/chat", httponly=True, samesite="strict")
 
 
-@protected.get("/estado")
+@protected.get("/state")
 def state(who: Visitor) -> ChatState:
     """The page polls this to show the team's answers and changes in the orders."""
     if who is None:
-        return ChatState(entrou=False)
-    return ChatState(entrou=True, chamados=support.customer_tickets(who),
-                  pedidos=orders.changes(get_settings().banco, who))
+        return ChatState(logged_in=False)
+    return ChatState(logged_in=True, tickets=support.customer_tickets(who),
+                  orders=orders.changes(get_settings().database_path, who))
 
 
-@protected.post("/chamados/{chamado_id}/reabrir")
-def reopen(chamado_id: int, dados: ReopenRequest, who: Customer, tasks: BackgroundTasks) -> CustomerTicket:
-    chamado = support.reopen_ticket(chamado_id, dados.comentario, who)
-    tasks.add_task(notifications.ticket_changed, chamado)  # after the response, so the customer does not wait
-    return CustomerTicket.model_validate(chamado)
+@protected.post("/tickets/{ticket_id}/reopen")
+def reopen(ticket_id: int, body: ReopenRequest, who: Customer, tasks: BackgroundTasks) -> CustomerTicket:
+    ticket = support.reopen_ticket(ticket_id, body.comment, who)
+    tasks.add_task(notifications.ticket_changed, ticket)  # after the response, so the customer does not wait
+    return CustomerTicket.model_validate(ticket)
 
 
 routes.include_router(protected)

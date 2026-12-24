@@ -1,0 +1,37 @@
+// Create each measure in Modeling > New measure.
+
+Revenue = SUM ( f_orders[amount] )
+
+Orders = COUNTROWS ( f_orders )
+
+Average Order Value = DIVIDE ( [Revenue], [Orders] )
+
+Late Delivery Rate = DIVIDE ( CALCULATE ( [Orders], f_orders[delay_days] > 0 ), [Orders] )
+
+Forecast Revenue = CALCULATE ( SUM ( f_total_forecasts[forecast] ), f_total_forecasts[kind] = "future" )
+
+Daily Forecast = SUM ( f_total_forecasts[forecast] )
+
+Daily Lower Bound = SUM ( f_total_forecasts[lower_bound] )
+
+Daily Upper Bound = SUM ( f_total_forecasts[upper_bound] )
+
+Model Error =
+VAR test = FILTER ( f_total_forecasts, f_total_forecasts[kind] = "test" )
+RETURN
+    DIVIDE (
+        SUMX ( test, ABS ( f_total_forecasts[actual] - f_total_forecasts[forecast] ) ),
+        SUMX ( test, ABS ( f_total_forecasts[actual] ) )
+    )
+
+Simple Method Error =
+VAR test = FILTER ( f_total_forecasts, f_total_forecasts[kind] = "test" )
+RETURN
+    DIVIDE (
+        SUMX ( test, ABS ( f_total_forecasts[actual] - f_total_forecasts[baseline] ) ),
+        SUMX ( test, ABS ( f_total_forecasts[actual] ) )
+    )
+
+High-Risk Customers = CALCULATE ( COUNTROWS ( f_churn_risk ), f_churn_risk[high_risk] = 1 )
+
+High-Risk Rate = DIVIDE ( [High-Risk Customers], COUNTROWS ( f_churn_risk ) )

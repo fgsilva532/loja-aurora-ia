@@ -47,7 +47,7 @@ button:disabled { opacity: .55; cursor: default; }
 .bloco { margin-top: 18px; }
 .linha { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 12px; }
 .situacao { font-weight: 600; color: var(--alerta); }
-.situacao.resolvido { color: var(--marca); }
+.situacao.resolved { color: var(--marca); }
 .erro { color: var(--erro); font-weight: 600; margin: 10px 0 0; }
 p { margin: 6px 0 0; }
 @media (max-width: 760px) { .colunas { grid-template-columns: 1fr; } main { padding: 16px; } header { padding: 12px 16px; } }
@@ -62,7 +62,7 @@ p { margin: 6px 0 0; }
 <main>
   <section id="entrada" class="painel">
     <h2>Entrar</h2>
-    <p class="suave">Use a chave da equipe. Ela é a <code>EQUIPE_API_KEY</code> do arquivo <code>.env</code> e, no Codespaces, aparece no terminal.</p>
+    <p class="suave">Use a chave da equipe. Ela é a <code>TEAM_API_KEY</code> do arquivo <code>.env</code> e, no Codespaces, aparece no terminal.</p>
     <form id="form-entrada">
       <label for="chave">Chave da equipe</label>
       <input id="chave" type="password" autocomplete="off" required>
@@ -75,8 +75,8 @@ p { margin: 6px 0 0; }
     <div class="colunas">
       <section aria-label="Lista de chamados">
         <div class="filtros">
-          <button type="button" data-status="aberto" aria-pressed="true">Abertos</button>
-          <button type="button" data-status="resolvido" aria-pressed="false">Resolvidos</button>
+          <button type="button" data-status="open" aria-pressed="true">Abertos</button>
+          <button type="button" data-status="resolved" aria-pressed="false">Resolvidos</button>
         </div>
         <ul id="lista"></ul>
         <p id="vazio" class="suave" hidden></p>
@@ -91,7 +91,7 @@ p { margin: 6px 0 0; }
 const $ = id => document.getElementById(id);
 // A chave fica só nesta aba do navegador e some quando ela é fechada.
 let chave = sessionStorage.getItem("chave") || "";
-let status = "aberto", chamados = [], atual = null, editando = null, pedidoDeLista = 0;
+let status = "open", chamados = [], atual = null, editando = null, pedidoDeLista = 0;
 const rascunhos = new Map();
 
 // Todo texto entra como textContent, nunca como HTML: a pergunta vem do cliente.
@@ -129,13 +129,13 @@ function sair() {
 
 async function carregar(selecionar) {
   const numero = ++pedidoDeLista;
-  const dados = await api("chamados?status=" + status);
+  const dados = await api("tickets?status=" + status);
   if (numero !== pedidoDeLista) return;
-  chamados = dados.chamados;
+  chamados = dados.tickets;
   $("entrada").hidden = true;
   $("area").hidden = $("atualizar").hidden = $("sair").hidden = false;
   const [abertos, resolvidos] = document.querySelectorAll("[data-status]");
-  abertos.textContent = `Abertos (${dados.abertos})`; resolvidos.textContent = `Resolvidos (${dados.resolvidos})`;
+  abertos.textContent = `Abertos (${dados.open})`; resolvidos.textContent = `Resolvidos (${dados.resolved})`;
   for (const b of [abertos, resolvidos]) b.setAttribute("aria-pressed", b.dataset.status === status);
   const id = selecionar ?? atual;
   atual = chamados.some(c => c.id === id) ? id : chamados[0]?.id ?? null;
@@ -145,17 +145,17 @@ async function carregar(selecionar) {
 
 function desenhar() {
   $("lista").replaceChildren(...chamados.map(c => {
-    const b = criar("button"), titulo = criar("strong", `Chamado nº ${c.id}${c.historico.length && c.status === "aberto" ? " · reaberto" : ""}`);
+    const b = criar("button"), titulo = criar("strong", `Chamado nº ${c.id}${c.history.length && c.status === "open" ? " · reaberto" : ""}`);
     b.type = "button"; b.setAttribute("aria-current", c.id === atual);
-    titulo.append(criar("span", quando(c.criado_em), "suave"));
-    b.append(titulo, criar("span", c.mensagem_mascarada ?? "Pergunta não registrada", "resumo"));
+    titulo.append(criar("span", quando(c.created_at), "suave"));
+    b.append(titulo, criar("span", c.masked_message ?? "Pergunta não registrada", "resumo"));
     b.addEventListener("click", () => { atual = c.id; editando = null; desenhar(); });
     const li = criar("li"); li.append(b); return li;
   }));
   const total = Number(document.querySelector(`[data-status="${status}"]`).textContent.match(/\d+/));
   $("vazio").textContent = chamados.length
     ? `Mostrando ${chamados.length} de ${total}.`
-    : status === "aberto" ? "Nenhum chamado aberto." : "Nenhum chamado resolvido ainda.";
+    : status === "open" ? "Nenhum chamado aberto." : "Nenhum chamado resolvido ainda.";
   $("vazio").hidden = chamados.length > 0 && chamados.length === total;
   detalhar(chamados.find(c => c.id === atual));
 }
@@ -167,29 +167,29 @@ function bloco(titulo, texto) {
 function detalhar(c) {
   const area = $("detalhe");
   if (!c) return area.replaceChildren(criar("p", "Escolha um chamado na lista para ver a pergunta.", "suave"));
-  const topo = criar("div", null, "linha"), resolvido = c.status === "resolvido";
-  topo.append(criar("h2", `Chamado nº ${c.id}`), criar("span", resolvido ? "Resolvido" : c.historico.length ? "Reaberto" : "Aberto", "situacao " + c.status));
+  const topo = criar("div", null, "linha"), resolvido = c.status === "resolved";
+  topo.append(criar("h2", `Chamado nº ${c.id}`), criar("span", resolvido ? "Resolvido" : c.history.length ? "Reaberto" : "Aberto", "situacao " + c.status));
   area.replaceChildren(topo,
-    criar("p", `${c.cliente_id ? "Cliente " + c.cliente_id : "Cliente sem login"} · aberto em ${quando(c.criado_em)}`, "suave"),
-    criar("p", "Motivo: " + (c.motivo === "sem_resposta" ? "o assistente não encontrou a resposta" : "o cliente pediu uma pessoa"), "suave"),
-    bloco("Pergunta do cliente", c.mensagem_mascarada ?? "Este chamado foi aberto antes de a pergunta ser guardada."));
-  if (/\[[A-Z_]+_\d+\]/.test(c.mensagem_mascarada ?? ""))
+    criar("p", `${c.customer_id ? "Cliente " + c.customer_id : "Cliente sem login"} · aberto em ${quando(c.created_at)}`, "suave"),
+    criar("p", "Motivo: " + (c.reason === "no_answer" ? "o assistente não encontrou a resposta" : "o cliente pediu uma pessoa"), "suave"),
+    bloco("Pergunta do cliente", c.masked_message ?? "Este chamado foi aberto antes de a pergunta ser guardada."));
+  if (/\[[A-Z_]+_\d+\]/.test(c.masked_message ?? ""))
     area.append(criar("p", "Marcadores como [CPF_1] escondem dados pessoais.", "suave"));
-  const titulos = { equipe: "Resposta anterior da equipe", cliente: "O cliente reabriu o chamado", edicao: "Texto antes da edição (só a equipe vê)" };
-  for (const f of [...c.edicoes, ...c.historico].sort((a, b) => a.criado_em.localeCompare(b.criado_em)))
-    area.append(bloco(`${titulos[f.autor]} · ${quando(f.criado_em)}`, f.texto));
+  const titulos = { team: "Resposta anterior da equipe", customer: "O cliente reabriu o chamado", edit: "Texto antes da edição (só a equipe vê)" };
+  for (const f of [...c.edits, ...c.history].sort((a, b) => a.created_at.localeCompare(b.created_at)))
+    area.append(bloco(`${titulos[f.author]} · ${quando(f.created_at)}`, f.text));
   if (resolvido && editando !== c.id) {
     const linha = criar("div", null, "linha"), editar = criar("button", "Editar resposta");
     editar.type = "button";
     editar.addEventListener("click", () => { editando = c.id; desenhar(); $("resposta").focus(); });
-    linha.append(editar, criar("span", `Resolvido em ${quando(c.resolvido_em)}` + (c.resposta_editada_em ? ` · editado em ${quando(c.resposta_editada_em)}` : ""), "suave"));
-    area.append(bloco("Resposta da equipe", c.resposta_equipe ?? ""), linha);
+    linha.append(editar, criar("span", `Resolvido em ${quando(c.resolved_at)}` + (c.answer_edited_at ? ` · editado em ${quando(c.answer_edited_at)}` : ""), "suave"));
+    area.append(bloco("Resposta da equipe", c.team_answer ?? ""), linha);
     return;
   }
   const form = criar("form", null, "bloco"), rotulo = criar("label", "Resposta da equipe"), texto = criar("textarea");
   const acoes = criar("div", null, "linha"), botao = criar("button", resolvido ? "Salvar alteração" : "Marcar como resolvido", "principal"), erro = criar("p", null, "erro");
   rotulo.htmlFor = texto.id = "resposta"; texto.required = true; texto.maxLength = 4000;
-  texto.value = rascunhos.get(c.id) ?? c.resposta_equipe ?? "";
+  texto.value = rascunhos.get(c.id) ?? c.team_answer ?? "";
   texto.addEventListener("input", () => rascunhos.set(c.id, texto.value));
   erro.setAttribute("role", "alert"); erro.hidden = true;
   acoes.append(botao);
@@ -199,7 +199,7 @@ function detalhar(c) {
     cancelar.addEventListener("click", () => { rascunhos.delete(c.id); editando = null; desenhar(); });
     acoes.append(cancelar);
   }
-  acoes.append(criar("span", c.cliente_id
+  acoes.append(criar("span", c.customer_id
     ? "O cliente vê a resposta no chat, depois de entrar com o e-mail."
     : "O cliente ainda não entrou com o e-mail. Ele só vê a resposta no chat se entrar na mesma conversa.", "suave"));
   form.append(rotulo, texto, acoes, erro);
@@ -208,9 +208,9 @@ function detalhar(c) {
     if (!texto.value.trim()) { erro.textContent = resolvido ? "Escreva a resposta antes de salvar." : "Escreva a resposta antes de resolver."; erro.hidden = false; return; }
     botao.disabled = true; erro.hidden = true;
     try {
-      if (resolvido) await api(`chamados/${c.id}/resposta`, { resposta: texto.value }, "PUT");
-      else await api(`chamados/${c.id}/resolver`, { resposta: texto.value });
-      rascunhos.delete(c.id); editando = null; status = "resolvido";
+      if (resolvido) await api(`tickets/${c.id}/answer`, { answer: texto.value }, "PUT");
+      else await api(`tickets/${c.id}/resolve`, { answer: texto.value });
+      rascunhos.delete(c.id); editando = null; status = "resolved";
       await carregar(c.id);
     } catch (falha) {
       erro.textContent = falha.message + (falha.codigo === 409 ? resolvido ? "" : " Clique em Atualizar para ver a resposta." : "");

@@ -1,13 +1,13 @@
-# Odoo Community e o banco dele. As senhas ficam em odoo/.env, criado por instalar.sh.
+# Odoo Community and its database. The passwords are in odoo/.env, created by install.sh.
 name: loja-aurora-odoo
 
 services:
-  banco:
+  database:
     image: postgres:17
     environment:
       POSTGRES_DB: postgres
       POSTGRES_USER: odoo
-      POSTGRES_PASSWORD: ${ODOO_BANCO_SENHA:?rode odoo/instalar.sh}
+      POSTGRES_PASSWORD: ${ODOO_DB_PASSWORD:?run odoo/install.sh}
     volumes:
       - banco:/var/lib/postgresql/data
     healthcheck:
@@ -19,23 +19,24 @@ services:
 
   odoo:
     image: odoo:20.0-20261215
-    # Um banco só, e a tela que cria e apaga bancos fica fechada.
+    # A single database, and the screen that creates and deletes databases stays closed.
     command: ["odoo", "--database=loja_aurora", "--no-database-list", "--max-cron-threads=1"]
     depends_on:
-      banco:
+      database:
         condition: service_healthy
     environment:
-      # Com estes nomes, a senha não aparece na lista de programas em execução.
-      PGHOST: banco
+      # With these names, the password does not show in the list of running programs.
+      PGHOST: database
       PGUSER: odoo
-      PGPASSWORD: ${ODOO_BANCO_SENHA:?rode odoo/instalar.sh}
+      PGPASSWORD: ${ODOO_DB_PASSWORD:?run odoo/install.sh}
     ports:
-      - "127.0.0.1:8069:8069" # só este computador acessa
+      - "127.0.0.1:8069:8069" # only this computer has access
     volumes:
       - arquivos:/var/lib/odoo
       - ./addons:/mnt/extra-addons:ro
     restart: unless-stopped
 
+# The volumes keep their first names (database and files), because a new name would start an empty Odoo.
 volumes:
   banco:
   arquivos:

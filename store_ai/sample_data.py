@@ -11,7 +11,7 @@ from .database import connect, prepare
 from .config import ROOT
 
 START, END = "2023-12-01", "2026-11-30"
-CATEGORIES = {"Calçados": 260.0, "Roupas": 140.0, "Acessórios": 75.0}
+CATEGORIES = {"Footwear": 260.0, "Clothing": 140.0, "Accessories": 75.0}
 FIRST_NAMES = "Ana Bruno Carla Daniel Elisa Fábio Gabriela Hugo Inês João Karina Lucas Marta Nuno Olívia Paulo Rita Sérgio Teresa Vítor".split()
 LAST_NAMES = "Almeida Barbosa Cardoso Dias Esteves Ferreira Gomes Lopes Martins Nogueira Oliveira Pereira Ramos Santos Teixeira".split()
 
@@ -37,74 +37,74 @@ def fake_nif(rng: np.random.Generator) -> str:
 
 def generate(seed: int = 42, n_customers: int = 3000) -> tuple[pd.DataFrame, pd.DataFrame]:
     rng = np.random.default_rng(seed)
-    dias = pd.date_range(START, END)
+    days = pd.date_range(START, END)
 
     # Half of the base already existed; the rest joins over the period.
-    start_day = np.where(rng.random(n_customers) < 0.5, 0, rng.integers(0, len(dias), n_customers))
+    start_day = np.where(rng.random(n_customers) < 0.5, 0, rng.integers(0, len(days), n_customers))
     pace = rng.gamma(2.0, 0.009, n_customers)
     country = rng.choice(["BR", "PT"], n_customers, p=[0.7, 0.3])
     preference = rng.dirichlet([1.2, 1.6, 1.0], n_customers)
-    clientes = pd.DataFrame({
-        "cliente_id": np.arange(1, n_customers + 1),
-        "nome": [f"{rng.choice(FIRST_NAMES)} {rng.choice(LAST_NAMES)}" for _ in range(n_customers)],
-        "pais": country,
-        "documento": [fake_cpf(rng) if p == "BR" else fake_nif(rng) for p in country],
+    customers = pd.DataFrame({
+        "customer_id": np.arange(1, n_customers + 1),
+        "name": [f"{rng.choice(FIRST_NAMES)} {rng.choice(LAST_NAMES)}" for _ in range(n_customers)],
+        "country": country,
+        "document": [fake_cpf(rng) if p == "BR" else fake_nif(rng) for p in country],
         "email": [f"cliente{i}@example.com" for i in range(1, n_customers + 1)],
-        "telefone": [f"(11) 90000-{i:04d}" if p == "BR" else f"+351 910 00{i // 1000} {i % 1000:03d}"
+        "phone": [f"(11) 90000-{i:04d}" if p == "BR" else f"+351 910 00{i // 1000} {i % 1000:03d}"
                      for i, p in enumerate(country, 1)],
-        "cadastro": dias[start_day].strftime("%Y-%m-%d"),
+        "registered_on": days[start_day].strftime("%Y-%m-%d"),
     })
 
-    week = np.array([0.90, 0.88, 0.92, 1.00, 1.20, 1.25, 0.85])[dias.day_of_week]
-    year = 1 + 0.18 * np.sin(2 * np.pi * (dias.day_of_year.to_numpy() - 260) / 365.25)
-    event = np.ones(len(dias))
+    week = np.array([0.90, 0.88, 0.92, 1.00, 1.20, 1.25, 0.85])[days.day_of_week]
+    year = 1 + 0.18 * np.sin(2 * np.pi * (days.day_of_year.to_numpy() - 260) / 365.25)
+    event = np.ones(len(days))
     for a in (2023, 2024, 2025, 2026):
-        christmas = (dias >= f"{a}-12-05") & (dias <= f"{a}-12-23")
+        christmas = (days >= f"{a}-12-05") & (days <= f"{a}-12-23")
         black_friday = pd.Timestamp(a, 11, 1) + pd.offsets.WeekOfMonth(week=3, weekday=4)
-        promo = (dias >= black_friday - pd.Timedelta(days=1)) & (dias <= black_friday + pd.Timedelta(days=3))
+        promo = (days >= black_friday - pd.Timedelta(days=1)) & (days <= black_friday + pd.Timedelta(days=3))
         event[christmas] = 1.5
         event[promo] = 2.2
-    intensity = week * year * event * rng.lognormal(0, 0.10, len(dias))
+    intensity = week * year * event * rng.lognormal(0, 0.10, len(days))
 
     active = np.ones(n_customers, dtype=bool)
     annoyance = np.zeros(n_customers)
     category_names = np.array(list(CATEGORIES))
     rows = []
-    for t in range(len(dias)):
+    for t in range(len(days)):
         present = active & (start_day <= t)
         buyers = np.flatnonzero(present & (rng.random(n_customers) < pace * intensity[t]))
         for i in buyers:
             k = rng.choice(3, p=preference[i])
-            atraso = int(rng.integers(2, 15)) if rng.random() < 0.14 else 0
-            complained = rng.random() < (0.45 if atraso else 0.05)
-            annoyance[i] += 0.8 * bool(atraso) + 1.0 * complained
-            valor = CATEGORIES[category_names[k]] * rng.lognormal(0, 0.35)
-            rows.append((i + 1, t, category_names[k], round(float(valor), 2), atraso, int(complained)))
+            delay = int(rng.integers(2, 15)) if rng.random() < 0.14 else 0
+            complained = rng.random() < (0.45 if delay else 0.05)
+            annoyance[i] += 0.8 * bool(delay) + 1.0 * complained
+            amount = CATEGORIES[category_names[k]] * rng.lognormal(0, 0.35)
+            rows.append((i + 1, t, category_names[k], round(float(amount), 2), delay, int(complained)))
         # Churn is more likely after delays and complaints.
         active &= ~((start_day <= t) & (rng.random(n_customers) < 0.0006 * np.exp(np.minimum(annoyance, 4))))
         annoyance *= 0.992
 
-    pedidos = pd.DataFrame(rows, columns=["cliente_id", "t", "categoria", "valor", "atraso_dias", "reclamou"])
-    pedidos.insert(0, "pedido_id", np.arange(100001, 100001 + len(pedidos)))
-    data = dias[pedidos.pop("t")]
-    due = data + pd.Timedelta(days=7)
-    delivery = due + pd.to_timedelta(pedidos["atraso_dias"], unit="D")
-    pedidos["data"] = data.strftime("%Y-%m-%d")
-    pedidos["entrega_prevista"] = due.strftime("%Y-%m-%d")
-    pedidos["status"] = np.where(delivery <= pd.Timestamp(END), "entregue", "em transporte")
-    pedidos.loc[data == pd.Timestamp(END), "status"] = "aguardando envio"
-    return clientes, pedidos
+    orders = pd.DataFrame(rows, columns=["customer_id", "t", "category", "amount", "delay_days", "complained"])
+    orders.insert(0, "order_id", np.arange(100001, 100001 + len(orders)))
+    order_date = days[orders.pop("t")]
+    due = order_date + pd.Timedelta(days=7)
+    delivery = due + pd.to_timedelta(orders["delay_days"], unit="D")
+    orders["date"] = order_date.strftime("%Y-%m-%d")
+    orders["expected_delivery"] = due.strftime("%Y-%m-%d")
+    orders["status"] = np.where(delivery <= pd.Timestamp(END), "delivered", "in_transit")
+    orders.loc[order_date == pd.Timestamp(END), "status"] = "awaiting_shipment"
+    return customers, orders
 
 
 def main() -> None:
-    path = ROOT / "dados" / "loja.db"
-    clientes, pedidos = generate()
+    path = ROOT / "dados" / "store.db"
+    customers, orders = generate()
     prepare(path)
     with connect(path) as con:
-        clientes.to_sql("clientes", con, if_exists="replace", index=False)
-        pedidos.to_sql("pedidos", con, if_exists="replace", index=False)
-        con.execute("CREATE UNIQUE INDEX idx_pedido ON pedidos (pedido_id)")
-    print(f"{len(clientes)} customers and {len(pedidos)} orders saved to {path}")
+        customers.to_sql("customers", con, if_exists="replace", index=False)
+        orders.to_sql("orders", con, if_exists="replace", index=False)
+        con.execute("CREATE UNIQUE INDEX idx_pedido ON orders (order_id)")
+    print(f"{len(customers)} customers and {len(orders)} orders saved to {path}")
 
 
 if __name__ == "__main__":

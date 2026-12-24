@@ -46,7 +46,7 @@
           "conditions": [
             {
               "id": "c1",
-              "leftValue": "={{ !!$json.body.codigo }}",
+              "leftValue": "={{ !!$json.body.code }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -75,7 +75,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ email: $json.body.email, codigo: String($json.body.codigo) }) }}",
+        "jsonBody": "={{ JSON.stringify({ email: $json.body.email, code: String($json.body.code) }) }}",
         "options": {
           "timeout": 15000
         }
@@ -99,7 +99,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "http://127.0.0.1:8000/login/codigo",
+        "url": "http://127.0.0.1:8000/login/code",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -145,7 +145,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ erro: String($json.error?.status ?? $json.error?.httpCode) === '401' ? 'Código inválido ou vencido.' : 'Não foi possível entrar agora. Confira os dados e tente novamente.' }) }}",
+        "responseBody": "={{ JSON.stringify({ error: String($json.error?.status ?? $json.error?.httpCode) === '401' ? 'Código inválido ou vencido.' : 'Não foi possível entrar agora. Confira os dados e tente novamente.' }) }}",
         "options": {
           "responseCode": "={{ String($json.error?.status ?? $json.error?.httpCode) === '401' ? 401 : 502 }}"
         }

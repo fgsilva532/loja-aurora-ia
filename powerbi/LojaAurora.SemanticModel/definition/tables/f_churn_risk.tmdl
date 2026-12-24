@@ -1,0 +1,55 @@
+table f_churn_risk
+
+	measure 'Active Customers' = COUNTROWS(f_churn_risk)
+		formatString: #,##0
+
+	measure 'High-Risk Customers' = CALCULATE(COUNTROWS(f_churn_risk), f_churn_risk[high_risk] = 1)
+		formatString: #,##0
+
+	measure 'High-Risk Rate' = DIVIDE([High-Risk Customers], [Active Customers])
+		formatString: 0.0%
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column probability
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: probability
+
+	column high_risk
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: high_risk
+
+	column calculated_on
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: calculated_on
+
+	column model_version
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column risk_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: risk_band
+
+	partition f_churn_risk = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\f_churn_risk.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Types = Table.TransformColumnTypes(Headers, {{"customer_id", Int64.Type}, {"probability", type number}, {"high_risk", Int64.Type}, {"calculated_on", type date}, {"model_version", type text}}, "en-US"),
+					Bands = Table.AddColumn(Types, "risk_band", each if [probability] < 0.2 then "0 to 20%" else if [probability] < 0.4 then "20 to 40%" else if [probability] < 0.6 then "40 to 60%" else if [probability] < 0.8 then "60 to 80%" else "80 to 100%", type text)
+				in
+					Bands

@@ -1,12 +1,12 @@
 import os
 
-os.environ.update(SERVICE_API_KEY="chave-de-teste-1234567890", EQUIPE_API_KEY="chave-da-equipe-1234567890",
-                  RELATORIOS_API_KEY="chave-de-relatorios-1234567890", ADMIN_API_KEY="chave-de-admin-1234567890",
-                  CHAVE_INTERNA="chave-interna-1234567890", LLM_MODO="simulado", EMBEDDINGS_MODO="local",
-                  LLM_MODEL="", PROMPT_VERSAO="v2", ONTOLOGIA="desligada", LIMITE_POR_MINUTO="60", LLM_BASE_URL="", LLM_API_KEY="",
+os.environ.update(SERVICE_API_KEY="chave-de-teste-1234567890", TEAM_API_KEY="chave-da-equipe-1234567890",
+                  REPORTS_API_KEY="chave-de-relatorios-1234567890", ADMIN_API_KEY="chave-de-admin-1234567890",
+                  INTERNAL_KEY="chave-interna-1234567890", LLM_MODE="simulated", EMBEDDINGS_MODE="local",
+                  LLM_MODEL="", PROMPT_VERSION="v2", ONTOLOGY="off", REQUESTS_PER_MINUTE="60", LLM_BASE_URL="", LLM_API_KEY="",
                   EMBEDDINGS_MODEL="", EMBEDDINGS_BASE_URL="", EMBEDDINGS_API_KEY="", OPENAI_API_KEY="",
-                  N8N_WEBHOOK_URL="", N8N_AVISOS_URL="", WEBHOOK_KEY="",
-                  PEDIDOS_ORIGEM="banco", ODOO_API_KEY="")
+                  N8N_WEBHOOK_URL="", N8N_NOTIFICATIONS_URL="", WEBHOOK_KEY="",
+                  ORDERS_SOURCE="database", ODOO_API_KEY="")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -33,9 +33,9 @@ def fixed_score(tmp_path, monkeypatch):
 
 @pytest.fixture
 def customer(tables, tmp_path, monkeypatch):
-    monkeypatch.setattr(get_settings(), "banco", tmp_path / "loja.db")
-    with connect(tmp_path / "loja.db") as con:
-        for name, table in zip(("clientes", "pedidos"), tables):
+    monkeypatch.setattr(get_settings(), "database_path", tmp_path / "store.db")
+    with connect(tmp_path / "store.db") as con:
+        for name, table in zip(("customers", "orders"), tables):
             table.to_sql(name, con, index=False)
     access_log.calls.clear()
     with TestClient(api.app, headers=HEADERS) as c:
@@ -63,9 +63,9 @@ def log_in(customer, monkeypatch):
     codes = {}
     monkeypatch.setattr(login, "send_code", codes.__setitem__)
 
-    def _login(cliente_id: int) -> dict[str, str]:
-        email = f"cliente{cliente_id}@example.com"
-        assert customer.post("/login/codigo", json={"email": email}).status_code == 202
-        r = customer.post("/login", json={"email": email, "codigo": codes[cliente_id]})
-        return {"X-Cliente-Passe": r.json()["passe"]}
+    def _login(customer_id: int) -> dict[str, str]:
+        email = f"cliente{customer_id}@example.com"
+        assert customer.post("/login/code", json={"email": email}).status_code == 202
+        r = customer.post("/login", json={"email": email, "code": codes[customer_id]})
+        return {"X-Customer-Pass": r.json()["customer_pass"]}
     return _login

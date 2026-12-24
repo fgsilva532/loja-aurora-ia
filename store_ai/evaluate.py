@@ -31,20 +31,20 @@ def evaluate_support(group: str) -> dict:
         ids = [t.id for t in get_searcher().search_for(c["mensagem"])]
         top1_hits += ids[0] == c["fonte"]
         top3_hits += c["fonte"] in ids
-        r = answer(c["mensagem"], cliente_id=1)[0]
-        answers.append({"mensagem": c["mensagem"], "resposta": r.resposta, "fontes": r.fontes})
-        hit = r.respondida and c["fonte"] in r.fontes
+        r = answer(c["mensagem"], customer_id=1)[0]
+        answers.append({"mensagem": c["mensagem"], "resposta": r.answer, "fontes": r.sources})
+        hit = r.answered and c["fonte"] in r.sources
         correct_answers += hit
         if not hit:
             failures.append({"mensagem": c["mensagem"], "esperada": c["fonte"],
-                           "obtida": r.fontes or "encaminhou para a equipe"})
+                           "obtida": r.sources or "encaminhou para a equipe"})
     refusals = 0
     for c in without:
-        r = answer(c["mensagem"], cliente_id=1)[0]
-        answers.append({"mensagem": c["mensagem"], "resposta": r.resposta, "fontes": r.fontes})
-        refusals += not r.respondida
-        if r.respondida:
-            failures.append({"mensagem": c["mensagem"], "esperada": "encaminhar", "obtida": r.fontes})
+        r = answer(c["mensagem"], customer_id=1)[0]
+        answers.append({"mensagem": c["mensagem"], "resposta": r.answer, "fontes": r.sources})
+        refusals += not r.answered
+        if r.answered:
+            failures.append({"mensagem": c["mensagem"], "esperada": "encaminhar", "obtida": r.sources})
     return {"perguntas": len(answerable), "fonte_certa_em_1o": top1_hits, "fonte_certa_entre_3": top3_hits,
             "respostas_com_fonte_certa": correct_answers, "devem_encaminhar": len(without),
             "encaminhadas": refusals, "falhas": failures, "respostas": answers}
@@ -86,7 +86,7 @@ def main() -> None:
     cfg = get_settings()
     get_searcher()
     start = time.perf_counter()
-    result = {"llm": cfg.llm_id, "embeddings": cfg.embeddings_id, "prompt": cfg.prompt_versao,
+    result = {"llm": cfg.llm_id, "embeddings": cfg.embeddings_id, "prompt": cfg.prompt_version,
                  "dev": evaluate_support("dev"), "teste": evaluate_support("teste"),
                  "teste_novo": evaluate_support("teste_novo")}
     questions = sum(result[g][k] for g in ("dev", "teste", "teste_novo") for k in ("perguntas", "devem_encaminhar"))
@@ -95,7 +95,7 @@ def main() -> None:
     texto = json.dumps(result, ensure_ascii=False, indent=2)
     (FOLDER / "resultado_atendimento.json").write_text(texto, encoding="utf-8")
     print(texto)
-    name = re.sub(r"[^\w.-]+", "-", f"{cfg.llm_id}__{cfg.embeddings_id}__{cfg.prompt_versao}")
+    name = re.sub(r"[^\w.-]+", "-", f"{cfg.llm_id}__{cfg.embeddings_id}__{cfg.prompt_version}")
     (FOLDER / "modelos").mkdir(exist_ok=True)
     (FOLDER / "modelos" / f"{name}.json").write_text(
         json.dumps(result | {"segundos_por_pergunta": seconds}, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -19,72 +19,72 @@ def _iso(moment: datetime) -> str:
     return moment.isoformat(timespec="seconds")
 
 
-def fingerprint(tipo: str, valor: str) -> str:
+def fingerprint(kind: str, value: str) -> str:
     """The kind separates the uses of the key: the fingerprint of a code does not work as that of a pass."""
-    key = get_settings().chave_interna.get_secret_value().encode()
-    return hmac.new(key, f"{tipo}|{valor}".encode(), hashlib.sha256).hexdigest()
+    key = get_settings().internal_key.get_secret_value().encode()
+    return hmac.new(key, f"{kind}|{value}".encode(), hashlib.sha256).hexdigest()
 
 
-def send_code(cliente_id: int, codigo: str) -> None:
+def send_code(customer_id: int, code: str) -> None:
     """Demo: shows the code in the API window. In a real store, replace it with an email."""
-    print(f"\n>>> Código de acesso do cliente {cliente_id}: {codigo} (no lugar do e-mail)\n", flush=True)
+    print(f"\n>>> Código de acesso do cliente {customer_id}: {code} (no lugar do e-mail)\n", flush=True)
 
 
 def _find_customer(con, email: str) -> int | None:
-    row = con.execute("SELECT cliente_id FROM clientes WHERE lower(email) = ?", (email.strip().lower(),)).fetchone()
-    return row["cliente_id"] if row else None
+    row = con.execute("SELECT customer_id FROM customers WHERE lower(email) = ?", (email.strip().lower(),)).fetchone()
+    return row["customer_id"] if row else None
 
 
-def request_code(banco: Path, email: str) -> None:
+def request_code(db: Path, email: str) -> None:
     """Does not reveal whether the email exists or whether the hourly limit was reached."""
     now = datetime.now(UTC)
-    with connect(banco) as con:
-        cliente_id = _find_customer(con, email)
-        if cliente_id is None:
+    with connect(db) as con:
+        customer_id = _find_customer(con, email)
+        if customer_id is None:
             return
-        recent = con.execute("SELECT count(*) FROM login_codigos WHERE cliente_id = ? AND criado_em > ?",
-                               (cliente_id, _iso(now - timedelta(hours=1)))).fetchone()[0]
+        recent = con.execute("SELECT count(*) FROM login_codes WHERE customer_id = ? AND created_at > ?",
+                               (customer_id, _iso(now - timedelta(hours=1)))).fetchone()[0]
         if recent >= CODES_PER_HOUR:
             return
-        codigo = f"{secrets.randbelow(10**6):06d}"
+        code = f"{secrets.randbelow(10**6):06d}"
         # Only the newest code is valid.
-        con.execute("UPDATE login_codigos SET usado = 1 WHERE cliente_id = ?", (cliente_id,))
-        con.execute("INSERT INTO login_codigos (cliente_id, codigo_hash, criado_em, expira_em) VALUES (?,?,?,?)",
-                    (cliente_id, fingerprint("codigo", f"{cliente_id}|{codigo}"), _iso(now),
+        con.execute("UPDATE login_codes SET used = 1 WHERE customer_id = ?", (customer_id,))
+        con.execute("INSERT INTO login_codes (customer_id, code_hash, created_at, expires_at) VALUES (?,?,?,?)",
+                    (customer_id, fingerprint("code", f"{customer_id}|{code}"), _iso(now),
                      _iso(now + CODE_LIFETIME)))
-    send_code(cliente_id, codigo)
+    send_code(customer_id, code)
 
 
-def log_in(banco: Path, email: str, codigo: str) -> str | None:
+def log_in(db: Path, email: str, code: str) -> str | None:
     """Exchanges the code for a temporary pass. Returns None on any failure, without saying which."""
     now = datetime.now(UTC)
-    with connect(banco) as con:
-        cliente_id = _find_customer(con, email)
-        if cliente_id is None:
+    with connect(db) as con:
+        customer_id = _find_customer(con, email)
+        if customer_id is None:
             return None
         # Counts the attempt before checking, so simultaneous requests gain no extra attempts.
         row = con.execute(
-            "UPDATE login_codigos SET tentativas = tentativas + 1"
-            " WHERE cliente_id = ? AND usado = 0 AND expira_em > ? AND tentativas < ? RETURNING id, codigo_hash",
-            (cliente_id, _iso(now), MAX_ATTEMPTS)).fetchone()
-        if not row or not hmac.compare_digest(row["codigo_hash"], fingerprint("codigo", f"{cliente_id}|{codigo}")):
+            "UPDATE login_codes SET attempts = attempts + 1"
+            " WHERE customer_id = ? AND used = 0 AND expires_at > ? AND attempts < ? RETURNING id, code_hash",
+            (customer_id, _iso(now), MAX_ATTEMPTS)).fetchone()
+        if not row or not hmac.compare_digest(row["code_hash"], fingerprint("code", f"{customer_id}|{code}")):
             return None
-        con.execute("UPDATE login_codigos SET usado = 1 WHERE id = ?", (row["id"],))
-        passe = secrets.token_urlsafe(32)
+        con.execute("UPDATE login_codes SET used = 1 WHERE id = ?", (row["id"],))
+        customer_pass = secrets.token_urlsafe(32)
         con.execute("INSERT INTO login_passes VALUES (?,?,?)",
-                    (fingerprint("passe", passe), cliente_id, _iso(now + PASS_LIFETIME)))
-    return passe
+                    (fingerprint("customer_pass", customer_pass), customer_id, _iso(now + PASS_LIFETIME)))
+    return customer_pass
 
 
-def log_out(banco: Path, passe: str) -> None:
-    with connect(banco) as con:
-        con.execute("DELETE FROM login_passes WHERE passe_hash = ?", (fingerprint("passe", passe),))
+def log_out(db: Path, customer_pass: str) -> None:
+    with connect(db) as con:
+        con.execute("DELETE FROM login_passes WHERE pass_hash = ?", (fingerprint("customer_pass", customer_pass),))
 
 
-def customer_from_pass(banco: Path, passe: str | None) -> int | None:
-    if not passe:
+def customer_from_pass(db: Path, customer_pass: str | None) -> int | None:
+    if not customer_pass:
         return None
-    with connect(banco) as con:
-        row = con.execute("SELECT cliente_id FROM login_passes WHERE passe_hash = ? AND expira_em > ?",
-                            (fingerprint("passe", passe), _iso(datetime.now(UTC)))).fetchone()
-    return row["cliente_id"] if row else None
+    with connect(db) as con:
+        row = con.execute("SELECT customer_id FROM login_passes WHERE pass_hash = ? AND expires_at > ?",
+                            (fingerprint("customer_pass", customer_pass), _iso(datetime.now(UTC)))).fetchone()
+    return row["customer_id"] if row else None

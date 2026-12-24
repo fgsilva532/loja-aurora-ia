@@ -142,7 +142,7 @@ function pedirAvaliacao(evento) {
   const linha = criar("div", null, "linha suave");
   const votar = util => async () => {
     for (const b of linha.querySelectorAll("button")) b.disabled = true;
-    try { await api("avaliacao", { evento_id: evento, util }); linha.replaceChildren(criar("span", "Obrigado pela avaliação.")); }
+    try { await api("feedback", { event_id: evento, helpful: util }); linha.replaceChildren(criar("span", "Obrigado pela avaliação.")); }
     catch { linha.replaceChildren(criar("span", "Não consegui registrar a avaliação.")); }
   };
   linha.append(criar("span", "Ajudou?"), botao("Sim", votar(true)), botao("Não", votar(false)));
@@ -157,20 +157,20 @@ async function perguntar(texto, repetida) {
   const espera = falar("Procurando a resposta…", "loja");
   const conversaAtual = versao;
   try {
-    const r = await api("mensagem", { evento_id: evento, mensagem: texto });
+    const r = await api("message", { event_id: evento, message: texto });
     if (conversaAtual !== versao) return;
     naoEnviada = null;
     espera.remove();
-    if (r.chamado) {
+    if (r.ticket) {
       if (!entrou) guardarEventos([...eventos, evento]);
-      cartoes.set(r.chamado, { situacao: "aberto:0" });
-      const aviso = criar("p", `Chamado nº ${r.chamado}. ` + (entrou ? "A resposta vai aparecer aqui." : "Para ver a resposta aqui, entre com o seu e-mail."), "suave");
-      falar(r.resposta, "loja", aviso, ...(entrou ? [] : [botao("Entrar", () => abrirEntrada(), "so-visitante")]));
-    } else if (r.precisa_login) {
+      cartoes.set(r.ticket, { situacao: "open:0" });
+      const aviso = criar("p", `Chamado nº ${r.ticket}. ` + (entrou ? "A resposta vai aparecer aqui." : "Para ver a resposta aqui, entre com o seu e-mail."), "suave");
+      falar(r.answer, "loja", aviso, ...(entrou ? [] : [botao("Entrar", () => abrirEntrada(), "so-visitante")]));
+    } else if (r.needs_login) {
       if (entrou) definirEntrada(false);
-      falar(r.resposta, "loja", botao("Entrar", () => abrirEntrada(texto), "so-visitante"));
+      falar(r.answer, "loja", botao("Entrar", () => abrirEntrada(texto), "so-visitante"));
     } else {
-      falar(r.resposta, "loja", criar("p", "Fonte · " + r.fontes.join("; "), "suave"), pedirAvaliacao(evento));
+      falar(r.answer, "loja", criar("p", "Fonte · " + r.sources.join("; "), "suave"), pedirAvaliacao(evento));
     }
   } catch (e) {
     if (conversaAtual !== versao) return;
@@ -208,7 +208,7 @@ function formularioReabrir(c) {
     enviar.disabled = true;
     const conversaAtual = versao;
     try {
-      const atualizado = await api(`chamados/${c.id}/reabrir`, { comentario: texto.value });
+      const atualizado = await api(`tickets/${c.id}/reopen`, { comment: texto.value });
       if (conversaAtual === versao) mostrarChamado(atualizado);
     } catch (falha) {
       enviar.disabled = false; erroEm(erro, falha.message);
@@ -227,23 +227,23 @@ function botaoReabrir(c) {
 }
 
 function mostrarChamado(c) {
-  const situacao = `${c.status}:${c.historico.length}:${c.resposta_editada_em ?? ""}`, antes = cartoes.get(c.id);
+  const situacao = `${c.status}:${c.history.length}:${c.answer_edited_at ?? ""}`, antes = cartoes.get(c.id);
   if (antes?.situacao === situacao) return;
-  const titulo = `Chamado nº ${c.id} · ` + (c.status !== "aberto" ? c.resposta_editada_em ? "resposta atualizada pela equipe" : "respondido pela equipe"
-    : (c.historico.length ? "reaberto, " : "") + "aguardando a equipe");
+  const titulo = `Chamado nº ${c.id} · ` + (c.status !== "open" ? c.answer_edited_at ? "resposta atualizada pela equipe" : "respondido pela equipe"
+    : (c.history.length ? "reaberto, " : "") + "aguardando a equipe");
   // Se o cliente está escrevendo para reabrir, só o texto da resposta muda, para não apagar o que já escreveu.
-  if (c.status !== "aberto" && antes?.el?.querySelector("textarea")) {
+  if (c.status !== "open" && antes?.el?.querySelector("textarea")) {
     antes.el.querySelector("p").textContent = titulo;
-    antes.el.querySelector(".balao").textContent = c.resposta_equipe;
+    antes.el.querySelector(".balao").textContent = c.team_answer;
     antes.situacao = situacao;
     return;
   }
   antes?.el?.remove();
-  const el = criar("div", null, "fala equipe"), aberto = c.status === "aberto";
+  const el = criar("div", null, "fala equipe"), aberto = c.status === "open";
   el.append(criar("p", titulo, "suave"));
-  if (c.pergunta) el.append(criar("p", "Sua pergunta: " + c.pergunta, "suave"));
-  for (const f of c.historico) el.append(criar("p", `${f.autor === "equipe" ? "Resposta anterior" : "Você"}: ${f.texto}`, "suave"));
-  if (!aberto) el.append(criar("div", c.resposta_equipe, "balao"), botaoReabrir(c));
+  if (c.question) el.append(criar("p", "Sua pergunta: " + c.question, "suave"));
+  for (const f of c.history) el.append(criar("p", `${f.author === "team" ? "Resposta anterior" : "Você"}: ${f.text}`, "suave"));
+  if (!aberto) el.append(criar("div", c.team_answer, "balao"), botaoReabrir(c));
   cartoes.set(c.id, { situacao, el });
   mostrar(el);
 }
@@ -251,20 +251,20 @@ function mostrarChamado(c) {
 // Mudança no status de um pedido que o cliente consultou
 
 function mostrarMudanca(p) {
-  if (avisados.get(p.pedido_id) === p.mudou_em) return;
-  avisados.set(p.pedido_id, p.mudou_em);
+  if (avisados.get(p.order_id) === p.changed_at) return;
+  avisados.set(p.order_id, p.changed_at);
   const f = criar("div", null, "fala equipe");
-  f.append(criar("p", `Pedido ${p.pedido_id} · status atualizado`, "suave"), criar("div", p.aviso, "balao"));
+  f.append(criar("p", `Pedido ${p.order_id} · status atualizado`, "suave"), criar("div", p.notice, "balao"));
   mostrar(f);
 }
 
 async function atualizar() {
   const conversaAtual = versao;
-  const dados = await api("estado");
+  const dados = await api("state");
   if (conversaAtual !== versao) return;
-  if (entrou !== dados.entrou) definirEntrada(dados.entrou);
-  dados.chamados.forEach(mostrarChamado);
-  dados.pedidos.forEach(mostrarMudanca);
+  if (entrou !== dados.logged_in) definirEntrada(dados.logged_in);
+  dados.tickets.forEach(mostrarChamado);
+  dados.orders.forEach(mostrarMudanca);
 }
 setInterval(() => { if (entrou && !document.hidden) atualizar().catch(() => {}); }, INTERVALO);
 document.addEventListener("visibilitychange", () => { if (entrou && !document.hidden) atualizar().catch(() => {}); });
@@ -295,9 +295,9 @@ function aoEnviar(form, acao) {
     b.disabled = false;
   });
 }
-aoEnviar($("form-email"), async () => { await api("codigo", { email: $("email").value }); etapa(true); });
+aoEnviar($("form-email"), async () => { await api("code", { email: $("email").value }); etapa(true); });
 aoEnviar($("form-codigo"), async () => {
-  await api("entrar", { email: $("email").value, codigo: $("codigo").value, eventos });
+  await api("login", { email: $("email").value, code: $("codigo").value, events: eventos });
   guardarEventos([]);
   const pergunta = refazer;
   $("entrada").close();
@@ -312,7 +312,7 @@ $("outro-email").addEventListener("click", () => etapa(false));
 for (const b of document.querySelectorAll(".fechar")) b.addEventListener("click", () => $("entrada").close());
 
 $("sair").addEventListener("click", async () => {
-  try { await api("sair", {}); } catch (e) { return void falar("Não consegui sair. " + e.message, "loja"); }
+  try { await api("logout", {}); } catch (e) { return void falar("Não consegui sair. " + e.message, "loja"); }
   // Limpa a tela, para que a próxima pessoa neste computador não veja nada.
   versao++; entrou = false; refazer = naoEnviada = null;
   cartoes.clear(); avisados.clear(); guardarEventos([]);

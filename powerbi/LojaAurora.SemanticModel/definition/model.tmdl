@@ -1,14 +1,14 @@
 model Model
-	culture: pt-BR
+	culture: en-US
 	defaultPowerBIDataSourceVersion: powerBI_V3
-	sourceQueryCulture: pt-BR
+	sourceQueryCulture: en-US
 
 	annotation __PBI_TimeIntelligenceEnabled = 0
 
-ref table d_calendario
-ref table d_categoria
-ref table d_cliente
-ref table f_pedidos
-ref table f_previsao_categoria
-ref table f_previsao_total
-ref table f_risco_cliente
+ref table d_calendar
+ref table d_categories
+ref table d_customers
+ref table f_orders
+ref table f_category_forecasts
+ref table f_total_forecasts
+ref table f_churn_risk

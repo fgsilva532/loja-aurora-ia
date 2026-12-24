@@ -1,9 +1,9 @@
 {
     "name": "Loja Aurora",
-    "version": "20.0.1.0.0",
-    "summary": "Status do pedido e consulta só para leitura, usada pelo assistente de IA",
-    "author": "Loja Aurora (demonstração)",
+    "version": "20.0.2.0.0",
+    "summary": "Order delivery status and the read-only query used by the AI assistant",
+    "author": "Loja Aurora (demo)",
     "license": "LGPL-3",
     "depends": ["sale_management"],
-    "data": ["security/grupos.xml", "security/ir.access.csv", "views/pedidos.xml"],
+    "data": ["security/groups.xml", "security/ir.access.csv", "views/sale_order.xml"],
 }

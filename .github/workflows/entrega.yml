@@ -38,10 +38,31 @@ jobs:
             --label "org.opencontainers.image.revision=$GITHUB_SHA" .
       - name: Avaliar as respostas
         run: |
-          docker run --rm -i -e SERVICE_API_KEY=so-para-avaliar-1234 -e CHAVE_INTERNA=interna-para-avaliar-1234 \
-            -e ONTOLOGIA=ligada loja-aurora-ia:teste python - < entrega/qualidade.py
-      - name: Criar um ambiente de teste e fazer uma pergunta ao chat
-        run: python3 entrega/entregar.py testar loja-aurora-ia:teste
+          docker run --rm -i -e SERVICE_API_KEY=so-para-avaliar-1234 -e INTERNAL_KEY=interna-para-avaliar-1234 \
+            -e ONTOLOGY=on loja-aurora-ia:teste python - < entrega/qualidade.py
+      # Em um pull request, o ambiente de teste nasce com a versão que está em produção, como no computador.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.base_ref }}
+          path: versao-atual
+          persist-credentials: false
+      - name: Instalar a versão da produção
+        if: github.event_name == 'pull_request'
+        run: |
+          docker pull -q "$IMAGEM:producao"
+          python3 versao-atual/entrega/entregar.py testar "$IMAGEM:producao"
+        env:
+          LOJA_PASTA: ${{ runner.temp }}/loja-aurora
+      - name: Trocar pela versão nova e fazer uma pergunta ao chat
+        run: |
+          python3 entrega/entregar.py testar loja-aurora-ia:teste
+          docker logs --tail 20 loja-aurora-homologacao-api
+        env:
+          LOJA_PASTA: ${{ runner.temp }}/loja-aurora
+      - name: Voltar para a versão da produção
+        if: github.event_name == 'pull_request'
+        run: python3 entrega/entregar.py testar "$IMAGEM:producao"
         env:
           LOJA_PASTA: ${{ runner.temp }}/loja-aurora
       - name: Guardar a imagem para publicar

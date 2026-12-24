@@ -38,15 +38,15 @@ No final aparece uma tabela com todos os modelos já avaliados. Escolha pelo gru
 
 | Modelo | Linhas do `.env` | Custo |
 |---|---|---|
-| Ollama (atual) | `LLM_MODO=ollama`, `LLM_MODEL=gemma4:e2b`, `LLM_TEMPO_LIMITE=120`, `EMBEDDINGS_MODO=ollama`, `EMBEDDINGS_MODEL=qwen3-embedding:0.6b` | Grátis |
-| Simulado | `LLM_MODO=simulado` | Grátis |
-| OpenAI | `LLM_MODO=openai`, `LLM_MODEL=` o modelo escolhido, `OPENAI_API_KEY=` a sua chave | Pago por uso, inclusive na avaliação |
+| Ollama (atual) | `LLM_MODE=ollama`, `LLM_MODEL=gemma4:e2b`, `LLM_TIMEOUT=120`, `EMBEDDINGS_MODE=ollama`, `EMBEDDINGS_MODEL=qwen3-embedding:0.6b` | Grátis |
+| Simulado | `LLM_MODE=simulated` | Grátis |
+| OpenAI | `LLM_MODE=openai`, `LLM_MODEL=` o modelo escolhido, `OPENAI_API_KEY=` a sua chave | Pago por uso, inclusive na avaliação |
 
 A OpenAI foi testada em 23/12/2026 com o `gpt-6-luna`: quase 6 vezes mais rápida e com acertos muito próximos aos do Ollama. Veja [avaliacao/COMPARACAO.md](avaliacao/COMPARACAO.md). As mensagens vão para ela já mascaradas.
 
 ## Trocar os embeddings
 
-Os embeddings são o modelo que encontra o documento certo. O ativo é o `qwen3-embedding:0.6b`. Para voltar à busca simples, use `EMBEDDINGS_MODO=local` e deixe `EMBEDDINGS_MODEL=` vazio. Para usar outro, mude as duas linhas, recalibre e só depois reinicie:
+Os embeddings são o modelo que encontra o documento certo. O ativo é o `qwen3-embedding:0.6b`. Para voltar à busca simples, use `EMBEDDINGS_MODE=local` e deixe `EMBEDDINGS_MODEL=` vazio. Para usar outro, mude as duas linhas, recalibre e só depois reinicie:
 
 ```powershell
 wsl -d Ubuntu-24.04 --cd /mnt/c/loja-ia -- bash -lc "~/venvs/loja-ia/bin/python -m store_ai.calibrate"

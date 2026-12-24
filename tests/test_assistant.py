@@ -11,14 +11,14 @@ from store_ai.masking import unmask, mask
 
 def test_mask_and_restore():
     original = "Sou a Ana Lopes, CPF 123.456.789-00, ana@example.com, tel (11) 90000-1234"
-    texto, mapping = mask(original)
-    assert not any(x in texto for x in ("Ana", "123.456", "@", "90000"))
-    assert unmask(texto, mapping) == original
+    text, mapping = mask(original)
+    assert not any(x in text for x in ("Ana", "123.456", "@", "90000"))
+    assert unmask(text, mapping) == original
 
 
 def test_typed_placeholder_is_not_restored():
-    texto, mapping = mask("[CPF_1] e meu CPF 123.456.789-00")
-    assert texto.startswith("(CPF_1)") and len(mapping) == 1
+    text, mapping = mask("[CPF_1] e meu CPF 123.456.789-00")
+    assert text.startswith("(CPF_1)") and len(mapping) == 1
 
 
 def test_message_cannot_close_the_markup():
@@ -31,68 +31,68 @@ def fake_openai(output: dict, received: list):
     def server(req: httpx.Request) -> httpx.Response:
         received.append((req.url.path, json.loads(req.content)))
         return httpx.Response(200, json={
-            "id": "resp_1", "object": "response", "created_at": 0, "model": "teste", "status": "completed",
+            "id": "resp_1", "object": "response", "created_at": 0, "model": "test", "status": "completed",
             "error": None, "incomplete_details": None, "instructions": None, "metadata": {}, "tools": [],
             "tool_choice": "auto", "parallel_tool_calls": True, "temperature": 1, "top_p": 1,
             "output": [{"id": "msg_1", "type": "message", "role": "assistant", "status": "completed",
                         "content": [{"type": "output_text", "text": json.dumps(output), "annotations": []}]}],
             "usage": {"input_tokens": 90, "output_tokens": 10, "total_tokens": 100,
                       "input_tokens_details": {"cached_tokens": 0}, "output_tokens_details": {"reasoning_tokens": 0}}})
-    return ChatOpenAI(model="teste", api_key="x", use_responses_api=True, store=False,
+    return ChatOpenAI(model="test", api_key="x", use_responses_api=True, store=False,
                       http_client=httpx.Client(transport=httpx.MockTransport(server)))
 
 
-@pytest.mark.parametrize(("fontes", "accepted"), [
+@pytest.mark.parametrize(("sources", "accepted"), [
     (["pagamentos#formas-de-pagamento"], True), (["inventada#fonte"], False), ([], False)])
-def test_openai_integration_and_source_check(monkeypatch, fontes, accepted):
+def test_openai_integration_and_source_check(monkeypatch, sources, accepted):
     received = []
-    llm = fake_openai({"resposta": "Sim, aceitamos Pix.", "fontes": fontes, "respondida": True}, received)
+    llm = fake_openai({"resposta": "Sim, aceitamos Pix.", "fontes": sources, "respondida": True}, received)
     monkeypatch.setattr(models, "get_llm", lambda: llm)
     r, _ = assistant.answer("Sou a Ana Lopes, CPF 123.456.789-00. Vocês aceitam Pix?", 1)
     path, body = received[0]
     assert path.endswith("/responses") and body["store"] is False
     assert body["text"]["format"]["type"] == "json_schema"
     assert "123.456" not in json.dumps(body) and "Ana" not in json.dumps(body, ensure_ascii=False)
-    assert r.respondida is accepted and r.precisa_humano is not accepted and r.tokens == 100
+    assert r.answered is accepted and r.needs_human is not accepted and r.tokens == 100
 
 
-@pytest.mark.parametrize(("resposta", "invented"), [
+@pytest.mark.parametrize(("answer", "invented"), [
     ("Você tem 30 dias.", set()), ("Você tem 45 dias.", {45}), ("Custa R$ 1.299,90, em 22/12/2026.", set()),
     ("Olá, [NOME_7]! São 30 dias.", set()), ("1. Abra a conta.\n2. Clique.", set()), ("Seu pedido 100234 tem 30 dias.", set())])
-def test_number_that_is_not_in_the_sources(resposta, invented):
+def test_number_that_is_not_in_the_sources(answer, invented):
     passages = [Passage("a#b", "t", "Prazo de 30 dias. Valor 1299.90 em 2026-12-22.")]
-    assert assistant.invented_numbers(resposta, passages, "Onde está o pedido 100234?") == invented
+    assert assistant.invented_numbers(answer, passages, "Onde está o pedido 100234?") == invented
 
 
 def test_search_examples_do_not_repeat_the_evaluation():
     from store_ai.evaluate import read
     from store_ai.search import load_examples, load_passages
 
-    exemplos = load_examples()
-    assert set(exemplos) <= {t.id for t in load_passages()}
+    examples = load_examples()
+    assert set(examples) <= {t.id for t in load_passages()}
     questions = {c["mensagem"].lower() for name in ("casos.jsonl", "casos_ontologia.jsonl", "casos_busca.jsonl")
                  for c in read(name)}
-    assert not questions & {e.lower() for group in exemplos.values() for e in group}
+    assert not questions & {e.lower() for group in examples.values() for e in group}
 
 
-@pytest.mark.parametrize("chosen, fontes", [
+@pytest.mark.parametrize("chosen, sources", [
     (["pagamentos#formas-de-pagamento", "inventado#x"], ["pagamentos#formas-de-pagamento"]),
     ([], []), (None, [])])
-def test_check_only_chooses_among_candidates(monkeypatch, chosen, fontes):
+def test_check_only_chooses_among_candidates(monkeypatch, chosen, sources):
     cfg = assistant.get_settings()
-    monkeypatch.setattr(cfg, "conferencia", "duvida")
+    monkeypatch.setattr(cfg, "passage_check", "when_unsure")
     monkeypatch.setattr(assistant, "load_min_score", lambda _: 2.0)  # nothing reaches it: always in doubt
 
-    def ask(mensagens, schema):
+    def ask(messages, schema):
         if schema is assistant.Selecao:
             return (None if chosen is None else schema(ids=chosen)), 10
-        assert "inventado" not in mensagens[-1].content
-        return schema(resposta="Sim, aceitamos Pix.", fontes=fontes, respondida=True), 5
+        assert "inventado" not in messages[-1].content
+        return schema(resposta="Sim, aceitamos Pix.", fontes=sources, respondida=True), 5
 
     monkeypatch.setattr(assistant, "ask", ask)
     r, _ = assistant.answer("Vocês aceitam Pix?", None)
-    assert r.fontes == fontes and r.precisa_humano is not bool(fontes)
-    assert r.tokens == (15 if fontes else 10)
+    assert r.sources == sources and r.needs_human is not bool(sources)
+    assert r.tokens == (15 if sources else 10)
 
 
 def test_passage_takes_the_score_of_its_best_example():
@@ -100,5 +100,5 @@ def test_passage_takes_the_score_of_its_best_example():
 
     passages = [Passage("a#1", "Entregas", "O código vai por e-mail."), Passage("b#1", "Couro", "Limpe com pano seco.")]
     before = Searcher(passages).search_for("Cadê meu pacote?", k=2)
-    after = Searcher(passages, exemplos={"a#1": ["Onde está meu pacote?"]}).search_for("Cadê meu pacote?", k=2)
+    after = Searcher(passages, examples={"a#1": ["Onde está meu pacote?"]}).search_for("Cadê meu pacote?", k=2)
     assert after[0].id == "a#1" and after[0].score > max(t.score for t in before) and len(after) == 2
