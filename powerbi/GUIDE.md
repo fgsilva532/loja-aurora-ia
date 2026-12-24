@@ -4,7 +4,7 @@ The names of the menus below are the ones in Power BI in English.
 
 ## Quick way
 
-1. Run `python -m store_ai.setup`, which creates the files in `powerbi/dados`.
+1. Run `python -m store_ai.setup`, which creates the files in `powerbi/data`.
 2. Double-click `powerbi/LojaAurora.pbip` and click **Refresh** on the Home tab.
 3. If the project is not in `C:\loja-ia`, change the path in **Transform data > Edit parameters**.
 
@@ -14,7 +14,7 @@ The rest of this guide shows how to build everything by hand, which is useful fo
 
 ## Building it by hand
 
-1. Run `python -m store_ai.setup`, which creates the files in `powerbi/dados`.
+1. Run `python -m store_ai.setup`, which creates the files in `powerbi/data`.
 2. In Power BI Desktop, open **Transform data** and create the text parameter `DataFolder` with the full path of that folder.
 3. For each block in `queries.m`, create a **Blank Query**, paste the block into the **Advanced Editor** and give the query the name shown. Then click **Close & Apply**.
 4. In **Model view**, check these relationships, all one-to-many and with single-direction filters:

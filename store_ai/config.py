@@ -52,7 +52,7 @@ class Settings(BaseSettings):
     requests_per_minute: int = 60
     retention_days: int = Field(90, ge=1)
     metrics_retention_days: int = Field(365, ge=1)
-    database_path: Path = ROOT / "dados" / "store.db"
+    database_path: Path = ROOT / "data" / "store.db"
 
     @model_validator(mode="after")
     def _check_keys(self) -> "Settings":

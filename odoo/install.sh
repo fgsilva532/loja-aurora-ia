@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 PYTHON=${PYTHON:-.venv/bin/python}
 umask 077  # the files created here hold passwords
 
-[ -f dados/store.db ] || { echo "The data is missing. Run first: $PYTHON -m store_ai.setup"; exit 1; }
+[ -f data/store.db ] || { echo "The data is missing. Run first: $PYTHON -m store_ai.setup"; exit 1; }
 if [ ! -f odoo/.env ]; then
   { echo "ODOO_DB_PASSWORD=$(openssl rand -hex 24)"; echo "ODOO_ADMIN_PASSWORD=$(openssl rand -hex 8)"; } > odoo/.env
 fi

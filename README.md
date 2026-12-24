@@ -227,7 +227,7 @@ The ontology was also tested as a source of synonyms for the search. It did not 
 
 ## Delivery (CI/CD)
 
-Every change goes through tests, becomes a Docker image and goes to staging. After approval on GitHub, the same image goes to production. Terraform creates both environments, in Docker, on your own computer and for free. If a version fails its test, the previous one comes back by itself. How it works and how to install it: [entrega/README.md](entrega/README.md).
+Every change goes through tests, becomes a Docker image and goes to staging. After approval on GitHub, the same image goes to production. Terraform creates both environments, in Docker, on your own computer and for free. If a version fails its test, the previous one comes back by itself. How it works and how to install it: [delivery/README.md](delivery/README.md).
 
 ## Limits before real use
 

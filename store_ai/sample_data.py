@@ -97,7 +97,7 @@ def generate(seed: int = 42, n_customers: int = 3000) -> tuple[pd.DataFrame, pd.
 
 
 def main() -> None:
-    path = ROOT / "dados" / "store.db"
+    path = ROOT / "data" / "store.db"
     customers, orders = generate()
     prepare(path)
     with connect(path) as con:

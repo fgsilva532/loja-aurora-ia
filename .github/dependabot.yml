@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: weekly
     groups:
-      bibliotecas:
+      libraries:
         patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
@@ -16,6 +16,6 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: terraform
-    directory: /entrega/ambientes
+    directory: /delivery/environments
     schedule:
       interval: weekly

@@ -1,4 +1,4 @@
-# Só entra na imagem o que está liberado aqui. O .env e o banco do computador ficam de fora.
+# Only what is allowed here goes into the image. The computer's .env and database stay out.
 *
 !requirements.txt
 !store_ai

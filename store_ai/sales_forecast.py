@@ -96,7 +96,7 @@ def run(orders: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
 
 def main() -> None:
-    db = ROOT / "dados" / "store.db"
+    db = ROOT / "data" / "store.db"
     with connect(db) as con:
         orders = pd.read_sql("SELECT date, category, amount FROM orders", con, parse_dates=["date"])
     forecasts, metrics = run(orders)

@@ -1,0 +1,136 @@
+name: Delivery
+
+# Tests every change. On main, it also publishes the image, releases staging and waits for the approval for production.
+# Nothing here gets into the computer: it fetches the released version itself (delivery/deliver.py).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/fgsilva532/loja-aurora-ia
+
+jobs:
+  tests:
+    uses: ./.github/workflows/security.yml
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Check the Terraform files
+        run: terraform fmt -check -diff delivery/environments
+      # Without the provenance attachments: with them, GitHub refuses the first publication of a new package.
+      - name: Build the image
+        run: |
+          docker build -t loja-aurora-ia:test --provenance=false --sbom=false \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+      - name: Evaluate the answers
+        run: |
+          docker run --rm -i -e SERVICE_API_KEY=only-to-evaluate-1234 -e INTERNAL_KEY=internal-to-evaluate-1234 \
+            -e ONTOLOGY=on loja-aurora-ia:test python - < delivery/quality.py
+      # In a pull request, the test environment starts with the version that is in production, as on the computer.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.base_ref }}
+          path: current-version
+          persist-credentials: false
+      # Until the first version approved with the English names, production is under the old tag and files.
+      - name: Install the production version
+        if: github.event_name == 'pull_request'
+        run: |
+          cd current-version
+          if [ -f delivery/deliver.py ]; then
+            docker pull -q "$IMAGE:production"
+            python3 delivery/deliver.py test "$IMAGE:production"
+          else
+            docker pull -q "$IMAGE:producao"
+            docker tag "$IMAGE:producao" "$IMAGE:production"
+            LOJA_PASTA="$STORE_FOLDER" python3 entrega/entregar.py testar "$IMAGE:producao"
+            cd .. && python3 delivery/rename_environments.py
+          fi
+        env:
+          STORE_FOLDER: ${{ runner.temp }}/loja-aurora
+      - name: Switch to the new version and ask the chat a question
+        run: |
+          python3 delivery/deliver.py test loja-aurora-ia:test
+          docker logs --tail 20 loja-aurora-staging-api
+        env:
+          STORE_FOLDER: ${{ runner.temp }}/loja-aurora
+      - name: Go back to the production version
+        if: github.event_name == 'pull_request'
+        run: python3 delivery/deliver.py test "$IMAGE:producao"
+        env:
+          STORE_FOLDER: ${{ runner.temp }}/loja-aurora
+      - name: Save the image to publish it
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save loja-aurora-ia:test | zstd -q -o image.tar.zst
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: image
+          path: image.tar.zst
+          compression-level: 0
+          retention-days: 1
+
+  # Separate, so that only tested code runs with the permission to publish.
+  publish:
+    needs: [tests, image]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - id: push
+        name: Push the tested image
+        run: |
+          zstd -dc image.tar.zst | docker load
+          docker tag loja-aurora-ia:test "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:$GITHUB_SHA"
+          digest=$(docker buildx imagetools inspect "$IMAGE:$GITHUB_SHA" --format '{{.Manifest.Digest}}')
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "Published image: \`$IMAGE@$digest\`" >> "$GITHUB_STEP_SUMMARY"
+
+  staging:
+    needs: publish
+    uses: ./.github/workflows/release.yml
+    permissions:
+      actions: read
+      packages: write
+    with:
+      environment: staging
+      digest: ${{ needs.publish.outputs.digest }}
+
+  production:
+    needs: [publish, staging]
+    uses: ./.github/workflows/release.yml
+    permissions:
+      actions: read
+      packages: write
+    with:
+      environment: production
+      digest: ${{ needs.publish.outputs.digest }}
