@@ -5,11 +5,11 @@ cd "$(dirname "$0")/.."
 
 no_ar() { curl -fs http://127.0.0.1:8000/saude >/dev/null 2>&1; }
 
-.venv/bin/python -m loja_ia.chaves  # cópias antigas ganham as chaves que faltam
+.venv/bin/python -m store_ai.keys  # cópias antigas ganham as chaves que faltam
 
 if ! no_ar; then
   echo "Abrindo a API..."
-  setsid nohup .venv/bin/python -m uvicorn loja_ia.api:app >/tmp/loja-aurora.log 2>&1 </dev/null &
+  setsid nohup .venv/bin/python -m uvicorn store_ai.api:app >/tmp/loja-aurora.log 2>&1 </dev/null &
   for _ in $(seq 60); do
     if no_ar; then break; fi
     sleep 1

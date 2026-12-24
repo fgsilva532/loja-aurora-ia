@@ -9,14 +9,14 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir --root-user-action=ignore -r requirements.txt
 
-COPY loja_ia loja_ia
+COPY store_ai store_ai
 COPY documentos documentos
 COPY ontologia ontologia
 COPY prompts prompts
 COPY avaliacao avaliacao
 
 # Dados fictícios e modelos treinados. O volume de um ambiente novo começa com uma cópia de /app/dados.
-RUN python -m loja_ia.dados && python -m loja_ia.clientes && python -m loja_ia.vendas \
+RUN python -m store_ai.sample_data && python -m store_ai.churn_risk && python -m store_ai.sales_forecast \
  && useradd --uid 10001 --no-create-home loja && chown -R loja dados
 
 # Sem poderes de administrador: uma falha na API não dá controle do contêiner.
@@ -24,4 +24,4 @@ USER loja
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=180s --start-interval=2s \
   CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/saude', timeout=4)"]
-CMD ["python", "-m", "uvicorn", "loja_ia.api:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "uvicorn", "store_ai.api:app", "--host", "0.0.0.0", "--port", "8000"]

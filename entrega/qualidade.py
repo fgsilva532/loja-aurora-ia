@@ -6,7 +6,7 @@ Trocar o prompt, os documentos ou a busca também é uma mudança, mesmo que nen
 import json
 import sys
 
-from loja_ia.avaliar import PASTA, avaliar_atendimento, avaliar_mascaramento
+from store_ai.evaluate import FOLDER, evaluate_support, evaluate_masking
 
 MEDIDAS = ("respostas_com_fonte_certa", "encaminhadas")
 
@@ -20,9 +20,9 @@ def comparar(antes: dict, agora: dict) -> list[str]:
 
 
 def main() -> int:
-    antes = json.loads((PASTA / "resultado_atendimento.json").read_text(encoding="utf-8"))
-    agora = {g: avaliar_atendimento(g) for g in ("dev", "teste", "teste_novo")}
-    piores = comparar(antes, agora | {"mascaramento": avaliar_mascaramento()})
+    antes = json.loads((FOLDER / "resultado_atendimento.json").read_text(encoding="utf-8"))
+    agora = {g: evaluate_support(g) for g in ("dev", "teste", "teste_novo")}
+    piores = comparar(antes, agora | {"mascaramento": evaluate_masking()})
     print("Piorou em: " + ", ".join(piores) if piores else "Nenhuma medida piorou.")
     return 1 if piores else 0
 

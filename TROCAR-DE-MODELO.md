@@ -29,7 +29,7 @@ Depois, use o nome em `LLM_MODEL`. Para apagar um modelo e liberar espaço: `wsl
 Depois de mudar o `.env`, rode as mesmas perguntas com o modelo novo:
 
 ```powershell
-wsl -d Ubuntu-24.04 --cd /mnt/c/loja-ia -- bash -lc "~/venvs/loja-ia/bin/python -m loja_ia.avaliar"
+wsl -d Ubuntu-24.04 --cd /mnt/c/loja-ia -- bash -lc "~/venvs/loja-ia/bin/python -m store_ai.evaluate"
 ```
 
 No final aparece uma tabela com todos os modelos já avaliados. Escolha pelo grupo `dev` e use o grupo `teste` só para conferir. Leia também o texto das respostas em `avaliacao/modelos`, porque a tabela não mede se a redação ficou boa.
@@ -49,7 +49,7 @@ A OpenAI foi testada em 23/12/2026 com o `gpt-6-luna`: quase 6 vezes mais rápid
 Os embeddings são o modelo que encontra o documento certo. O ativo é o `qwen3-embedding:0.6b`. Para voltar à busca simples, use `EMBEDDINGS_MODO=local` e deixe `EMBEDDINGS_MODEL=` vazio. Para usar outro, mude as duas linhas, recalibre e só depois reinicie:
 
 ```powershell
-wsl -d Ubuntu-24.04 --cd /mnt/c/loja-ia -- bash -lc "~/venvs/loja-ia/bin/python -m loja_ia.calibrar"
+wsl -d Ubuntu-24.04 --cd /mnt/c/loja-ia -- bash -lc "~/venvs/loja-ia/bin/python -m store_ai.calibrate"
 ```
 
 Sem a calibração, a API não abre, porque cada modelo usa uma escala de notas diferente.
@@ -65,4 +65,4 @@ Sem a calibração, a API não abre, porque cada modelo usa uma escala de notas 
 
 ## Fora desta troca
 
-Os modelos de previsão de vendas e de risco ficam em `loja_ia/vendas.py` e `loja_ia/clientes.py`. Mudá-los exige alterar o código, mas não a API, o n8n nem o Power BI.
+Os modelos de previsão de vendas e de risco ficam em `store_ai/sales_forecast.py` e `store_ai/churn_risk.py`. Mudá-los exige alterar o código, mas não a API, o n8n nem o Power BI.

@@ -4,17 +4,17 @@
   "nodes": [
     {
       "id": "1",
-      "name": "Receber login",
+      "name": "Receive login",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
         0,
         0
       ],
-      "webhookId": "loja-login",
+      "webhookId": "store-login",
       "parameters": {
         "httpMethod": "POST",
-        "path": "loja-login",
+        "path": "store-login",
         "authentication": "headerAuth",
         "responseMode": "responseNode",
         "options": {}
@@ -22,13 +22,13 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "lojaWebhook",
-          "name": "Webhook Loja Aurora"
+          "name": "Loja Aurora Webhook"
         }
       }
     },
     {
       "id": "2",
-      "name": "Já tem o código?",
+      "name": "Has the code?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
@@ -61,7 +61,7 @@
     },
     {
       "id": "3",
-      "name": "Entrar",
+      "name": "Log in",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -83,14 +83,14 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "lojaApi",
-          "name": "API Loja Aurora"
+          "name": "Loja Aurora API"
         }
       },
       "onError": "continueErrorOutput"
     },
     {
       "id": "4",
-      "name": "Pedir código",
+      "name": "Request code",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -112,14 +112,14 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "lojaApi",
-          "name": "API Loja Aurora"
+          "name": "Loja Aurora API"
         }
       },
       "onError": "continueErrorOutput"
     },
     {
       "id": "5",
-      "name": "Devolver o resultado",
+      "name": "Return the result",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
@@ -136,7 +136,7 @@
     },
     {
       "id": "6",
-      "name": "Recusar",
+      "name": "Reject",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
@@ -153,65 +153,65 @@
     }
   ],
   "connections": {
-    "Receber login": {
+    "Receive login": {
       "main": [
         [
           {
-            "node": "Já tem o código?",
+            "node": "Has the code?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Já tem o código?": {
+    "Has the code?": {
       "main": [
         [
           {
-            "node": "Entrar",
+            "node": "Log in",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Pedir código",
+            "node": "Request code",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Entrar": {
+    "Log in": {
       "main": [
         [
           {
-            "node": "Devolver o resultado",
+            "node": "Return the result",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Recusar",
+            "node": "Reject",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Pedir código": {
+    "Request code": {
       "main": [
         [
           {
-            "node": "Devolver o resultado",
+            "node": "Return the result",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Recusar",
+            "node": "Reject",
             "type": "main",
             "index": 0
           }

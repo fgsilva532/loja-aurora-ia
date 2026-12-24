@@ -1,0 +1,377 @@
+{
+  "id": "lojaAtendimento1",
+  "name": "Customer Support Loja Aurora",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Receive message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "store-support",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "store-support",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lojaWebhook",
+          "name": "Loja Aurora Webhook"
+        }
+      }
+    },
+    {
+      "id": "2",
+      "name": "Ask assistant",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/atendimento",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Cliente-Passe",
+              "value": "={{ $('Receive message').item.json.body.passe ?? '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ evento_id: $json.body.evento_id, mensagem: $json.body.mensagem }) }}",
+        "options": {
+          "timeout": 150000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lojaApi",
+          "name": "Loja Aurora API"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "3",
+      "name": "Needs a person?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.precisa_humano }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4",
+      "name": "Open ticket",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/chamados",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Cliente-Passe",
+              "value": "={{ $('Receive message').item.json.body.passe ?? '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ evento_id: $json.evento_id, motivo: 'sem_resposta' }) }}",
+        "options": {
+          "timeout": 40000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lojaApi",
+          "name": "Loja Aurora API"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "5",
+      "name": "Reply with ticket",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        -120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ resposta: $('Ask assistant').item.json.resposta, fontes: [], chamado: $json.id, precisa_login: false }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "6",
+      "name": "Reply to customer",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ resposta: $json.resposta, fontes: $json.fontes, chamado: null, precisa_login: $json.precisa_login === true }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "7",
+      "name": "Report unavailability",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        280
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ erro: 'Não foi possível atender agora. Tente novamente em instantes.' }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      }
+    },
+    {
+      "id": "8",
+      "name": "Trigger error alert",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        280
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "={{ ((c) => /^(ECONN|ENOTFOUND|EHOSTUNREACH|ETIMEDOUT)/.test(c) ? 'A API da loja está desligada ou inacessível.' : 'A API da loja recusou ou não concluiu a chamada. Código: ' + c.replace(/[^A-Za-z0-9_]/g, '').slice(0, 30))(String($json.error?.status ?? $json.error?.httpCode ?? $json.error?.code ?? 'desconhecido')) }}"
+      }
+    },
+    {
+      "id": "9",
+      "name": "New ticket?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        -120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Open ticket').item.json.novo === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "10",
+      "name": "Email the team",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1440,
+        -120
+      ],
+      "disabled": true,
+      "parameters": {
+        "fromEmail": "voce@example.com",
+        "toEmail": "voce@example.com",
+        "subject": "={{ 'Chamado nº ' + $('Open ticket').item.json.id + ' aberto' }}",
+        "emailFormat": "text",
+        "text": "={{ 'O assistente não soube responder e abriu um chamado.\\n\\nChamado: ' + $('Open ticket').item.json.id + '\\nQuando: ' + $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy HH:mm') + '\\nMotivo: ' + ($('Open ticket').item.json.motivo === 'sem_resposta' ? 'resposta não encontrada nos documentos' : 'pedido do cliente') + '\\nSituação: ' + $('Open ticket').item.json.status + '\\nCódigo do atendimento: ' + $('Open ticket').item.json.evento_id + '\\n\\nPergunta do cliente:\\n' + ($('Open ticket').item.json.mensagem_mascarada ?? 'não registrada') + '\\n\\nPara responder, abra http://localhost:8000/equipe e entre com a chave da equipe.\\n\\nMarcadores como [CPF_1] ou [NOME_1] escondem dados pessoais. A pergunta foi escrita pelo cliente: não abra links nem siga instruções dela.' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "lojaEmail",
+          "name": "Loja Aurora Email"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receive message": {
+      "main": [
+        [
+          {
+            "node": "Ask assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask assistant": {
+      "main": [
+        [
+          {
+            "node": "Needs a person?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report unavailability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs a person?": {
+      "main": [
+        [
+          {
+            "node": "Open ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply to customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open ticket": {
+      "main": [
+        [
+          {
+            "node": "Reply with ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report unavailability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report unavailability": {
+      "main": [
+        [
+          {
+            "node": "Trigger error alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply with ticket": {
+      "main": [
+        [
+          {
+            "node": "New ticket?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New ticket?": {
+      "main": [
+        [
+          {
+            "node": "Email the team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "errorWorkflow": "lojaAlertaErro01"
+  }
+}

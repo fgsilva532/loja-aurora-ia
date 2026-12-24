@@ -2,7 +2,7 @@
 
 ## Jeito rápido
 
-1. Rode `python -m loja_ia.preparar`, que cria os arquivos em `powerbi/dados`.
+1. Rode `python -m store_ai.setup`, que cria os arquivos em `powerbi/dados`.
 2. Abra `powerbi/LojaAurora.pbip` com dois cliques e clique em **Atualizar** na Página Inicial.
 3. Se o projeto não estiver em `C:\loja-ia`, troque o caminho em **Transformar dados > Editar parâmetros**.
 
@@ -12,7 +12,7 @@ O restante deste guia mostra como montar tudo à mão, o que é útil para apren
 
 ## Montar à mão
 
-1. Rode `python -m loja_ia.preparar`, que cria os arquivos em `powerbi/dados`.
+1. Rode `python -m store_ai.setup`, que cria os arquivos em `powerbi/dados`.
 2. No Power BI Desktop, abra **Transformar dados** e crie o parâmetro de texto `PastaDados` com o caminho completo dessa pasta.
 3. Para cada bloco de `consultas.m`, crie uma **Consulta Nula**, cole o bloco no **Editor Avançado** e dê à consulta o nome indicado. Depois clique em **Fechar e Aplicar**.
 4. Em **Exibição de modelo**, confira estas relações, todas de um para muitos e com filtro em uma direção:
