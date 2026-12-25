@@ -1,17 +1,17 @@
-name: Testes e segurança
+name: Tests and security
 
-# Em cada mudança, quem chama estes testes é o entrega.yml.
+# For each change, delivery.yml calls these tests.
 on:
   workflow_call:
   schedule:
-    - cron: "0 9 * * 1" # toda segunda-feira, às 6h em São Paulo
+    - cron: "0 9 * * 1" # every Monday, at 6 a.m. in São Paulo
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  verificar:
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -23,11 +23,11 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install -r requirements.txt
-      - name: Testes
+      - name: Tests
         run: python -m pytest -q
-      - name: Bibliotecas com falhas conhecidas
-        # CVE-2026-137940 (Pillow, instalado pelo Prophet): só afeta contas com imagens TIFF, que o
-        # projeto não recebe. Retire a exceção quando o Pillow 13.1.0 for publicado.
+      - name: Libraries with known vulnerabilities
+        # CVE-2026-137940 (Pillow, installed by Prophet): it only affects processing TIFF images, which the
+        # project does not receive. Remove the exception when Pillow 13.1.0 is published.
         run: |
           python -m pip install pip-audit
           python -m pip_audit --ignore-vuln CVE-2026-137940

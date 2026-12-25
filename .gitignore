@@ -2,10 +2,10 @@
 .env
 __pycache__/
 .pytest_cache/
-/dados/
+/data/
 /models/
-powerbi/dados/
-# Estado do Terraform: contém as chaves dos ambientes.
+powerbi/data/
+# Terraform state: it has the keys of the environments.
 .terraform/
 *.tfstate
 *.tfstate.*

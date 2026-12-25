@@ -1,5 +1,5 @@
 // Power Query queries. First create the text parameter DataFolder, for example:
-// C:\loja-ia\powerbi\dados
+// C:\loja-ia\powerbi\data
 // For each block: Home > Transform data > New Source > Blank Query > Advanced Editor.
 // The "en-US" culture makes decimals read correctly on any computer.
 

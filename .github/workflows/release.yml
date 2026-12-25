@@ -1,0 +1,49 @@
+name: Release to an environment
+
+# Moves the environment's tag to an image that was already tested. The image is not built again.
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      digest:
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ inputs.environment }}
+    permissions:
+      actions: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/fgsilva532/loja-aurora-ia
+      ENVIRONMENT: ${{ inputs.environment }}
+      DIGEST: ${{ inputs.digest }}
+    steps:
+      - name: Check that production requires approval
+        if: inputs.environment == 'production'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rules=$(gh api "repos/$GITHUB_REPOSITORY/environments/production" --jq '[.protection_rules[].type] | join(" ")')
+          case " $rules " in
+            *" required_reviewers "*) echo "Approval required and received." ;;
+            *) echo "::error::The production environment does not require approval. Set it up in Settings > Environments."; exit 1 ;;
+          esac
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Move the tag
+        run: |
+          docker buildx imagetools create --prefer-index=false -t "$IMAGE:$ENVIRONMENT" "$IMAGE@$DIGEST"
+          moved=$(docker buildx imagetools inspect "$IMAGE:$ENVIRONMENT" --format '{{.Manifest.Digest}}')
+          [ "$moved" = "$DIGEST" ] || { echo "::error::The tag ended up on another image."; exit 1; }
+          echo "Version released to **$ENVIRONMENT**: \`$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"

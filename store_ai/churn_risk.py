@@ -113,7 +113,7 @@ def train(customers: pd.DataFrame, orders: pd.DataFrame) -> tuple[Pipeline, floa
 
 
 def main() -> None:
-    db = ROOT / "dados" / "store.db"
+    db = ROOT / "data" / "store.db"
     with connect(db) as con:
         customers = pd.read_sql("SELECT customer_id, country, registered_on FROM customers", con, parse_dates=["registered_on"])
         orders = pd.read_sql("SELECT * FROM orders", con, parse_dates=["date", "expected_delivery"])

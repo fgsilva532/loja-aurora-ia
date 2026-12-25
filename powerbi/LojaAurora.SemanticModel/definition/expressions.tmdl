@@ -1,1 +1,1 @@
-expression DataFolder = "C:\loja-ia\powerbi\dados" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression DataFolder = "C:\loja-ia\powerbi\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

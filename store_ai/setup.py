@@ -17,7 +17,7 @@ def main() -> None:
         print(f"\n== {name} ==")
         step()
     print("\n== Power BI ==")
-    print(export_powerbi.export(ROOT / "dados" / "store.db", ROOT / "powerbi" / "dados"))
+    print(export_powerbi.export(ROOT / "data" / "store.db", ROOT / "powerbi" / "data"))
 
 
 if __name__ == "__main__":

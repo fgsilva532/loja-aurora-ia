@@ -56,7 +56,7 @@ def usage_summary(db: Path) -> dict:
 
 
 def main() -> None:
-    db = ROOT / "dados" / "store.db"
+    db = ROOT / "data" / "store.db"
     with connect(db) as con:
         reference = pd.read_sql("SELECT * FROM reference_features", con)
         current = pd.read_sql("SELECT * FROM current_features", con).drop(columns="customer_id")

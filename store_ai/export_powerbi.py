@@ -35,5 +35,5 @@ def export(db: Path, folder: Path) -> dict[str, int]:
 
 
 if __name__ == "__main__":
-    for name, rows in export(ROOT / "dados" / "store.db", ROOT / "powerbi" / "dados").items():
+    for name, rows in export(ROOT / "data" / "store.db", ROOT / "powerbi" / "data").items():
         print(f"{name}.csv: {rows} rows")
