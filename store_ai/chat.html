@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -165,9 +165,9 @@ const orderNotices = new Map(); // order -> time of the last change shown
 // Only the codes of the questions, without the text. At login, they link this conversation's tickets to the customer.
 let events = JSON.parse(sessionStorage.getItem("events") || "[]");
 
-// The page starts in the language of the browser, until the customer chooses one.
+// The page starts in English, until the customer chooses a language.
 let language = localStorage.getItem("language");
-if (!TEXTS[language]) language = (navigator.languages?.[0] ?? navigator.language ?? "pt").toLowerCase().startsWith("pt") ? "pt" : "en";
+if (!TEXTS[language]) language = "en";
 let t = TEXTS[language];
 let answerLanguage = language;  // of the conversation, for messages such as "126978?"
 
