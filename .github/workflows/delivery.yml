@@ -47,20 +47,11 @@ jobs:
           ref: ${{ github.base_ref }}
           path: current-version
           persist-credentials: false
-      # Until the first version approved with the English names, production is under the old tag and files.
       - name: Install the production version
         if: github.event_name == 'pull_request'
         run: |
-          cd current-version
-          if [ -f delivery/deliver.py ]; then
-            docker pull -q "$IMAGE:production"
-            python3 delivery/deliver.py test "$IMAGE:production"
-          else
-            docker pull -q "$IMAGE:producao"
-            docker tag "$IMAGE:producao" "$IMAGE:production"
-            LOJA_PASTA="$STORE_FOLDER" python3 entrega/entregar.py testar "$IMAGE:producao"
-            cd .. && python3 delivery/rename_environments.py
-          fi
+          docker pull -q "$IMAGE:production"
+          cd current-version && python3 delivery/deliver.py test "$IMAGE:production"
         env:
           STORE_FOLDER: ${{ runner.temp }}/loja-aurora
       - name: Switch to the new version and ask the chat a question
@@ -71,7 +62,7 @@ jobs:
           STORE_FOLDER: ${{ runner.temp }}/loja-aurora
       - name: Go back to the production version
         if: github.event_name == 'pull_request'
-        run: python3 delivery/deliver.py test "$IMAGE:producao"
+        run: python3 delivery/deliver.py test "$IMAGE:production"
         env:
           STORE_FOLDER: ${{ runner.temp }}/loja-aurora
       - name: Save the image to publish it
