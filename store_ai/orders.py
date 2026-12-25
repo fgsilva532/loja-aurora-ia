@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .assistant import get_order
 from .database import connect
-from .languages import DEFAULT, PACKS
+from .languages import PACKS
 from .odoo import OrdersUnavailable
 
 log = logging.getLogger("store_ai")
@@ -47,7 +47,7 @@ def changes(db: Path, customer_id: int) -> list[dict]:
                 # The condition stops two open tabs from recording the same change twice.
                 con.execute("UPDATE tracked_orders SET status = ?, notice = ?, changed_at = ?"
                             " WHERE customer_id = ? AND order_id = ? AND status = ?",
-                            (order["status"], PACKS[row["language"] or DEFAULT].status_notice(order), _now(), customer_id, row["order_id"], row["status"]))
+                            (order["status"], PACKS[row["language"]].status_notice(order), _now(), customer_id, row["order_id"], row["status"]))
     limit = (datetime.now(UTC) - NOTICE_LIFETIME).isoformat(timespec="milliseconds")
     with connect(db) as con:
         return [dict(x) for x in con.execute(

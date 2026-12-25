@@ -34,7 +34,7 @@ def test_language_of_the_message(text, language):
 
 
 def test_short_message_follows_the_conversation():
-    assert choose("126978?", "en") == "en" and choose("126978?", "pt") == "pt" and choose("126978?") == "pt"
+    assert choose("126978?", "en") == "en" and choose("126978?", "pt") == "pt" and choose("126978?") == "en"
     assert choose("Onde está o pedido 126978?", "en") == "pt"
 
 

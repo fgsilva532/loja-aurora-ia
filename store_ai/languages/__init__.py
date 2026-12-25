@@ -9,7 +9,7 @@ from types import ModuleType
 from . import en, pt
 
 PACKS: dict[str, ModuleType] = {"pt": pt, "en": en}
-DEFAULT = "pt"
+DEFAULT = "en"
 
 # Words used in only one of the two languages. Words that exist in both ("a", "as", "do", "me", "no") are left out,
 # and so are the ones that Portuguese speakers borrow, such as "status", "site", "link" and "online".

@@ -16,7 +16,7 @@ Invoke-RestMethod -Method Post -Uri http://localhost:5678/webhook/store-support 
   -Body ([Text.Encoding]::UTF8.GetBytes($body))
 ```
 
-The assistant answers in the language of the message, Portuguese or English. The optional `language` field (`pt` or `en`) says which one to use when the message gives no hint, such as "ok".
+The assistant answers in the language of the message, Portuguese or English. The optional `language` field (`pt` or `en`) says which one to use when the message gives no hint, such as "ok". Without it, the answer is in English.
 
 To look up an order, the customer has to log in. The code appears in the API window, because the customers are fictional and receive no email:
 
