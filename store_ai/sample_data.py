@@ -1,4 +1,4 @@
-"""Generates the fictitious Loja Aurora data. Run: python -m store_ai.sample_data
+"""Generates the fictitious Aurora AI Store data. Run: python -m store_ai.sample_data
 
 No data belongs to a real person: CPF and NIF numbers have a wrong check digit on purpose,
 emails use example.com and phone numbers use a range of zeros.

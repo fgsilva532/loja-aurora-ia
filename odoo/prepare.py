@@ -31,7 +31,9 @@ real = env.ref("base.BRL")
 real.active = True
 company = env.company
 if company.currency_id != real:
-    company.write({"name": "Loja Aurora", "currency_id": real.id})
+    company.write({"name": "Aurora AI Store", "currency_id": real.id})
+elif company.name == "Loja Aurora":  # the name used by earlier installations
+    company.name = "Aurora AI Store"
 
 admin = env.ref("base.user_admin")
 admin.write({"password": os.environ["ODOO_ADMIN_PASSWORD"], "lang": "en_US", "tz": "America/Sao_Paulo"})
@@ -74,7 +76,7 @@ if not robot:
 if os.environ.get("CREATE_KEY") == "yes":
     env["res.users.apikeys"].search([("user_id", "=", robot.id)])._remove()  # only the new key is valid
     key = env["res.users.apikeys"].with_user(robot)._generate(
-        "rpc", "Loja Aurora assistant", datetime.now() + timedelta(days=364), readonly=True)
+        "rpc", "Aurora AI Store assistant", datetime.now() + timedelta(days=364), readonly=True)
     (DATA / "key").write_text(key)
 env.cr.commit()
 print(f"In Odoo: {len(customers)} customers and {Order.search_count([])} orders.")

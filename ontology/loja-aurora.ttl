@@ -6,9 +6,9 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://example.org/loja-aurora> a owl:Ontology ;
-    rdfs:label "Ontologia da Loja Aurora"@pt, "Loja Aurora ontology"@en ;
+    rdfs:label "Ontologia da Loja Aurora"@pt, "Aurora AI Store ontology"@en ;
     owl:versionInfo "0.4" ;
-    rdfs:comment "Mapa dos conceitos e regras da loja fictícia Loja Aurora. As regras vêm dos seis documentos de atendimento; os pedidos e clientes de exemplo são inventados."@pt, "Map of the concepts and rules of the fictional store Loja Aurora. The rules come from the six support documents; the example orders and customers are made up."@en .
+    rdfs:comment "Mapa dos conceitos e regras da loja fictícia Loja Aurora. As regras vêm dos seis documentos de atendimento; os pedidos e clientes de exemplo são inventados."@pt, "Map of the concepts and rules of the fictional store Aurora AI Store. The rules come from the six support documents; the example orders and customers are made up."@en .
 
 skos:altLabel a owl:AnnotationProperty .
 

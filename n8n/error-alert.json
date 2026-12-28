@@ -1,6 +1,6 @@
 {
   "id": "lojaAlertaErro01",
-  "name": "Error Alert Loja Aurora",
+  "name": "Error Alert Aurora AI Store",
   "nodes": [
     {
       "id": "1",
@@ -258,7 +258,7 @@
       "credentials": {
         "smtp": {
           "id": "lojaEmail",
-          "name": "Loja Aurora Email"
+          "name": "Aurora AI Store Email"
         }
       },
       "onError": "continueRegularOutput"

@@ -13,7 +13,7 @@ fi
 mkdir -p "$units"
 cat > "$units/loja-aurora-delivery.service" <<END
 [Unit]
-Description=Installs the released versions of Loja Aurora
+Description=Installs the released versions of Aurora AI Store
 
 [Service]
 Type=oneshot
@@ -21,7 +21,7 @@ ExecStart=/usr/bin/python3 "$folder/deliver.py" check
 END
 cat > "$units/loja-aurora-delivery.timer" <<END
 [Unit]
-Description=Looks for new versions of Loja Aurora every 5 minutes
+Description=Looks for new versions of Aurora AI Store every 5 minutes
 
 [Timer]
 OnStartupSec=2min

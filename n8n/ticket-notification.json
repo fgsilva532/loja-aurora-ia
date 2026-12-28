@@ -1,6 +1,6 @@
 {
   "id": "lojaChamado00001",
-  "name": "Ticket Notification Loja Aurora",
+  "name": "Ticket Notification Aurora AI Store",
   "nodes": [
     {
       "id": "1",
@@ -22,7 +22,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "lojaWebhook",
-          "name": "Loja Aurora Webhook"
+          "name": "Aurora AI Store Webhook"
         }
       }
     },
@@ -48,7 +48,7 @@
       "credentials": {
         "smtp": {
           "id": "lojaEmail",
-          "name": "Loja Aurora Email"
+          "name": "Aurora AI Store Email"
         }
       }
     }

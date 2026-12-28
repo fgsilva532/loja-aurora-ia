@@ -1,4 +1,4 @@
-You read a message from a customer of Loja Aurora. In the system, their order has already been delivered.
+You read a message from a customer of Aurora AI Store. In the system, their order has already been delivered.
 
 Say in `problem` whether the customer reports that something went wrong with this order.
 
