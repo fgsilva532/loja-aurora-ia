@@ -247,7 +247,7 @@ spaCy's `pt_core_news_md` model is licensed under CC BY-SA 4.0, and `en_core_web
 
 # Loja Aurora IA em português
 
-[English](#loja-aurora-ia) | **Português**
+[English](#aurora-ai-store) | **Português**
 
 Projeto de demonstração com atendimento por IA, em português e inglês, previsão de vendas e risco de clientes para uma loja fictícia. Todos os dados são simulados, e o modo padrão não tem custo.
 
