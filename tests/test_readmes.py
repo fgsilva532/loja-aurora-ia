@@ -1,12 +1,10 @@
-"""Each README exists in English and in Portuguese. A change in only one of them must not go unnoticed."""
+"""Each README has the full text in English and then in Portuguese. A change in only one of them must not go unnoticed."""
 
 import re
 
 import pytest
 
 from store_ai.config import ROOT
-
-FOLDERS = ("", "delivery", "fine-tuning", "odoo", "ontology")
 
 
 def outline(text: str) -> list[str]:
@@ -18,12 +16,19 @@ def numbers(text: str) -> set[str]:
     return {n.replace(",", ".") for n in re.findall(r"\d+(?:[.,]\d+)*", text)}
 
 
-@pytest.mark.parametrize("folder", FOLDERS)
+def anchors(text: str) -> set[str]:
+    """The names GitHub gives to the headings, to link to them."""
+    return {re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-") for title in re.findall(r"^#+ (.+)$", text, re.M)}
+
+
+@pytest.mark.parametrize("folder", ["", "delivery", "fine-tuning", "odoo", "ontology"])
 def test_both_languages_match(folder):
-    english, portuguese = ((ROOT / folder / name).read_text(encoding="utf-8") for name in ("README.md", "README.pt-BR.md"))
+    text = (ROOT / folder / "README.md").read_text(encoding="utf-8")
+    english, portuguese = text.split("\n---\n")
     assert outline(english) == outline(portuguese)
     # A date has the name of the month in English and its number in Portuguese.
     assert numbers(english) == numbers(portuguese.replace("23/12/2026", "23 2026"))
-    for text in (english, portuguese):
-        for link in re.findall(r"\]\((?!https?:|#)([^)#]+)", text):
-            assert (ROOT / folder / link).exists(), link
+    for path, anchor in re.findall(r"\]\((?!https?:)([^)#]*)#?([^)]*)\)", text):
+        file = ROOT / folder / path if path else ROOT / folder / "README.md"
+        assert file.exists(), path
+        assert not anchor or anchor in anchors(file.read_text(encoding="utf-8")), anchor
