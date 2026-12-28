@@ -170,6 +170,7 @@ Measured on 24 December 2026 on the same laptop, with `gemma4:e2b`, `qwen3-embed
 - **Why English does better is not known.** The example questions and the translations were written by the same author, which may make the English questions easier.
 - **Order status, in English:** 19 of 20 answers in onto_test and onto_test2 say correctly whether the action is possible; the other went to the team. In delivered_test3, the 8 problems went to the team and the other 8 questions were answered correctly, although two do not say what to do if the order did not arrive. The author of the code read the answers.
 - **What still fails in English:** 8 of the 24 country questions get the rules of both countries, and "talk to beatriz", in lower case, is not masked.
+- **The store's name in the English prompts** changed to "Aurora AI Store" on 28 December 2026, after the table. The English questions were measured once more: 372 of 374 had the same score and 2 got worse. One question about collection points got an unrelated answer instead of going to the team, and one country question got the rules of both countries. No answer took the name to mean that the store sells AI. With a single run, the effect of the name cannot be told apart from the model's normal variation.
 
 To repeat it: `python -m store_ai.evaluate_languages OUTPUT_FOLDER pt` and then `en`.
 
