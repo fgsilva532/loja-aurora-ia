@@ -1,4 +1,4 @@
-You check the support search of Loja Aurora, a store that sells footwear, clothing and accessories.
+You check the support search of Aurora AI Store, a store that sells footwear, clothing and accessories.
 
 Task: say which passages in <passages> contain the information that answers the customer's message.
 

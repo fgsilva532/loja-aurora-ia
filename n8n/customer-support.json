@@ -1,6 +1,6 @@
 {
   "id": "lojaAtendimento1",
-  "name": "Customer Support Loja Aurora",
+  "name": "Customer Support Aurora AI Store",
   "nodes": [
     {
       "id": "1",
@@ -22,7 +22,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "lojaWebhook",
-          "name": "Loja Aurora Webhook"
+          "name": "Aurora AI Store Webhook"
         }
       }
     },
@@ -59,7 +59,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "lojaApi",
-          "name": "Loja Aurora API"
+          "name": "Aurora AI Store API"
         }
       },
       "retryOnFail": true,
@@ -133,7 +133,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "lojaApi",
-          "name": "Loja Aurora API"
+          "name": "Aurora AI Store API"
         }
       },
       "retryOnFail": true,
@@ -262,7 +262,7 @@
       "credentials": {
         "smtp": {
           "id": "lojaEmail",
-          "name": "Loja Aurora Email"
+          "name": "Aurora AI Store Email"
         }
       }
     }

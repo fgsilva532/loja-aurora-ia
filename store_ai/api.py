@@ -153,7 +153,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await task
 
 
-app = FastAPI(title="Loja Aurora AI", version="1.0.0", lifespan=lifespan,
+app = FastAPI(title="Aurora AI Store", version="1.0.0", lifespan=lifespan,
               description="Demo with fictional data: support in Portuguese and English, sales forecast and churn risk."
                           " The customer chat is at [/chat](chat), and the team screen, at [/team](team).")
 app.include_router(chat.routes)

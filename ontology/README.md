@@ -1,4 +1,4 @@
-# Loja Aurora ontology
+# Aurora AI Store ontology
 
 **English** | [Português](#ontologia-da-loja-aurora)
 
@@ -31,7 +31,7 @@ The reasoner's conclusions are for exploring the map in Protégé. The assistant
 
 # Ontologia da Loja Aurora
 
-[English](#loja-aurora-ontology) | **Português**
+[English](#aurora-ai-store-ontology) | **Português**
 
 Mapa dos conceitos e das regras da loja, no padrão OWL. Com `ONTOLOGY=on` no `.env`, o assistente lê este arquivo ao abrir.
 
