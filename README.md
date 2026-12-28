@@ -1,5 +1,7 @@
 # Loja Aurora IA
 
+**English** | [Português](README.pt-BR.md)
+
 A demo project with AI customer support, in Portuguese and English, sales forecasting and customer churn risk for a fictional store. All the data is simulated, and the default mode is free.
 
 ```

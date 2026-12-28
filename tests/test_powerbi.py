@@ -26,7 +26,8 @@ def model() -> dict[str, dict[str, set[str]]]:
             "columns": set(re.findall(r"^\tcolumn (\w+)", text, re.M)),
             "source": set(re.findall(r"^\t\tsourceColumn: (\w+)", text, re.M)),
             "typed": set(re.findall(r'\{"(\w+)", (?:type \w+|Int64\.Type)\}', text)),
-            "measures": set(re.findall(r"^\tmeasure '([^']+)'", text, re.M)),
+            # Power BI Desktop drops the quotes of one-word names when it saves.
+            "measures": {quoted or plain for quoted, plain in re.findall(r"^\tmeasure (?:'([^']+)'|(\w+))", text, re.M)},
         }
     return tables
 

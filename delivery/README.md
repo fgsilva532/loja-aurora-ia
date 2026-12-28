@@ -1,5 +1,7 @@
 # Delivery: from the code to the environment
 
+**English** | [Português](README.pt-BR.md)
+
 A change in the code reaches production without anyone copying files by hand. Everything is free and runs on GitHub and on your own computer.
 
 ```

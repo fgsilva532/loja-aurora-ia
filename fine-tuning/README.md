@@ -1,5 +1,7 @@
 # Fine-tuning a small model
 
+**English** | [Português](README.pt-BR.md)
+
 A learning experiment, separate from the assistant. The assistant still uses the Ollama model and finds the information in the documents (RAG). The training and test examples are in Portuguese, the assistant's only language when the experiment was run.
 
 Qwen3-0.6B was trained with LoRA on free Google Colab (Tesla T4, 5 minutes of training, 387 examples) to answer in the store's style: JSON format, up to two sentences, a fixed closing, a cited source, and sending to the team what it does not know. Deadlines and amounts are not taught: they change from one example to the next, so that the model reads the passage instead of memorizing it.

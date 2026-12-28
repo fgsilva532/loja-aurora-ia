@@ -1,5 +1,7 @@
 # Orders in Odoo
 
+**English** | [Português](README.pt-BR.md)
+
 Odoo is an ERP: the system where a company records customers, sales and deliveries. Here it plays the part of the store's system. The assistant asks it for the status of an order and never writes anything.
 
 ```

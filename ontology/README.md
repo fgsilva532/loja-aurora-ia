@@ -1,5 +1,7 @@
 # Loja Aurora ontology
 
+**English** | [Português](README.pt-BR.md)
+
 A map of the store's concepts and rules, in the OWL standard. With `ONTOLOGY=on` in `.env`, the assistant reads this file when it starts.
 
 `loja-aurora.ttl` links each rule in the support documents to what it affects: the customer's action, the country, the order status, the deadline and the source passage. It has 18 classes, 14 relations, 26 rules and the 24 sections of `documents/`. The names are in English, with labels in Portuguese and English. The example customers and orders are made up.
