@@ -1,4 +1,4 @@
-# Loja Aurora IA
+# Aurora AI Store
 
 **English** | [Português](#loja-aurora-ia-em-português)
 
